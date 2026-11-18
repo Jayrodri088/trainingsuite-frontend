@@ -8,9 +8,7 @@ import {
   DollarSign,
   TrendingUp,
   Calendar,
-  Download,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -40,6 +38,7 @@ import {
   Pie,
   Cell,
 } from "recharts";
+import { RegistrationReportDialog } from "@/components/admin/registration-report-dialog";
 import { adminApi } from "@/lib/api/admin";
 import { formatCurrency } from "@/lib/utils";
 import type { OverviewAnalytics } from "@/types";
@@ -200,10 +199,7 @@ export default function AnalyticsPage() {
               <SelectItem value="365">Last 12 months</SelectItem>
             </SelectContent>
           </Select>
-          <Button variant="outline" className="rounded-xl border-gray-200 bg-white shadow-sm">
-            <Download className="h-4 w-4 mr-2" />
-            Export
-          </Button>
+          <RegistrationReportDialog />
         </div>
       </div>
 

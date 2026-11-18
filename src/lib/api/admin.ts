@@ -213,6 +213,25 @@ export const adminApi = {
     return response.data;
   },
 
+  /** Registration statistics PDF. Omit from/to for all time; dates are YYYY-MM-DD (UTC). */
+  exportRegistrationReport: async (params: {
+    from?: string;
+    to?: string;
+    interval?: "auto" | "day" | "week" | "month";
+    includeList?: boolean;
+  }): Promise<Blob> => {
+    const query = new URLSearchParams();
+    if (params.from) query.append("from", params.from);
+    if (params.to) query.append("to", params.to);
+    if (params.interval) query.append("interval", params.interval);
+    if (params.includeList !== undefined) query.append("includeList", String(params.includeList));
+    const response = await apiClient.get<Blob>(
+      `/admin/analytics/registrations/export?${query.toString()}`,
+      { responseType: "blob" }
+    );
+    return response.data;
+  },
+
   getRevenueAnalytics: async () => {
     const response = await apiClient.get<ApiResponse<unknown>>(
       "/admin/analytics/revenue"
