@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { LanguageSelector } from "@/components/language-selector";
 import { useAuth } from "@/hooks";
+import { siteFonts } from "@/lib/fonts";
 
 export default function LearningLayout({
   children,
@@ -34,8 +35,8 @@ export default function LearningLayout({
 
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="min-h-screen bg-[#f5f5f5]">
-        <div className="sticky top-0 z-30 flex justify-end border-b border-gray-200 bg-[#FAFAFA] px-4 py-2 sm:px-6">
+      <div className={`${siteFonts} dash min-h-screen bg-[#F1F5FB]`}>
+        <div className="sticky top-0 z-30 flex justify-end bg-white px-4 py-2 sm:px-6">
           <LanguageSelector />
         </div>
         {children}

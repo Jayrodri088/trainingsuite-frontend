@@ -38,6 +38,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAuth, useNotifications, useMarkAsRead } from "@/hooks";
 import { getInitials, cn } from "@/lib/utils";
+import { siteFonts } from "@/lib/fonts";
 import { formatDistanceToNow } from "date-fns";
 
 const adminNavSections = [
@@ -194,14 +195,14 @@ export default function AdminLayout({
   };
 
   return (
-    <div className="min-h-screen bg-[#f5f5f5] text-gray-900">
+    <div className={cn(siteFonts, "dash min-h-screen bg-[#F1F5FB] text-[#0B1A44]")}>
       {/* Mobile backdrop */}
       <button
         type="button"
         aria-label="Close menu"
         onClick={() => setMobileMenuOpen(false)}
         className={cn(
-          "fixed inset-0 z-30 bg-black/50 transition-opacity duration-300 lg:hidden",
+          "fixed inset-0 z-30 bg-[#0B1A44]/60 transition-opacity duration-200 lg:hidden",
           mobileMenuOpen ? "opacity-100" : "opacity-0 pointer-events-none"
         )}
       />
@@ -209,20 +210,20 @@ export default function AdminLayout({
       {/* Sidebar */}
       <aside
         className={cn(
-          "fixed top-0 left-0 z-40 h-screen bg-[#FAFAFA] text-gray-900 transition-all duration-300 border-r border-gray-200",
-          "w-[260px] lg:w-[70px]",
-          !collapsed && "lg:w-[260px]",
+          "fixed top-0 left-0 z-40 flex h-dvh flex-col bg-[#00329C] text-white transition-[width,translate] duration-200",
+          "w-[280px] lg:w-[72px]",
+          !collapsed && "lg:w-[280px]",
           "translate-x-0",
           !mobileMenuOpen && "-translate-x-full lg:translate-x-0"
         )}
       >
         {/* Logo */}
-        <div className="h-16 flex items-center justify-between px-4 sm:px-5 border-b border-gray-200 gap-2">
+        <div className="flex h-16 shrink-0 items-center justify-between gap-2 px-4">
           <Link href="/admin" className="flex items-center gap-3 min-w-0" onClick={() => setMobileMenuOpen(false)}>
-            <div className="h-8 w-8 shrink-0 rounded-lg bg-[#0052CC] flex items-center justify-center">
-              <Shield className="h-4 w-4 text-white" />
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#FFC42E]">
+              <Shield className="h-4 w-4 text-[#0B1A44]" aria-hidden="true" />
             </div>
-            <span className={cn("font-sans font-bold tracking-tight text-sm text-black truncate", (collapsed && !mobileMenuOpen) && "hidden")}>
+            <span className={cn("truncate text-base font-semibold text-white", (collapsed && !mobileMenuOpen) && "hidden")}>
               Admin Panel
             </span>
           </Link>
@@ -231,7 +232,7 @@ export default function AdminLayout({
               variant="ghost"
               size="icon"
               onClick={() => setMobileMenuOpen(false)}
-              className="text-gray-600 hover:text-black hover:bg-gray-200 rounded-lg h-8 w-8 lg:hidden"
+              className="h-11 w-11 rounded-lg text-white hover:bg-white/10 hover:text-white lg:hidden"
               aria-label="Close menu"
             >
               <X className="h-4 w-4" />
@@ -240,7 +241,9 @@ export default function AdminLayout({
               variant="ghost"
               size="icon"
               onClick={() => setCollapsed(!collapsed)}
-              className="text-gray-600 hover:text-black hover:bg-gray-200 rounded-lg h-8 w-8 hidden lg:flex"
+              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              aria-expanded={!collapsed}
+              className="hidden h-10 w-10 rounded-lg text-white hover:bg-white/10 hover:text-white lg:flex"
             >
               {collapsed ? (
                 <ChevronRight className="h-4 w-4" />
@@ -252,12 +255,12 @@ export default function AdminLayout({
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto py-6 px-4 pb-24 lg:pb-6">
-          <div className="space-y-8">
+        <nav className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+          <div className="space-y-6">
             {adminNavSections.map((section) => (
               <div key={section.title}>
                 {(!collapsed || mobileMenuOpen) && (
-                  <h3 className="px-2 mb-4 text-xs font-sans font-semibold text-gray-500">
+                  <h3 className="mb-2 px-3 text-[13px] font-medium text-white/70">
                     {section.title}
                   </h3>
                 )}
@@ -270,16 +273,12 @@ export default function AdminLayout({
                       <Link
                         key={item.href}
                         href={item.href}
-                        className={cn(
-                          "flex items-center gap-3 px-3 py-2 text-sm font-sans font-medium transition-colors border-l-2 border-transparent rounded-lg hover:bg-gray-200/60",
-                          isActive
-                            ? "border-[#0052CC] text-[#0052CC] bg-[#0052CC]/10 font-semibold"
-                            : "text-gray-600 hover:text-gray-900",
-                          (collapsed && !mobileMenuOpen) && "justify-center px-2 border-l-0"
-                        )}
+                        className={cn("dash-nav-link", (collapsed && !mobileMenuOpen) && "justify-center px-0")}
+                        aria-current={isActive ? "page" : undefined}
+                        aria-label={(collapsed && !mobileMenuOpen) ? item.label : undefined}
                         title={(collapsed && !mobileMenuOpen) ? item.label : undefined}
                       >
-                        <Icon className={cn("h-4 w-4 shrink-0", isActive && "text-[#0052CC]")} />
+                        <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
                         {(!collapsed || mobileMenuOpen) && <span>{item.label}</span>}
                       </Link>
                     );
@@ -291,27 +290,27 @@ export default function AdminLayout({
         </nav>
 
         {/* User Section */}
-        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-200 bg-[#FAFAFA]">
+        <div className="shrink-0 p-4">
           {(collapsed && !mobileMenuOpen) ? (
             <div className="flex justify-center">
-              <Avatar className="h-9 w-9 border border-gray-200">
+              <Avatar className="h-10 w-10">
                 <AvatarImage src={user?.avatar} />
-                <AvatarFallback className="bg-gray-200 text-gray-700 font-sans text-xs font-medium">
+                <AvatarFallback className="bg-[#FFC42E] text-[13px] font-semibold text-[#0B1A44]">
                   {getInitials(user?.name || "AD")}
                 </AvatarFallback>
               </Avatar>
             </div>
           ) : (
             <div className="flex items-center gap-3 px-2">
-              <Avatar className="h-9 w-9 border border-gray-200">
+              <Avatar className="h-10 w-10">
                 <AvatarImage src={user?.avatar} />
-                <AvatarFallback className="bg-gray-200 text-gray-700 font-sans text-xs font-medium">
+                <AvatarFallback className="bg-[#FFC42E] text-[13px] font-semibold text-[#0B1A44]">
                   {getInitials(user?.name || "AD")}
                 </AvatarFallback>
               </Avatar>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-sans font-semibold truncate text-black">{user?.name}</p>
-                <p className="text-xs font-sans text-gray-500 truncate">{user?.email}</p>
+                <p className="truncate text-sm font-semibold text-white">{user?.name}</p>
+                <p className="truncate text-[13px] text-white/70">{user?.email}</p>
               </div>
             </div>
           )}
@@ -319,20 +318,20 @@ export default function AdminLayout({
       </aside>
 
       {/* Main Content */}
-      <div className={cn("transition-all duration-300 min-h-screen flex flex-col", "ml-0", collapsed ? "lg:ml-[70px]" : "lg:ml-[260px]")}>
+      <div className={cn("flex min-h-screen flex-col transition-[margin] duration-200", "ml-0", collapsed ? "lg:ml-[72px]" : "lg:ml-[280px]")}>
         {/* Header */}
-        <header className="h-14 sm:h-16 bg-[#FAFAFA] border-b border-gray-200 sticky top-0 z-20 flex items-center justify-between gap-3 px-3 sm:px-4 md:px-6 lg:px-8">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 bg-white px-4 sm:px-8 lg:px-12">
           <div className="flex items-center gap-2 min-w-0">
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden shrink-0 h-9 w-9 rounded-lg text-gray-600 hover:text-black hover:bg-gray-200"
+              className="h-11 w-11 shrink-0 rounded-lg text-[#0B1A44] hover:bg-[#F1F5FB] hover:text-[#0B1A44] lg:hidden"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
             </Button>
-            <h1 className="text-base sm:text-lg font-sans font-bold text-black truncate">
+            <h1 className="truncate text-lg font-bold text-[#0B1A44]">
               {adminNavSections
                 .flatMap((section) => section.items)
                 .filter((item) => isAdminNavItemActive(pathname, item.href))
@@ -344,7 +343,7 @@ export default function AdminLayout({
             <Button
               asChild
               variant="outline"
-              className="h-9 rounded-lg border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 hover:bg-gray-100 hover:text-black"
+              className="h-11 rounded-lg px-4 text-sm font-medium"
             >
               <Link href="/">
                 <Home className="h-4 w-4 sm:mr-2" />
@@ -355,18 +354,18 @@ export default function AdminLayout({
             {/* Notifications */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="relative h-9 w-9 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-200">
+                <Button variant="ghost" size="icon" className="relative h-11 w-11 rounded-lg text-[#0B1A44] hover:bg-[#F1F5FB] hover:text-[#0B1A44]" aria-label="Notifications">
                   <Bell className="h-5 w-5" />
                   {unreadCount > 0 && (
-                    <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-red-600 ring-2 ring-[#FAFAFA]" />
+                    <span className="dot-pop absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-[#0052CC] ring-2 ring-white" />
                   )}
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-80 rounded-xl border-gray-200 shadow-lg">
+              <DropdownMenuContent align="end" sideOffset={8} className={cn(siteFonts, "site-menu w-80")}>
                 <DropdownMenuLabel className="flex items-center justify-between p-4 pb-2 font-sans">
-                  <span className="font-bold text-black">Notifications</span>
+                  <span className="font-bold text-[#0B1A44]">Notifications</span>
                   {unreadCount > 0 && (
-                    <span className="text-xs text-gray-500">{unreadCount} unread</span>
+                    <span className="text-xs text-[#5A6780]">{unreadCount} unread</span>
                   )}
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
@@ -375,7 +374,7 @@ export default function AdminLayout({
                     notifications.slice(0, 5).map((notification) => (
                       <DropdownMenuItem
                         key={notification._id}
-                        className="flex flex-col items-start gap-1 p-3 cursor-pointer rounded-lg focus:bg-gray-100 font-sans"
+                        className="site-menu-item flex-col items-start gap-1"
                         onClick={() => handleNotificationClick(notification)}
                       >
                         <div className="flex items-center gap-2 w-full">
@@ -384,16 +383,16 @@ export default function AdminLayout({
                             <span className="h-1.5 w-1.5 rounded-full bg-[#0052CC] shrink-0" />
                           )}
                         </div>
-                        <p className="text-xs text-gray-600 line-clamp-2">
+                        <p className="text-xs text-[#3D4A68] line-clamp-2">
                           {notification.message}
                         </p>
-                        <p className="text-xs text-gray-500 mt-1">
+                        <p className="text-xs text-[#5A6780] mt-1">
                           {formatDistanceToNow(new Date(notification.createdAt), { addSuffix: true })}
                         </p>
                       </DropdownMenuItem>
                     ))
                   ) : (
-                    <div className="p-8 text-center text-sm font-sans text-gray-500">
+                    <div className="p-8 text-center text-sm font-sans text-[#5A6780]">
                       No new notifications
                     </div>
                   )}
@@ -404,46 +403,47 @@ export default function AdminLayout({
             {/* User Menu */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="flex items-center gap-2 pl-2 pr-1 h-9 rounded-lg hover:bg-gray-200">
-                  <Avatar className="h-7 w-7 border border-gray-200">
+                <Button variant="ghost" className="flex h-11 items-center gap-2 rounded-lg px-2 hover:bg-[#F1F5FB] hover:text-[#0B1A44]">
+                  <Avatar className="h-8 w-8">
                     <AvatarImage src={user?.avatar} />
-                    <AvatarFallback className="bg-gray-200 text-gray-700 font-sans text-xs font-medium">
+                    <AvatarFallback className="bg-[#0052CC] text-[13px] font-semibold text-white">
                       {getInitials(user?.name || "AD")}
                     </AvatarFallback>
                   </Avatar>
-                  <span className="hidden sm:inline-block text-sm font-sans font-medium text-gray-900">
+                  <span className="hidden sm:inline-block text-sm font-sans font-medium text-[#0B1A44]">
                     Admin
                   </span>
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56 rounded-xl border-gray-200 shadow-lg font-sans">
+              <DropdownMenuContent align="end" sideOffset={8} className={cn(siteFonts, "site-menu w-72")}>
                 <DropdownMenuLabel className="p-4 pb-2">
                   <div className="flex flex-col space-y-1">
-                    <span className="font-semibold text-black leading-none">{user?.name}</span>
-                    <span className="text-xs text-gray-500 font-normal leading-none">
+                    <span className="font-semibold text-[#0B1A44] leading-none">{user?.name}</span>
+                    <span className="text-xs text-[#5A6780] font-normal leading-none">
                       {user?.email}
                     </span>
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem asChild className="rounded-lg cursor-pointer focus:bg-gray-100">
+                <DropdownMenuItem asChild className="site-menu-item">
                   <Link href="/dashboard">
-                    <LayoutDashboard className="h-4 w-4 mr-2" />
+                    <LayoutDashboard aria-hidden="true" />
                     User Dashboard
                   </Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem asChild className="rounded-lg cursor-pointer focus:bg-gray-100">
+                <DropdownMenuItem asChild className="site-menu-item">
                   <Link href="/admin/settings">
-                    <Settings className="h-4 w-4 mr-2" />
+                    <Settings aria-hidden="true" />
                     Settings
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onClick={logout}
-                  className="text-destructive focus:text-destructive rounded-lg cursor-pointer focus:bg-red-50"
+                  variant="destructive"
+                  className="site-menu-item"
                 >
-                  <LogOut className="h-4 w-4 mr-2" />
+                  <LogOut aria-hidden="true" />
                   Sign out
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -452,7 +452,7 @@ export default function AdminLayout({
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 md:py-8 max-w-7xl mx-auto w-full animate-in fade-in duration-500">
+        <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-8 sm:px-8 lg:px-12 lg:py-12">
           {children}
         </main>
       </div>

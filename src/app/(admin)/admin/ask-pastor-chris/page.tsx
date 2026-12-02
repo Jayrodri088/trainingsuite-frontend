@@ -66,14 +66,14 @@ function StatusBadge({ status }: { status: PastorChrisQuestion["status"] }) {
   }
   if (status === "dismissed") {
     return (
-      <Badge variant="outline" className="gap-1 text-gray-500 border-gray-200">
+      <Badge variant="outline" className="gap-1 text-[#5A6780] border-[#0B1A44]/10">
         <XCircle className="h-3 w-3" />
         Dismissed
       </Badge>
     );
   }
   return (
-    <Badge className="gap-1 bg-amber-100 text-amber-700 border-amber-200 hover:bg-amber-100">
+    <Badge className="gap-1 bg-amber-100 text-amber-700 border-[#0052CC]/20 hover:bg-amber-100">
       <Clock className="h-3 w-3" />
       Pending
     </Badge>
@@ -169,39 +169,39 @@ export default function AdminAskPastorChrisPage() {
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center gap-3">
         <MessageCircleQuestion className="h-7 w-7 text-[#0052CC]" />
         <div>
-          <h1 className="text-2xl font-sans font-bold text-black">Ask Pastor Chris</h1>
-          <p className="text-sm text-gray-600 font-sans">Review, respond and manage submitted questions</p>
+          <h1 className="text-2xl font-sans font-bold text-[#0B1A44]">Ask Pastor Chris</h1>
+          <p className="text-sm text-[#3D4A68] font-sans">Review, respond and manage submitted questions</p>
         </div>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
-          { label: "Total Questions", value: stats?.total ?? "–", color: "text-black" },
-          { label: "Pending", value: stats?.pending ?? "–", color: "text-amber-600" },
+          { label: "Total Questions", value: stats?.total ?? "–", color: "text-[#0B1A44]" },
+          { label: "Pending", value: stats?.pending ?? "–", color: "text-[#0052CC]" },
           { label: "Answered", value: stats?.answered ?? "–", color: "text-green-600" },
-          { label: "Dismissed", value: stats?.dismissed ?? "–", color: "text-gray-500" },
+          { label: "Dismissed", value: stats?.dismissed ?? "–", color: "text-[#5A6780]" },
         ].map((s) => (
-          <Card key={s.label} className="rounded-xl border-gray-200 shadow-sm">
+          <Card key={s.label} className="rounded-xl border-[#0B1A44]/10 shadow-sm">
             <CardContent className="p-4">
               <p className={cn("text-2xl font-bold", s.color)}>{s.value}</p>
-              <p className="text-xs text-gray-500 font-sans mt-0.5">{s.label}</p>
+              <p className="text-xs text-[#5A6780] font-sans mt-0.5">{s.label}</p>
             </CardContent>
           </Card>
         ))}
       </div>
 
       {/* Filter */}
-      <Card className="rounded-xl border-gray-200 shadow-sm">
+      <Card className="rounded-xl border-[#0B1A44]/10 shadow-sm">
         <CardHeader className="pb-0 pt-4 px-4 flex flex-row items-center justify-between">
-          <CardTitle className="text-sm font-sans font-bold text-gray-700">Questions</CardTitle>
+          <CardTitle className="text-sm font-sans font-bold text-[#3D4A68]">Questions</CardTitle>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-36 h-8 text-xs rounded-lg border-gray-200">
+            <SelectTrigger className="w-36 h-8 text-xs rounded-lg border-[#0B1A44]/10">
               <SelectValue placeholder="Filter" />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
@@ -216,25 +216,25 @@ export default function AdminAskPastorChrisPage() {
           {isLoading ? (
             <div className="space-y-px">
               {[...Array(5)].map((_, i) => (
-                <div key={i} className="h-16 bg-gray-50 animate-pulse" />
+                <div key={i} className="h-16 bg-[#F1F5FB] animate-pulse" />
               ))}
             </div>
           ) : questions.length === 0 ? (
-            <div className="py-16 text-center text-gray-500">
-              <MessageCircleQuestion className="h-10 w-10 text-gray-300 mx-auto mb-3" />
+            <div className="py-16 text-center text-[#5A6780]">
+              <MessageCircleQuestion className="h-10 w-10 text-[#5A6780] mx-auto mb-3" />
               <p className="font-sans text-sm">No questions found</p>
             </div>
           ) : (
-            <div className="divide-y divide-gray-100">
+            <div className="divide-y divide-[#0B1A44]/10">
               {questions.map((q) => (
                 <div
                   key={q._id}
-                  className="flex items-start gap-3 px-4 py-4 hover:bg-gray-50/60 transition-colors"
+                  className="flex items-start gap-3 px-4 py-4 hover:bg-[#F1F5FB]/60 transition-colors"
                 >
                   {/* Avatar */}
-                  <Avatar className="h-8 w-8 border border-gray-200 shrink-0 mt-0.5">
+                  <Avatar className="h-8 w-8 border border-[#0B1A44]/10 shrink-0 mt-0.5">
                     <AvatarImage src={q.askedBy?.avatar} />
-                    <AvatarFallback className="bg-gray-100 text-gray-600 text-xs font-sans font-medium">
+                    <AvatarFallback className="bg-[#F1F5FB] text-[#3D4A68] text-xs font-sans font-medium">
                       {getInitials(q.askedBy?.name || "?")}
                     </AvatarFallback>
                   </Avatar>
@@ -242,18 +242,18 @@ export default function AdminAskPastorChrisPage() {
                   {/* Content */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-                      <span className="font-sans text-xs font-semibold text-gray-900">
+                      <span className="font-sans text-xs font-semibold text-[#0B1A44]">
                         {q.askedBy?.name}
                       </span>
                       {q.askedBy?.network && (
-                        <span className="text-xs text-gray-400">· {q.askedBy.network}</span>
+                        <span className="text-xs text-[#5A6780]">· {q.askedBy.network}</span>
                       )}
                       <StatusBadge status={q.status} />
                     </div>
-                    <p className="font-sans text-sm text-gray-700 line-clamp-2 leading-relaxed">
+                    <p className="font-sans text-sm text-[#3D4A68] line-clamp-2 leading-relaxed">
                       {q.question}
                     </p>
-                    <p className="text-xs text-gray-400 mt-1">
+                    <p className="text-xs text-[#5A6780] mt-1">
                       {formatDistanceToNow(new Date(q.createdAt), { addSuffix: true })}
                       {q.status === "answered" && q.answeredAt && (
                         <span className="ml-2 text-green-600">
@@ -268,7 +268,7 @@ export default function AdminAskPastorChrisPage() {
                     {q.status === "pending" && (
                       <Button
                         size="sm"
-                        className="h-7 px-3 text-xs rounded-lg bg-[#0052CC] hover:bg-[#003d99] text-white font-bold"
+                        className="h-7 px-3 text-xs rounded-lg bg-[#0052CC] hover:bg-[#003D99] text-white font-bold"
                         onClick={() => handleOpenAnswer(q)}
                       >
                         <Send className="h-3 w-3 mr-1" />
@@ -277,11 +277,11 @@ export default function AdminAskPastorChrisPage() {
                     )}
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg text-gray-500 hover:bg-gray-200">
+                        <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg text-[#5A6780] hover:bg-[#E3EAF5]">
                           <MoreVertical className="h-3.5 w-3.5" />
                         </Button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="rounded-xl border-gray-200 w-44">
+                      <DropdownMenuContent align="end" className="rounded-xl border-[#0B1A44]/10 w-44">
                         <DropdownMenuItem
                           onClick={() => handleOpenView(q)}
                           className="rounded-lg cursor-pointer"
@@ -301,7 +301,7 @@ export default function AdminAskPastorChrisPage() {
                         {q.status === "pending" && (
                           <DropdownMenuItem
                             onClick={() => handleDismiss(q)}
-                            className="rounded-lg cursor-pointer text-gray-500"
+                            className="rounded-lg cursor-pointer text-[#5A6780]"
                           >
                             <XCircle className="h-4 w-4 mr-2" />
                             Dismiss
@@ -340,10 +340,10 @@ export default function AdminAskPastorChrisPage() {
       <Dialog open={answerDialogOpen} onOpenChange={setAnswerDialogOpen}>
         <DialogContent className="sm:max-w-xl rounded-xl">
           <DialogHeader>
-            <DialogTitle className="font-sans font-bold text-black">
+            <DialogTitle className="font-sans font-bold text-[#0B1A44]">
               {selectedQuestion?.status === "answered" ? "Edit Answer" : "Answer Question"}
             </DialogTitle>
-            <DialogDescription className="text-sm text-gray-600 leading-relaxed">
+            <DialogDescription className="text-sm text-[#3D4A68] leading-relaxed">
               {selectedQuestion?.question}
             </DialogDescription>
           </DialogHeader>
@@ -359,11 +359,11 @@ export default function AdminAskPastorChrisPage() {
                 onChange={(e) => setAnswer(e.target.value)}
                 rows={7}
                 maxLength={5000}
-                className="rounded-lg border-gray-200 resize-none font-sans text-sm"
+                className="rounded-lg border-[#0B1A44]/10 resize-none font-sans text-sm"
               />
               <p className={cn(
                 "text-xs text-right",
-                answer.length > 4500 ? "text-red-500" : "text-gray-400"
+                answer.length > 4500 ? "text-red-500" : "text-[#5A6780]"
               )}>
                 {answer.length} / 5000
               </p>
@@ -373,14 +373,14 @@ export default function AdminAskPastorChrisPage() {
                 type="button"
                 variant="outline"
                 onClick={() => { setAnswerDialogOpen(false); setAnswer(""); }}
-                className="rounded-lg border-gray-200"
+                className="rounded-lg border-[#0B1A44]/10"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={updateMutation.isPending || answer.trim().length === 0}
-                className="bg-[#0052CC] hover:bg-[#003d99] text-white font-bold rounded-lg"
+                className="bg-[#0052CC] hover:bg-[#003D99] text-white font-bold rounded-lg"
               >
                 {updateMutation.isPending ? "Saving..." : (
                   <><Send className="h-4 w-4 mr-2" />Publish Answer</>
@@ -395,10 +395,10 @@ export default function AdminAskPastorChrisPage() {
       <Dialog open={viewDialogOpen} onOpenChange={setViewDialogOpen}>
         <DialogContent className="sm:max-w-xl rounded-xl">
           <DialogHeader>
-            <DialogTitle className="font-sans font-bold text-black flex items-center gap-2">
-              <Avatar className="h-7 w-7 border border-gray-200">
+            <DialogTitle className="font-sans font-bold text-[#0B1A44] flex items-center gap-2">
+              <Avatar className="h-7 w-7 border border-[#0B1A44]/10">
                 <AvatarImage src={selectedQuestion?.askedBy?.avatar} />
-                <AvatarFallback className="bg-gray-100 text-xs font-sans font-medium text-gray-600">
+                <AvatarFallback className="bg-[#F1F5FB] text-xs font-sans font-medium text-[#3D4A68]">
                   {getInitials(selectedQuestion?.askedBy?.name || "?")}
                 </AvatarFallback>
               </Avatar>
@@ -410,11 +410,11 @@ export default function AdminAskPastorChrisPage() {
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div>
-              <p className="text-xs font-semibold text-gray-500 mb-1 uppercase tracking-wide">Question</p>
-              <p className="font-sans text-sm text-gray-900 leading-relaxed whitespace-pre-wrap">
+              <p className="text-xs font-semibold text-[#5A6780] mb-1 uppercase tracking-wide">Question</p>
+              <p className="font-sans text-sm text-[#0B1A44] leading-relaxed whitespace-pre-wrap">
                 {selectedQuestion?.question}
               </p>
-              <p className="text-xs text-gray-400 mt-1">
+              <p className="text-xs text-[#5A6780] mt-1">
                 {selectedQuestion && formatDistanceToNow(new Date(selectedQuestion.createdAt), { addSuffix: true })}
               </p>
             </div>
@@ -423,12 +423,12 @@ export default function AdminAskPastorChrisPage() {
                 <p className="text-xs font-semibold text-[#0052CC] mb-2">
                   Pastor Chris
                   {selectedQuestion.answeredAt && (
-                    <span className="font-normal text-gray-400 ml-2">
+                    <span className="font-normal text-[#5A6780] ml-2">
                       · {formatDistanceToNow(new Date(selectedQuestion.answeredAt), { addSuffix: true })}
                     </span>
                   )}
                 </p>
-                <p className="font-sans text-sm text-gray-800 leading-relaxed whitespace-pre-wrap">
+                <p className="font-sans text-sm text-[#0B1A44] leading-relaxed whitespace-pre-wrap">
                   {selectedQuestion.answer}
                 </p>
               </div>
@@ -438,13 +438,13 @@ export default function AdminAskPastorChrisPage() {
             <Button
               variant="outline"
               onClick={() => setViewDialogOpen(false)}
-              className="rounded-lg border-gray-200"
+              className="rounded-lg border-[#0B1A44]/10"
             >
               Close
             </Button>
             {selectedQuestion && (
               <Button
-                className="bg-[#0052CC] hover:bg-[#003d99] text-white font-bold rounded-lg"
+                className="bg-[#0052CC] hover:bg-[#003D99] text-white font-bold rounded-lg"
                 onClick={() => {
                   setViewDialogOpen(false);
                   handleOpenAnswer(selectedQuestion);
@@ -460,15 +460,15 @@ export default function AdminAskPastorChrisPage() {
 
       {/* Delete Confirmation */}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <AlertDialogContent className="rounded-xl border-gray-200">
+        <AlertDialogContent className="rounded-xl border-[#0B1A44]/10">
           <AlertDialogHeader>
-            <AlertDialogTitle className="font-sans font-bold text-black">Delete Question</AlertDialogTitle>
+            <AlertDialogTitle className="font-sans font-bold text-[#0B1A44]">Delete Question</AlertDialogTitle>
             <AlertDialogDescription>
               This will permanently delete the question and any answer. This cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="rounded-lg border-gray-200">Cancel</AlertDialogCancel>
+            <AlertDialogCancel className="rounded-lg border-[#0B1A44]/10">Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => selectedQuestion && deleteMutation.mutate(selectedQuestion._id)}
               className="rounded-lg bg-red-600 hover:bg-red-700 text-white"

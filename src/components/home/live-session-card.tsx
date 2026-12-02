@@ -30,29 +30,25 @@ export function LiveSessionCard({ session }: { session: LiveSession }) {
 
   return (
     <Link href={`/live-sessions/${session._id}`} className="block h-full group">
-      <div className="h-full flex flex-col bg-white border border-gray-200 rounded-xl overflow-hidden transition-colors hover:border-gray-300 relative">
-        {onAir && (
-          <div className="absolute top-0 left-0 right-0 h-1 bg-red-600 animate-pulse z-10" />
-        )}
-
+      <div className="relative flex h-full flex-col overflow-hidden rounded-2xl bg-white">
         {/* Thumbnail */}
-        <div className="relative aspect-video overflow-hidden rounded-t-xl bg-gray-100">
+        <div className="relative aspect-video overflow-hidden bg-gray-100">
           {normalizeUploadUrl(session.thumbnail) ? (
             <img
               src={normalizeUploadUrl(session.thumbnail)}
               alt={translate(session.title)}
-              className="absolute inset-0 w-full h-full object-cover"
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-200 ease-out group-hover:scale-[1.02]"
             />
           ) : (
-            <div className="absolute inset-0 bg-gradient-to-br from-neutral-900 to-neutral-800 flex items-center justify-center">
-              <Radio className="h-12 w-12 text-white/20" />
+            <div className="absolute inset-0 flex items-center justify-center bg-[#ECEEF1]">
+              <Radio className="h-10 w-10 text-gray-400" aria-hidden="true" />
             </div>
           )}
 
           {/* Status badge */}
           <div className="absolute top-3 right-3 z-10">
             {onAir ? (
-              <Badge className="bg-red-600 text-white font-bold rounded-full border-0 uppercase text-[10px] tracking-wider animate-pulse">
+              <Badge className="rounded-full border-0 bg-red-600 text-xs font-medium text-white">
                 <span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-white inline-block" />
                 <T>Live Now</T>
               </Badge>
@@ -85,12 +81,12 @@ export function LiveSessionCard({ session }: { session: LiveSession }) {
               <Calendar className="h-3 w-3" />
               <span>{format(parseISO(session.scheduledAt), "MMM d, yyyy")}</span>
             </div>
-            <span className="text-[10px] text-gray-400 uppercase tracking-widest font-semibold">
+            <span className="text-xs text-gray-500">
               {onAir ? <T>Live Stream</T> : isEnded ? <T>Session ended</T> : <T>Live Session</T>}
             </span>
           </div>
 
-          <h3 className="font-sans text-lg font-bold text-black mb-4 leading-tight line-clamp-2 group-hover:underline decoration-1 underline-offset-2">
+          <h3 className="mb-3 line-clamp-2 font-sans text-xl font-semibold leading-snug tracking-[-0.01em] text-gray-950 decoration-1 underline-offset-4 group-hover:underline">
             {translate(session.title)}
           </h3>
 
@@ -103,23 +99,23 @@ export function LiveSessionCard({ session }: { session: LiveSession }) {
           {/* CTA */}
           <div className="mt-auto pt-2">
             {onAir ? (
-              <span className="inline-flex w-full justify-center items-center gap-2 rounded-xl border border-red-200 bg-red-50 py-2.5 text-sm font-semibold text-red-600">
-                <Radio className="h-3.5 w-3.5 animate-pulse" />
+              <span className="inline-flex items-center gap-2 text-sm font-medium text-red-600">
+                <Radio className="h-4 w-4" aria-hidden="true" />
                 <T>Join Live</T>
               </span>
             ) : isEnded ? (
-              <span className="inline-flex w-full justify-center items-center rounded-xl border border-[#D4D4D4] bg-white py-2.5 text-sm font-medium text-gray-800 shadow-[0px_1px_2px_-1px_rgba(0,0,0,0.1),0px_1px_3px_0px_rgba(0,0,0,0.1)] group-hover:bg-gray-50 transition-colors">
+              <span className="inline-flex items-center text-sm font-medium text-[#0052CC]">
                 {hasRecording ? <T>View Recording</T> : <T>View Session</T>}
                 <ArrowRight className="ml-2 h-4 w-4" />
               </span>
             ) : isScheduled ? (
-              <span className="inline-flex w-full justify-center items-center rounded-xl border border-[#D4D4D4] bg-white py-2.5 text-sm font-medium text-gray-800 shadow-[0px_1px_2px_-1px_rgba(0,0,0,0.1),0px_1px_3px_0px_rgba(0,0,0,0.1)] group-hover:bg-gray-50 transition-colors">
-                <Clock className="h-4 w-4 mr-2 text-gray-500" />
+              <span className="inline-flex items-center text-sm font-medium text-[#0052CC]">
+                <Clock className="mr-2 h-4 w-4" aria-hidden="true" />
                 {format(parseISO(session.scheduledAt), "h:mm a")}
-                <ArrowRight className="ml-auto h-4 w-4" />
+                <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
               </span>
             ) : (
-              <span className="inline-flex w-full justify-center items-center rounded-xl border border-[#D4D4D4] bg-white py-2.5 text-sm font-medium text-gray-800 shadow-[0px_1px_2px_-1px_rgba(0,0,0,0.1),0px_1px_3px_0px_rgba(0,0,0,0.1)] group-hover:bg-gray-50 transition-colors">
+              <span className="inline-flex items-center text-sm font-medium text-[#0052CC]">
                 <T>View Session</T>
                 <ArrowRight className="ml-2 h-4 w-4" />
               </span>
@@ -133,7 +129,7 @@ export function LiveSessionCard({ session }: { session: LiveSession }) {
 
 export function LiveSessionCardSkeleton() {
   return (
-    <div className="border border-gray-200 rounded-xl h-full bg-white overflow-hidden">
+    <div className="h-full overflow-hidden rounded-2xl bg-white">
       <Skeleton className="aspect-video w-full rounded-t-xl rounded-b-none" />
       <div className="p-5 space-y-3">
         <div className="flex justify-between">

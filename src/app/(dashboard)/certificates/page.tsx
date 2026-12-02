@@ -1,5 +1,6 @@
 "use client";
 
+import { QueryError } from "@/components/ui/query-error";
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -101,12 +102,12 @@ function CertificateCard({ certificate }: { certificate: Certificate }) {
 
   return (
     <>
-      <Card className="overflow-hidden rounded-xl border-gray-200 group hover:border-gray-300 transition-colors bg-white shadow-sm">
-        <div className="bg-amber-50/80 p-6 border-b border-gray-200 text-center relative">
-          <Badge className="absolute top-3 left-3 rounded-lg bg-amber-600 hover:bg-amber-600 border-0 text-[10px] font-semibold"><T>Verified</T></Badge>
+      <Card className="overflow-hidden rounded-xl border-[#0B1A44]/10 group hover:border-[#0B1A44]/20 transition-colors bg-white shadow-sm">
+        <div className="bg-[#E3EAF5] p-6 text-center relative">
+          <Badge className="absolute top-3 left-3 rounded-lg bg-[#0052CC] hover:bg-[#0052CC] border-0 text-[13px] font-medium"><T>Verified</T></Badge>
           <div className="flex items-center justify-center py-4">
             <div className="relative">
-              <div className="h-20 w-20 overflow-hidden rounded-full border-2 border-amber-200 bg-amber-100/80 flex items-center justify-center">
+              <div className="h-20 w-20 overflow-hidden rounded-full bg-[#FFC42E] [&_svg]:!text-[#0B1A44] flex items-center justify-center">
                 {course?.badgeImage ? <Image src={normalizeUploadUrl(course.badgeImage)!} alt="" width={80} height={80} className="h-full w-full object-cover" /> : <Award className="h-10 w-10 text-amber-600" />}
               </div>
               <div className="absolute -bottom-2 -right-2 h-8 w-8 rounded-full bg-green-600 flex items-center justify-center border-2 border-white">
@@ -116,20 +117,20 @@ function CertificateCard({ certificate }: { certificate: Certificate }) {
           </div>
         </div>
         <CardContent className="p-5">
-          <h3 className="font-sans font-bold text-black text-center text-sm line-clamp-2 min-h-[40px] mb-4">
+          <h3 className="font-sans font-bold text-[#0B1A44] text-center text-sm line-clamp-2 min-h-[40px] mb-4">
             {t(course?.badgeName || (course?.title ? `${course.title} Graduate` : "Course Achievement"))}
           </h3>
-          {course?.badgeDescription && <p className="mb-4 line-clamp-2 text-center text-xs text-gray-600">{t(course.badgeDescription)}</p>}
+          {course?.badgeDescription && <p className="mb-4 line-clamp-2 text-center text-xs text-[#3D4A68]">{t(course.badgeDescription)}</p>}
 
           <div className="space-y-3 mb-6">
-            <div className="flex items-center justify-between text-xs border-b border-gray-200 pb-2">
-              <span className="font-sans text-gray-600 font-medium"><T>Issued</T></span>
-              <span className="font-sans text-gray-600">{format(new Date(certificate.issuedAt || certificate.createdAt), "MMM d, yyyy")}</span>
+            <div className="flex items-center justify-between text-xs border-b border-[#0B1A44]/10 pb-2">
+              <span className="font-sans text-[#3D4A68] font-medium"><T>Issued</T></span>
+              <span className="font-sans text-[#3D4A68]">{format(new Date(certificate.issuedAt || certificate.createdAt), "MMM d, yyyy")}</span>
             </div>
             {(certificate.certificateId || certificate.certificateNumber) && (
-              <div className="flex items-center justify-between text-xs border-b border-gray-200 pb-2">
-                <span className="font-sans text-gray-600 font-medium"><T>ID</T></span>
-                <span className="font-sans text-gray-600 truncate max-w-[150px]">{certificate.certificateId || certificate.certificateNumber}</span>
+              <div className="flex items-center justify-between text-xs border-b border-[#0B1A44]/10 pb-2">
+                <span className="font-sans text-[#3D4A68] font-medium"><T>ID</T></span>
+                <span className="font-sans text-[#3D4A68] truncate max-w-[150px]">{certificate.certificateId || certificate.certificateNumber}</span>
               </div>
             )}
           </div>
@@ -138,7 +139,7 @@ function CertificateCard({ certificate }: { certificate: Certificate }) {
             <Button
               variant="outline"
               size="sm"
-              className="flex-1 rounded-lg border-gray-200 text-xs font-semibold h-9 hover:bg-gray-50"
+              className="flex-1 rounded-lg border-[#0B1A44]/10 text-xs font-semibold h-9 hover:bg-[#F1F5FB]"
               onClick={handleDownload}
               disabled={isDownloading}
             >
@@ -152,7 +153,7 @@ function CertificateCard({ certificate }: { certificate: Certificate }) {
             <Button
               variant="outline"
               size="sm"
-              className="flex-1 rounded-lg border-gray-200 text-xs font-semibold h-9 hover:bg-gray-50"
+              className="flex-1 rounded-lg border-[#0B1A44]/10 text-xs font-semibold h-9 hover:bg-[#F1F5FB]"
               onClick={() => setShareDialogOpen(true)}
             >
               <Share2 className="h-3 w-3 mr-2" />
@@ -170,10 +171,10 @@ function CertificateCard({ certificate }: { certificate: Certificate }) {
 
       {/* Share Dialog */}
       <Dialog open={shareDialogOpen} onOpenChange={setShareDialogOpen}>
-        <DialogContent className="sm:max-w-md rounded-xl border-gray-200 shadow-lg">
+        <DialogContent className="sm:max-w-md rounded-xl border-[#0B1A44]/10 shadow-lg">
           <DialogHeader>
-            <DialogTitle className="font-sans font-bold text-black"><T>Share Certificate</T></DialogTitle>
-            <DialogDescription className="font-sans text-gray-600">
+            <DialogTitle className="font-sans font-bold text-[#0B1A44]"><T>Share Certificate</T></DialogTitle>
+            <DialogDescription className="font-sans text-[#3D4A68]">
               <T>Share your achievement with others</T>
             </DialogDescription>
           </DialogHeader>
@@ -182,9 +183,9 @@ function CertificateCard({ certificate }: { certificate: Certificate }) {
               <Input
                 value={certificateUrl}
                 readOnly
-                className="flex-1 rounded-lg border-gray-200 font-sans text-xs"
+                className="flex-1 rounded-lg border-[#0B1A44]/10 font-sans text-xs"
               />
-              <Button size="sm" onClick={handleCopyLink} className="rounded-lg h-10 w-10 p-0 bg-[#0052CC] hover:bg-[#003d99] text-white">
+              <Button size="sm" onClick={handleCopyLink} className="rounded-lg h-10 w-10 p-0 bg-[#0052CC] hover:bg-[#003D99] text-white">
                 {copied ? (
                   <Check className="h-4 w-4" />
                 ) : (
@@ -195,7 +196,7 @@ function CertificateCard({ certificate }: { certificate: Certificate }) {
             <div className="flex flex-col sm:flex-row justify-center gap-2 sm:gap-3">
               <Button
                 variant="outline"
-                className="flex-1 rounded-lg border-gray-200 font-sans text-xs font-semibold hover:bg-gray-50"
+                className="flex-1 rounded-lg border-[#0B1A44]/10 font-sans text-xs font-semibold hover:bg-[#F1F5FB]"
                 onClick={() => handleShareSocial("twitter")}
               >
                 <Twitter className="h-4 w-4 mr-2" />
@@ -203,7 +204,7 @@ function CertificateCard({ certificate }: { certificate: Certificate }) {
               </Button>
               <Button
                 variant="outline"
-                className="flex-1 rounded-lg border-gray-200 font-sans text-xs font-semibold hover:bg-gray-50"
+                className="flex-1 rounded-lg border-[#0B1A44]/10 font-sans text-xs font-semibold hover:bg-[#F1F5FB]"
                 onClick={() => handleShareSocial("linkedin")}
               >
                 <Linkedin className="h-4 w-4 mr-2" />
@@ -211,7 +212,7 @@ function CertificateCard({ certificate }: { certificate: Certificate }) {
               </Button>
               <Button
                 variant="outline"
-                className="flex-1 rounded-lg border-gray-200 font-sans text-xs font-semibold hover:bg-gray-50"
+                className="flex-1 rounded-lg border-[#0B1A44]/10 font-sans text-xs font-semibold hover:bg-[#F1F5FB]"
                 onClick={() => handleShareSocial("facebook")}
               >
                 <Facebook className="h-4 w-4 mr-2" />
@@ -227,8 +228,8 @@ function CertificateCard({ certificate }: { certificate: Certificate }) {
 
 function CertificateCardSkeleton() {
   return (
-    <Card className="overflow-hidden rounded-xl border-gray-200">
-      <div className="bg-gray-50 p-6 border-b border-gray-200">
+    <Card className="overflow-hidden rounded-xl border-[#0B1A44]/10">
+      <div className="bg-[#F1F5FB] p-6 border-b border-[#0B1A44]/10">
         <div className="flex items-center justify-center">
           <Skeleton className="h-20 w-20 rounded-xl" />
         </div>
@@ -256,52 +257,54 @@ function CertificateCardSkeleton() {
 }
 
 export default function CertificatesPage() {
-  const { data: certificatesResponse, isLoading } = useCertificates();
+  const { data: certificatesResponse, isLoading, isError, refetch } = useCertificates();
 
   const certificates = certificatesResponse?.data || [];
 
+  if (isError) return <QueryError onRetry={() => refetch()} />;
+
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-8">
       {/* Header */}
       <div>
-        <h1 className="text-2xl sm:text-3xl font-sans font-bold text-black tracking-tight"><T>My Achievements</T></h1>
-        <p className="font-sans text-gray-600 mt-1">
+        <h1 className="text-2xl sm:text-3xl font-sans font-bold text-[#0B1A44] tracking-tight"><T>My Achievements</T></h1>
+        <p className="font-sans text-[#3D4A68] mt-1">
           <T>View your earned course badges and download verified certificates</T>
         </p>
       </div>
 
       {/* Stats */}
       <div className="grid gap-4 sm:grid-cols-3">
-        <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
+        <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
           <CardContent className="p-6 flex items-center gap-4">
-            <div className="h-12 w-12 rounded-xl border border-amber-200 bg-amber-50 text-amber-600 flex items-center justify-center">
+            <div className="h-12 w-12 rounded-xl bg-[#FFC42E] text-[#0B1A44] flex items-center justify-center">
               <Award className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-3xl font-sans font-bold text-black">{certificates.length}</p>
-              <p className="text-sm font-sans text-gray-600 mt-1"><T>Badges Earned</T></p>
+              <p className="text-3xl font-sans font-bold text-[#0B1A44]">{certificates.length}</p>
+              <p className="text-sm font-sans text-[#3D4A68] mt-1"><T>Badges Earned</T></p>
             </div>
           </CardContent>
         </Card>
-        <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
+        <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
           <CardContent className="p-6 flex items-center gap-4">
             <div className="h-12 w-12 rounded-xl border border-green-200 bg-green-50 text-green-600 flex items-center justify-center">
               <BookOpen className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-3xl font-sans font-bold text-black">{certificates.length}</p>
-              <p className="text-sm font-sans text-gray-600 mt-1"><T>Courses Completed</T></p>
+              <p className="text-3xl font-sans font-bold text-[#0B1A44]">{certificates.length}</p>
+              <p className="text-sm font-sans text-[#3D4A68] mt-1"><T>Courses Completed</T></p>
             </div>
           </CardContent>
         </Card>
-        <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
+        <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
           <CardContent className="p-6 flex items-center gap-4">
             <div className="h-12 w-12 rounded-xl border border-blue-200 bg-blue-50 text-blue-600 flex items-center justify-center">
               <Share2 className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-3xl font-sans font-bold text-black">0</p>
-              <p className="text-sm font-sans text-gray-600 mt-1"><T>Shared Certificates</T></p>
+              <p className="text-3xl font-sans font-bold text-[#0B1A44]">0</p>
+              <p className="text-sm font-sans text-[#3D4A68] mt-1"><T>Shared Certificates</T></p>
             </div>
           </CardContent>
         </Card>
@@ -321,16 +324,16 @@ export default function CertificatesPage() {
           ))}
         </div>
       ) : (
-        <Card className="rounded-xl border-gray-200 border-dashed bg-white shadow-sm">
+        <Card className="rounded-xl border-[#0B1A44]/10 border-dashed bg-white shadow-sm">
           <CardContent className="py-20 text-center">
-            <div className="h-16 w-16 mx-auto mb-6 rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-center text-gray-500">
+            <div className="h-16 w-16 mx-auto mb-6 rounded-xl border border-[#0B1A44]/10 bg-[#F1F5FB] flex items-center justify-center text-[#5A6780]">
               <Award className="h-8 w-8" />
             </div>
-            <h3 className="text-xl font-sans font-bold text-black"><T>No certificates yet</T></h3>
-            <p className="font-sans text-gray-600 mt-2 max-w-md mx-auto text-sm">
+            <h3 className="text-xl font-sans font-bold text-[#0B1A44]"><T>No certificates yet</T></h3>
+            <p className="font-sans text-[#3D4A68] mt-2 max-w-md mx-auto text-sm">
               <T>Complete courses to earn certificates that showcase your achievements.</T>
             </p>
-            <Button className="mt-8 rounded-lg bg-[#0052CC] hover:bg-[#003d99] text-white font-bold" asChild>
+            <Button className="mt-8 rounded-lg bg-[#0052CC] hover:bg-[#003D99] text-white font-bold" asChild>
               <Link href="/courses"><T>Browse Courses</T></Link>
             </Button>
           </CardContent>

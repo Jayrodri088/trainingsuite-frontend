@@ -285,7 +285,7 @@ export default function LiveSessionDetailPage() {
 
       if (!videoUrl) {
         return (
-          <div className="aspect-video bg-slate-900 rounded-lg flex items-center justify-center">
+          <div className="aspect-video bg-[#0B1A44] rounded-lg flex items-center justify-center">
             <div className="text-center text-white">
               <Video className="h-16 w-16 mx-auto mb-4 opacity-50" />
               <p><T>Stream URL not available</T></p>
@@ -300,7 +300,7 @@ export default function LiveSessionDetailPage() {
       // Scheduled window is over but API may still say live — stop the player and prompt refresh
       if (pastScheduledEnd && session.status !== "ended") {
         return (
-          <div className="aspect-video bg-slate-900 rounded-lg flex flex-col items-center justify-center px-6 text-center text-white">
+          <div className="aspect-video bg-[#0B1A44] rounded-lg flex flex-col items-center justify-center px-6 text-center text-white">
             <Video className="h-16 w-16 mx-auto mb-4 opacity-50" />
             <p className="text-lg font-medium"><T>Scheduled session time has ended</T></p>
             <p className="mt-2 max-w-md text-sm text-white/75">
@@ -357,12 +357,12 @@ export default function LiveSessionDetailPage() {
     // For scheduled sessions that haven't started yet - show countdown
     if (session.status === "scheduled" && !isScheduledTimePassed) {
       return (
-        <div className="aspect-video bg-gradient-to-br from-slate-900 to-slate-800 rounded-lg flex items-center justify-center">
+        <div className="bg-[#00329C] rounded-2xl flex items-center justify-center px-6 py-12 sm:aspect-video sm:py-0">
           <div className="text-center text-white">
             <Video className="h-16 w-16 mx-auto mb-4 opacity-50" />
             <h3 className="text-xl font-medium mb-2"><T>Session Starting Soon</T></h3>
             {countdown && (
-              <div className="text-4xl font-bold text-primary mb-4">{countdown}</div>
+              <div className="text-4xl font-bold text-[#FFC42E] mb-4">{countdown}</div>
             )}
             <p className="text-white/70 mb-4">
               {format(scheduledAt, "EEEE, MMMM d, yyyy 'at' h:mm a")}
@@ -389,7 +389,7 @@ export default function LiveSessionDetailPage() {
 
     // Ended without recording or scheduled without stream URL
     return (
-      <div className="aspect-video bg-slate-900 rounded-lg flex items-center justify-center">
+      <div className="aspect-video bg-[#0B1A44] rounded-lg flex items-center justify-center">
         <div className="text-center text-white">
           <Video className="h-16 w-16 mx-auto mb-4 opacity-50" />
           <h3 className="text-xl font-medium mb-2">
@@ -408,13 +408,13 @@ export default function LiveSessionDetailPage() {
   return (
     <div className="space-y-6">
       {/* Back Button */}
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-4">
         <Button variant="ghost" size="icon" asChild>
           <Link href="/live-sessions">
             <ArrowLeft className="h-5 w-5" />
           </Link>
         </Button>
-        <div className="flex-1">
+        <div className="min-w-0 flex-1 basis-[calc(100%-56px)] sm:basis-0">
           <div className="flex items-center gap-3 flex-wrap">
             <h1 className="text-2xl font-bold">{session.title}</h1>
             {getStatusDisplay()}
@@ -425,7 +425,7 @@ export default function LiveSessionDetailPage() {
             <Button
               variant="outline"
               size="sm"
-              className="rounded-lg border-gray-200 hover:bg-[#0052CC]/10 hover:text-[#0052CC] font-sans font-medium"
+              className="rounded-lg border-[#0B1A44]/10 hover:bg-[#0052CC]/10 hover:text-[#0052CC] font-sans font-medium"
               onClick={() => setShowReminderDialog(true)}
             >
               <Bell className="h-4 w-4 mr-2" />
@@ -540,7 +540,7 @@ export default function LiveSessionDetailPage() {
                     ) : pastScheduledEnd ? (
                       <T>Scheduled time ended</T>
                     ) : (
-                      formatTimeLeftToFinish(secondsToScheduledEnd) || "—"
+                      formatTimeLeftToFinish(secondsToScheduledEnd) || "-"
                     )}
                   </p>
                   <p className="text-sm text-muted-foreground">

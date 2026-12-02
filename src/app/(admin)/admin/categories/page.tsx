@@ -154,23 +154,23 @@ export default function CategoriesPage() {
   }
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-8">
       {/* Stats */}
       <div className="grid gap-4 sm:grid-cols-3">
-        <Card className="rounded-xl border-gray-200 bg-white shadow-sm bg-card">
+        <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-card">
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
-              <div className="h-10 w-10 flex items-center justify-center border border-violet-200 bg-violet-50 text-violet-600">
+              <div className="h-10 w-10 flex items-center justify-center border border-[#0052CC]/20 bg-[#0052CC]/10 text-[#0052CC]">
                 <FolderTree className="h-5 w-5" />
               </div>
               <div>
                 <div className="text-3xl font-light text-foreground">{totalCategories}</div>
-                <p className="text-xs font-bold uppercase tracking-wider text-gray-600 mt-1">Total Categories</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#3D4A68] mt-1">Total Categories</p>
               </div>
             </div>
           </CardContent>
         </Card>
-        <Card className="rounded-xl border-gray-200 bg-white shadow-sm bg-card">
+        <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-card">
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
               <div className="h-10 w-10 flex items-center justify-center border border-green-200 bg-green-50 text-green-600">
@@ -178,12 +178,12 @@ export default function CategoriesPage() {
               </div>
               <div>
                 <div className="text-3xl font-light text-foreground">{activeCategories}</div>
-                <p className="text-xs font-bold uppercase tracking-wider text-gray-600 mt-1">Active Categories</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#3D4A68] mt-1">Active Categories</p>
               </div>
             </div>
           </CardContent>
         </Card>
-        <Card className="rounded-xl border-gray-200 bg-white shadow-sm bg-card">
+        <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-card">
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
               <div className="h-10 w-10 flex items-center justify-center border border-blue-200 bg-blue-50 text-blue-600">
@@ -191,7 +191,7 @@ export default function CategoriesPage() {
               </div>
               <div>
                 <div className="text-3xl font-light text-foreground">{totalCourses}</div>
-                <p className="text-xs font-bold uppercase tracking-wider text-gray-600 mt-1">Total Courses</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#3D4A68] mt-1">Total Courses</p>
               </div>
             </div>
           </CardContent>
@@ -199,21 +199,21 @@ export default function CategoriesPage() {
       </div>
 
       {/* Categories Table */}
-      <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
-        <CardHeader className="pb-4 border-b border-gray-200 bg-muted/5">
+      <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
+        <CardHeader className="pb-4">
           <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
             <div>
-              <CardTitle className="font-sans font-bold text-black font-bold uppercase tracking-wide text-lg">Categories</CardTitle>
+              <CardTitle className="font-sans font-bold text-[#0B1A44] font-bold uppercase tracking-wide text-lg">Categories</CardTitle>
               <CardDescription>Manage course categories structure</CardDescription>
             </div>
             <div className="flex gap-2 w-full sm:w-auto">
               <div className="relative w-full sm:w-[250px]">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-600" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#3D4A68]" />
                 <Input
                   placeholder="Search categories..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-9 rounded-xl border-gray-200 bg-white shadow-sm bg-muted/20 focus:bg-background"
+                  className="pl-9 rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-muted/20 focus:bg-background"
                 />
               </div>
               <Button onClick={handleAdd} className="rounded-lg">
@@ -224,10 +224,10 @@ export default function CategoriesPage() {
           </div>
         </CardHeader>
         <CardContent className="p-0">
-          <div className="border-t border-gray-200">
+          <div className="border-t border-[#0B1A44]/10">
             <Table>
               <TableHeader>
-                <TableRow className="bg-muted/30 border-gray-200 hover:bg-muted/30">
+                <TableRow className="bg-muted/30 border-[#0B1A44]/10 hover:bg-muted/30">
                   <TableHead className="w-[50px] pl-6"></TableHead>
                   <TableHead className="font-bold uppercase text-xs tracking-wider">Category</TableHead>
                   <TableHead className="font-bold uppercase text-xs tracking-wider">Description</TableHead>
@@ -241,8 +241,8 @@ export default function CategoriesPage() {
                   <TableRow>
                     <TableCell colSpan={6} className="text-center py-12">
                       <div className="flex flex-col items-center">
-                        <FolderTree className="h-12 w-12 text-gray-600 mb-4" />
-                        <p className="text-gray-600 font-medium">
+                        <FolderTree className="h-12 w-12 text-[#3D4A68] mb-4" />
+                        <p className="text-[#3D4A68] font-medium">
                           {searchQuery
                             ? "No categories match your search"
                             : "No categories found"}
@@ -258,34 +258,34 @@ export default function CategoriesPage() {
                   </TableRow>
                 ) : (
                   filteredCategories.map((category) => (
-                    <TableRow key={category._id} className="border-gray-200 hover:bg-muted/10 transition-colors">
+                    <TableRow key={category._id} className="border-[#0B1A44]/10 hover:bg-muted/10 transition-colors">
                       <TableCell className="pl-6">
                         <button className="cursor-grab hover:bg-muted p-1 rounded-sm opacity-50 hover:opacity-100 transition-opacity">
-                          <GripVertical className="h-4 w-4 text-gray-600" />
+                          <GripVertical className="h-4 w-4 text-[#3D4A68]" />
                         </button>
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="h-10 w-10 shrink-0 border border-gray-200 flex items-center justify-center bg-muted/30 rounded-lg overflow-hidden">
+                          <div className="h-10 w-10 shrink-0 border border-[#0B1A44]/10 flex items-center justify-center bg-muted/30 rounded-lg overflow-hidden">
                             <CategoryIconGlyph icon={category.icon} />
                           </div>
                           <div className="min-w-0 flex-1">
                             <p className="font-semibold text-sm truncate">{category.name}</p>
-                            <p className="text-[10px] font-mono text-gray-600 uppercase tracking-wide">
+                            <p className="text-[10px] font-mono text-[#3D4A68] uppercase tracking-wide">
                               /{category.slug}
                             </p>
                           </div>
                         </div>
                       </TableCell>
                       <TableCell>
-                        <p className="text-sm text-gray-600 line-clamp-1 max-w-xs">
+                        <p className="text-sm text-[#3D4A68] line-clamp-1 max-w-xs">
                           {category.description || "No description"}
                         </p>
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-1.5">
                           <span className="font-mono text-sm font-medium">{category.courseCount || 0}</span>
-                          <BookOpen className="h-3.5 w-3.5 text-gray-600" />
+                          <BookOpen className="h-3.5 w-3.5 text-[#3D4A68]" />
                         </div>
                       </TableCell>
                       <TableCell>
@@ -295,7 +295,7 @@ export default function CategoriesPage() {
                             Active
                           </Badge>
                         ) : (
-                          <Badge variant="outline" className="rounded-lg border-muted bg-muted/50 text-gray-600 uppercase text-[10px] font-bold tracking-wide">
+                          <Badge variant="outline" className="rounded-lg border-muted bg-muted/50 text-[#3D4A68] uppercase text-[10px] font-bold tracking-wide">
                             <EyeOff className="h-3 w-3 mr-1" />
                             Hidden
                           </Badge>
@@ -308,8 +308,8 @@ export default function CategoriesPage() {
                               <MoreHorizontal className="h-4 w-4" />
                             </Button>
                           </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="rounded-xl border-gray-200 bg-white shadow-sm">
-                            <DropdownMenuLabel className="font-sans font-bold text-black font-bold text-xs uppercase tracking-wider">Actions</DropdownMenuLabel>
+                          <DropdownMenuContent align="end" className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
+                            <DropdownMenuLabel className="font-sans font-bold text-[#0B1A44] font-bold text-xs uppercase tracking-wider">Actions</DropdownMenuLabel>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem onClick={() => handleEdit(category)} className="rounded-lg cursor-pointer">
                               <Edit className="h-4 w-4 mr-2" />
@@ -358,14 +358,14 @@ export default function CategoriesPage() {
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <AlertDialogContent className="rounded-xl border-gray-200 bg-white shadow-sm">
+        <AlertDialogContent className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
           <AlertDialogHeader>
-            <AlertDialogTitle className="font-sans font-bold text-black">Delete Category</AlertDialogTitle>
+            <AlertDialogTitle className="font-sans font-bold text-[#0B1A44]">Delete Category</AlertDialogTitle>
             <AlertDialogDescription>
               Are you sure you want to delete <span className="font-semibold text-foreground">{'"'}{categoryToDelete?.name}{'"'}</span>?
               <br />This action cannot be undone.
               {(categoryToDelete?.courseCount || 0) > 0 && (
-                <div className="mt-4 p-3 border border-amber-200 bg-amber-50 text-amber-800 text-xs font-medium uppercase tracking-wide flex items-center gap-2">
+                <div className="mt-4 p-3 border border-[#0052CC]/20 bg-[#F1F5FB] text-amber-800 text-xs font-medium uppercase tracking-wide flex items-center gap-2">
                   <AlertCircle className="h-4 w-4" />
                   Warning: This category has {categoryToDelete?.courseCount} courses associated with it.
                 </div>
@@ -373,7 +373,7 @@ export default function CategoriesPage() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="rounded-xl border-gray-200 bg-white shadow-sm">Cancel</AlertDialogCancel>
+            <AlertDialogCancel className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={confirmDelete}
               className="bg-destructive hover:bg-destructive/90 rounded-lg text-destructive-foreground"
@@ -392,17 +392,17 @@ export default function CategoriesPage() {
 }
 function CategoriesTableSkeleton() {
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
+    <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-3">
         {[...Array(3)].map((_, i) => (
-          <div key={i} className="border border-gray-200 p-6 bg-card">
+          <div key={i} className="border border-[#0B1A44]/10 p-6 bg-card">
             <Skeleton className="h-8 w-12 mb-2 rounded-lg" />
             <Skeleton className="h-4 w-24 rounded-lg" />
           </div>
         ))}
       </div>
-      <div className="border border-gray-200 bg-background">
-        <div className="p-6 border-b border-gray-200 flex justify-between">
+      <div className="border border-[#0B1A44]/10 bg-background">
+        <div className="p-6 border-b border-[#0B1A44]/10 flex justify-between">
           <div>
             <Skeleton className="h-6 w-40 rounded-lg" />
             <Skeleton className="h-4 w-60 mt-2 rounded-lg" />
@@ -414,7 +414,7 @@ function CategoriesTableSkeleton() {
         </div>
         <div className="p-0">
           {[...Array(5)].map((_, i) => (
-            <div key={i} className="flex items-center gap-4 p-4 border-b border-gray-200 last:border-0">
+            <div key={i} className="flex items-center gap-4 p-4 border-b border-[#0B1A44]/10 last:border-0">
               <Skeleton className="h-4 w-4 rounded-lg" />
               <div className="flex items-center gap-3 flex-1">
                 <Skeleton className="h-10 w-10 rounded-lg" />
@@ -498,7 +498,7 @@ function CategoryDialogForm({
   return (
     <>
       <DialogHeader>
-        <DialogTitle className="font-sans font-bold text-black uppercase tracking-wide">{isEdit ? "Edit Category" : "Add Category"}</DialogTitle>
+        <DialogTitle className="font-sans font-bold text-[#0B1A44] uppercase tracking-wide">{isEdit ? "Edit Category" : "Add Category"}</DialogTitle>
         <DialogDescription>
           {isEdit
             ? "Update the category details below."
@@ -507,31 +507,31 @@ function CategoryDialogForm({
       </DialogHeader>
       <div className="grid gap-6 py-4">
           <div className="grid gap-2">
-            <Label htmlFor="name" className="text-xs font-bold uppercase tracking-wider text-gray-600">Name *</Label>
+            <Label htmlFor="name" className="text-xs font-bold uppercase tracking-wider text-[#3D4A68]">Name *</Label>
             <Input
               id="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g., Web Development"
-              className="rounded-xl border-gray-200 bg-white shadow-sm"
+              className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm"
             />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="description" className="text-xs font-bold uppercase tracking-wider text-gray-600">Description</Label>
+            <Label htmlFor="description" className="text-xs font-bold uppercase tracking-wider text-[#3D4A68]">Description</Label>
             <Textarea
               id="description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Brief description of the category"
               rows={3}
-              className="rounded-xl border-gray-200 bg-white shadow-sm resize-none"
+              className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm resize-none"
             />
           </div>
           <CategoryIconField id="category-icon" value={icon} onChange={setIcon} />
-          <div className="flex items-center justify-between p-4 border border-gray-200 bg-muted/5">
+          <div className="flex items-center justify-between p-4 border border-[#0B1A44]/10 bg-muted/5">
             <div>
               <Label htmlFor="active" className="text-xs font-bold uppercase tracking-wider">Active Status</Label>
-              <p className="text-xs text-gray-600 mt-1">
+              <p className="text-xs text-[#3D4A68] mt-1">
                 Show this category on the website
               </p>
             </div>
@@ -543,7 +543,7 @@ function CategoryDialogForm({
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} className="rounded-xl border-gray-200 bg-white shadow-sm">
+          <Button variant="outline" onClick={() => onOpenChange(false)} className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
             Cancel
           </Button>
           <Button onClick={handleSave} disabled={isPending} className="rounded-lg">
@@ -568,7 +568,7 @@ function CategoryDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[560px] max-h-[min(90vh,920px)] overflow-y-auto rounded-xl border-gray-200 bg-white shadow-sm">
+      <DialogContent className="sm:max-w-[560px] max-h-[min(90vh,920px)] overflow-y-auto rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
         {open && (
           <CategoryDialogForm
             key={category?._id ?? "new"}

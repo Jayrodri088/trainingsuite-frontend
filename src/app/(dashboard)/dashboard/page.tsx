@@ -1,65 +1,18 @@
 "use client";
 
+import { QueryError } from "@/components/ui/query-error";
 import Link from "next/link";
 import Image from "next/image";
-import {
-  BookOpen,
-  Clock,
-  Award,
-  TrendingUp,
-  PlayCircle,
-  ArrowRight,
-  Calendar,
-  Bell,
-  ChevronRight,
-  Play,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { PageLoader } from "@/components/ui/page-loader";
+import { BookOpen, Clock, Award, TrendingUp, PlayCircle, ArrowRight, Bell } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth, useEnrollments, useCertificates, useNotifications, useCourseThumbnail } from "@/hooks";
 import { formatDistanceToNow } from "date-fns";
 import type { Enrollment, Course, Notification, Certificate } from "@/types";
 import { cn, normalizeUploadUrl } from "@/lib/utils";
 import { T, useT } from "@/components/t";
 
-function StatCard({
-  title,
-  value,
-  icon,
-  color,
-  description,
-}: {
-  title: string;
-  value: string | number;
-  icon: React.ComponentType<{ className?: string }>;
-  color: string;
-  description?: string;
-}) {
-  // Ensure the icon component accepts a `className` prop
-  const Icon = icon as React.ComponentType<{ className?: string }>;
-
-  return (
-    <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
-      <CardContent className="p-4">
-        <div className="flex items-center gap-3">
-          <div className={`flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-xl ${color}`}>
-            <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
-          </div>
-          <div>
-            <p className="text-xl sm:text-2xl font-sans font-bold text-black">{value}</p>
-            <p className="text-xs sm:text-sm font-sans text-gray-600 mt-0.5">{title}</p>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
-function CourseProgressCard({ enrollment }: { enrollment: Enrollment }) {
+function CourseProgressRow({ enrollment }: { enrollment: Enrollment }) {
   const { t } = useT();
   const course = typeof enrollment.course === "object" ? enrollment.course : null;
   const thumb = useCourseThumbnail(course);
@@ -68,39 +21,34 @@ function CourseProgressCard({ enrollment }: { enrollment: Enrollment }) {
   if (!course) return null;
 
   return (
-    <div className="group flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-xl border border-gray-200 bg-white shadow-sm hover:border-gray-300 transition-colors">
-      <div
-        className={cn(
-          "relative h-20 w-full sm:w-32 rounded-lg flex items-center justify-center overflow-hidden shrink-0 group-hover:opacity-90 transition-opacity",
-          thumb.gradientClass
-        )}
-      >
+    <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-6 sm:p-6">
+      <div className={cn("relative flex h-32 w-full shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#00329C] sm:h-24 sm:w-40", thumb.gradientClass)}>
         {thumb.showImage && thumb.thumbSrc ? (
           <Image
             src={thumb.thumbSrc}
             alt={t(course.title)}
             fill
-            className="object-cover rounded-lg"
-            sizes="(min-width: 640px) 128px, 100vw"
+            className="object-cover"
+            sizes="(min-width: 640px) 160px, 100vw"
             onError={thumb.onImageError}
           />
         ) : (
-          <PlayCircle className="h-8 w-8 text-white/80 relative z-0 group-hover:scale-110 transition-transform" />
+          <PlayCircle className="h-8 w-8 text-white" aria-hidden="true" />
         )}
       </div>
-      <div className="flex-1 min-w-0">
-        <span className="text-xs font-sans font-medium text-[#0052CC]"><T>Course</T></span>
-        <h4 className="font-sans font-bold text-black text-sm truncate mt-0.5">{t(course.title)}</h4>
+      <div className="min-w-0 flex-1">
+        <h3 className="truncate text-lg font-semibold text-[#0B1A44]">{t(course.title)}</h3>
         <div className="mt-3 flex items-center gap-3">
-          <Progress value={progress} className="h-1.5 flex-1 rounded-full bg-gray-200 [&>div]:bg-[#0052CC]" />
-          <span className="text-xs font-sans text-gray-600 whitespace-nowrap">
-            {progress}%
-          </span>
+          <Progress value={progress} className="h-2 flex-1 rounded-full bg-[#E3EAF5] [&>div]:bg-[#0052CC]" />
+          <span className="whitespace-nowrap text-sm font-medium tabular-nums text-[#3D4A68]">{progress}%</span>
         </div>
       </div>
-      <Button asChild className="rounded-lg text-xs font-semibold h-9 w-full sm:w-auto bg-[#0052CC] hover:bg-[#003d99] text-white">
-        <Link href={`/courses/${course.slug || course._id}/learn`}><T>Continue</T></Link>
-      </Button>
+      <Link
+        href={`/courses/${course.slug || course._id}/learn`}
+        className="inline-flex h-12 shrink-0 items-center justify-center rounded-lg bg-[#0052CC] px-6 text-[15px] font-semibold text-white transition-[background-color,scale] duration-150 hover:bg-[#003D99] active:scale-[0.97]"
+      >
+        <T>Continue</T>
+      </Link>
     </div>
   );
 }
@@ -117,17 +65,12 @@ function NotificationItem({
   isUnread?: boolean;
 }) {
   return (
-    <div className={`p-4 transition-colors hover:bg-gray-50 rounded-lg ${isUnread ? "bg-[#0052CC]/5" : ""}`}>
-      <div className="flex items-start gap-3">
-        <div
-          className={`h-2 w-2 mt-2 shrink-0 rounded-full ${isUnread ? "bg-[#0052CC]" : "bg-transparent"
-            }`}
-        />
-        <div className="flex-1 min-w-0">
-          <p className={`text-sm font-sans ${isUnread ? "font-bold text-black" : "font-medium text-gray-900"}`}><T>{title}</T></p>
-          <p className="text-sm font-sans text-gray-600 line-clamp-2 mt-1"><T>{message}</T></p>
-          <p className="text-xs font-sans text-gray-500 mt-2">{time}</p>
-        </div>
+    <div className="flex items-start gap-3 px-6 py-4">
+      <span className={cn("mt-2 h-2 w-2 shrink-0 rounded-full", isUnread ? "bg-[#0052CC]" : "bg-transparent")} />
+      <div className="min-w-0 flex-1">
+        <p className={cn("text-[15px] text-[#0B1A44]", isUnread ? "font-semibold" : "font-medium")}><T>{title}</T></p>
+        <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-[#3D4A68]"><T>{message}</T></p>
+        <p className="mt-2 text-[13px] text-[#5A6780]">{time}</p>
       </div>
     </div>
   );
@@ -136,14 +79,23 @@ function NotificationItem({
 export default function DashboardPage() {
   const { user } = useAuth();
   const { t } = useT();
-  const { data: enrollmentsResponse, isLoading: enrollmentsLoading } = useEnrollments();
+  const { data: enrollmentsResponse, isLoading: enrollmentsLoading, isError, refetch } = useEnrollments();
   const { data: certificatesResponse, isLoading: certificatesLoading } = useCertificates();
   const { data: notificationsResponse, isLoading: notificationsLoading } = useNotifications();
 
   const isLoading = enrollmentsLoading;
 
   if (isLoading) {
-    return <PageLoader />;
+    return (
+      <div role="status" aria-busy="true" className="space-y-12">
+        <span className="sr-only">Loading</span>
+        <Skeleton className="h-96 rounded-2xl" />
+        <div className="grid gap-8 lg:grid-cols-3">
+          <Skeleton className="h-80 rounded-2xl lg:col-span-2" />
+          <Skeleton className="h-80 rounded-2xl" />
+        </div>
+      </div>
+    );
   }
 
   const enrollments = (enrollmentsResponse?.data || []) as Enrollment[];
@@ -166,161 +118,161 @@ export default function DashboardPage() {
     : 0;
 
   const stats = [
-    { label: t("Enrolled Courses"), value: enrollments.length.toString(), icon: BookOpen, color: "text-blue-600 border-blue-200 bg-blue-50" },
-    { label: t("Minutes Learned"), value: totalLearningMinutes > 0 ? totalLearningMinutes.toString() : "-", icon: Clock, color: "text-green-600 border-green-200 bg-green-50" },
-    { label: t("Certificates"), value: certificates.length.toString(), icon: Award, color: "text-amber-600 border-amber-200 bg-amber-50" },
-    { label: t("Avg. Progress"), value: `${avgProgress}%`, icon: TrendingUp, color: "text-violet-600 border-violet-200 bg-violet-50" },
+    { label: t("Enrolled Courses"), value: enrollments.length.toString(), icon: BookOpen },
+    { label: t("Minutes Learned"), value: totalLearningMinutes > 0 ? totalLearningMinutes.toString() : "-", icon: Clock },
+    { label: t("Certificates"), value: certificates.length.toString(), icon: Award },
+    { label: t("Avg. Progress"), value: `${avgProgress}%`, icon: TrendingUp },
   ];
 
+  const nextCourse = activeEnrollments
+    .map((e) => (typeof e.course === "object" ? e.course : null))
+    .find(Boolean) as Course | undefined;
+
+  if (isError) return <QueryError onRetry={() => refetch()} />;
+
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
-      {/* Welcome Section */}
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-sans font-bold text-black tracking-tight">
-          <T>Welcome back,</T> <span className="text-[#0052CC]">{user?.name?.split(" ")[0] || t("Learner")}</span>
-        </h1>
-        <p className="font-sans text-gray-600 mt-1">
-          {activeEnrollments.length > 0
-            ? <T>Continue your learning journey. You&apos;re making great progress!</T>
-            : <T>Start your learning journey today by enrolling in a course.</T>}
-        </p>
-      </div>
+    <div className="space-y-12">
+      {/* Welcome band */}
+      <section className="relative isolate overflow-hidden rounded-2xl bg-[#00329C] text-white">
+        <Image
+          src="/Images/bg-world-clean.webp"
+          alt=""
+          fill
+          priority
+          sizes="(min-width: 1024px) 1000px, 100vw"
+          className="-z-10 object-cover object-[80%_40%] opacity-90"
+        />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,rgb(0_50_156/0.85),transparent_55%),linear-gradient(100deg,#00329C_35%,rgb(0_50_156/0.2)_90%)]" />
+        <div className="p-6 sm:p-8 lg:p-12">
+          <h1 className="max-w-2xl !text-white">
+            <T>Welcome back,</T> <span className="text-[#FFC42E]">{user?.name?.split(" ")[0] || t("Learner")}</span>
+          </h1>
+          <p className="mt-4 max-w-xl text-lg leading-relaxed !text-white">
+            {activeEnrollments.length > 0
+              ? <T>Continue your learning journey. You&apos;re making great progress!</T>
+              : <T>Start your learning journey today by enrolling in a course.</T>}
+          </p>
+          <Link
+            href={nextCourse ? `/courses/${nextCourse.slug || nextCourse._id}/learn` : "/courses"}
+            className="mt-8 inline-flex h-14 w-full items-center justify-center rounded-lg bg-[#FFC42E] px-8 text-lg font-semibold text-[#0B1A44] transition-[background-color,scale] duration-150 hover:bg-[#FFD35C] active:scale-[0.97] sm:w-auto"
+          >
+            {nextCourse ? <T>Continue Learning</T> : <T>Browse Courses</T>}
+          </Link>
+          <dl className="mt-12 grid grid-cols-2 gap-x-8 gap-y-6 lg:grid-cols-4">
+            {stats.map((stat) => (
+              <div key={stat.label}>
+                <dd className="display text-[32px] text-white sm:text-[40px]">{stat.value}</dd>
+                <dt className="mt-1 flex items-center gap-2 text-sm text-white">
+                  <stat.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {stat.label}
+                </dt>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
 
-      {/* Stats Grid */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {stats.map((stat) => (
-          <StatCard
-            key={stat.label}
-            title={stat.label}
-            value={stat.value}
-            icon={stat.icon}
-            color={stat.color}
-          />
-        ))}
-      </div>
-
-      {/* Main Content Grid */}
-      <div className="grid gap-8 lg:grid-cols-3">
+      <div className="grid gap-12 lg:grid-cols-3 lg:gap-8">
         {/* Continue Learning */}
-        <div className="lg:col-span-2 space-y-6">
-          <div className="flex items-center justify-between">
+        <section className="lg:col-span-2">
+          <div className="mb-6 flex items-end lg:min-h-16 justify-between gap-4">
             <div>
-              <h2 className="text-xl font-sans font-bold text-black"><T>Continue Learning</T></h2>
-              <p className="text-sm font-sans text-gray-600"><T>Pick up where you left off</T></p>
+              <h2 className="display text-[28px] text-[#0B1A44]"><T>Continue Learning</T></h2>
+              <p className="mt-1 text-[15px] text-[#3D4A68]"><T>Pick up where you left off</T></p>
             </div>
-            <Button variant="outline" size="sm" asChild className="rounded-lg border-gray-200 hover:bg-gray-50 hover:text-[#0052CC] text-sm font-semibold">
-              <Link href="/my-courses">
-                <T>View all</T> <ArrowRight className="ml-1 h-3 w-3" />
-              </Link>
-            </Button>
+            <Link href="/my-courses" className="inline-flex h-11 shrink-0 items-center gap-1 text-[15px] font-semibold text-[#0052CC] transition-colors hover:text-[#003D99]">
+              <T>View all</T> <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
 
-          <div className="space-y-4">
-            {activeEnrollments.length > 0 ? (
-              activeEnrollments.slice(0, 3).map((enrollment) => (
-                <CourseProgressCard key={enrollment._id} enrollment={enrollment} />
-              ))
+          {activeEnrollments.length > 0 ? (
+            <div className="divide-y divide-[#0B1A44]/10 rounded-2xl bg-white">
+              {activeEnrollments.slice(0, 3).map((enrollment) => (
+                <CourseProgressRow key={enrollment._id} enrollment={enrollment} />
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-col items-start rounded-2xl bg-white p-8">
+              <BookOpen className="mb-4 h-6 w-6 text-[#0052CC]" aria-hidden="true" />
+              <h3 className="text-lg font-semibold text-[#0B1A44]"><T>No courses in progress</T></h3>
+              <p className="mb-6 mt-1 max-w-sm text-[15px] text-[#3D4A68]"><T>Start your journey by exploring our available courses.</T></p>
+              <Link href="/courses" className="inline-flex h-12 items-center justify-center rounded-lg bg-[#0052CC] px-6 text-[15px] font-semibold text-white transition-[background-color,scale] duration-150 hover:bg-[#003D99] active:scale-[0.97]">
+                <T>Browse Courses</T>
+              </Link>
+            </div>
+          )}
+        </section>
+
+        {/* Notifications */}
+        <section>
+          <div className="mb-6 flex items-end justify-between gap-4 lg:min-h-16">
+            <h2 className="display text-[28px] text-[#0B1A44]"><T>Notifications</T></h2>
+            <Link href="/notifications" className="inline-flex h-11 shrink-0 items-center text-[15px] font-semibold text-[#0052CC] transition-colors hover:text-[#003D99]">
+              <T>View All</T>
+            </Link>
+          </div>
+          <div className="rounded-2xl bg-white">
+            {notifications.length > 0 ? (
+              <div className="divide-y divide-[#0B1A44]/10">
+                {notifications.slice(0, 5).map((notification: Notification) => (
+                  <NotificationItem
+                    key={notification._id}
+                    title={notification.title}
+                    message={notification.message}
+                    time={formatDistanceToNow(new Date(notification.createdAt), { addSuffix: true })}
+                    isUnread={!notification.isRead}
+                  />
+                ))}
+              </div>
             ) : (
-              <Card className="rounded-xl border-gray-200 border-dashed bg-white shadow-sm">
-                <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-                  <div className="h-12 w-12 rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-center mb-4">
-                    <BookOpen className="h-6 w-6 text-gray-500" />
-                  </div>
-                  <h3 className="font-sans font-bold text-black text-lg mb-1"><T>No courses in progress</T></h3>
-                  <p className="font-sans text-gray-600 text-sm max-w-xs mb-6"><T>Start your journey by exploring our available courses.</T></p>
-                  <Button className="rounded-lg bg-[#0052CC] hover:bg-[#003d99] text-white font-bold" asChild>
-                    <Link href="/courses"><T>Browse Courses</T></Link>
-                  </Button>
-                </CardContent>
-              </Card>
+              <div className="p-8">
+                <Bell className="mb-4 h-6 w-6 text-[#0052CC]" aria-hidden="true" />
+                <p className="text-[15px] font-medium text-[#3D4A68]"><T>No notifications yet</T></p>
+              </div>
             )}
           </div>
-        </div>
-
-        {/* Notifications / Activity */}
-        <div className="space-y-6">
-          <div className="flex items-center justify-between gap-4">
-            <h2 className="text-lg sm:text-xl font-sans font-bold text-black flex items-center gap-2 shrink-0">
-              <Bell className="h-5 w-5 text-[#0052CC]" />
-              <T>Notifications</T>
-            </h2>
-            <Button variant="ghost" size="sm" asChild className="hover:bg-transparent hover:text-[#0052CC] text-sm font-semibold p-0 h-auto shrink-0">
-              <Link href="/notifications">
-                <T>View All</T>
-              </Link>
-            </Button>
-          </div>
-
-          <Card className="rounded-xl border-gray-200 bg-white shadow-sm h-[calc(100%-3rem)]">
-            <CardContent className="p-0">
-              {notifications.length > 0 ? (
-                <div className="divide-y divide-gray-200">
-                  {notifications.slice(0, 5).map((notification: Notification) => (
-                    <NotificationItem
-                      key={notification._id}
-                      title={notification.title}
-                      message={notification.message}
-                      time={formatDistanceToNow(new Date(notification.createdAt), {
-                        addSuffix: true,
-                      })}
-                      isUnread={!notification.isRead}
-                    />
-                  ))}
-                </div>
-              ) : (
-                <div className="flex flex-col items-center justify-center py-12 text-center h-full min-h-[300px]">
-                  <div className="h-10 w-10 rounded-lg border border-gray-200 bg-gray-50 flex items-center justify-center mb-3">
-                    <Bell className="h-5 w-5 text-gray-500" />
-                  </div>
-                  <p className="text-sm font-sans font-medium text-gray-600"><T>No notifications yet</T></p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
+        </section>
       </div>
 
-      {/* Certificates Section */}
+      {/* Certificates */}
       {certificates.length > 0 && (
-        <div className="space-y-6 pt-4 border-t border-gray-200">
-          <div className="flex items-center justify-between">
-            <div><h2 className="text-xl font-sans font-bold text-black"><T>Achievements</T></h2><p className="text-sm text-gray-600"><T>Your earned course badges and certificates</T></p></div>
-            <Button variant="outline" size="sm" asChild className="rounded-lg border-gray-200 hover:bg-gray-50 hover:text-[#0052CC] text-sm font-semibold">
-              <Link href="/certificates">
-                <T>View All</T> <ArrowRight className="ml-1 h-3 w-3" />
-              </Link>
-            </Button>
+        <section>
+          <div className="mb-6 flex items-end justify-between gap-4">
+            <div>
+              <h2 className="display text-[28px] text-[#0B1A44]"><T>Achievements</T></h2>
+              <p className="mt-1 text-[15px] text-[#3D4A68]"><T>Your earned course badges and certificates</T></p>
+            </div>
+            <Link href="/certificates" className="inline-flex h-11 shrink-0 items-center gap-1 text-[15px] font-semibold text-[#0052CC] transition-colors hover:text-[#003D99]">
+              <T>View All</T> <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
-
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {certificates.slice(0, 3).map((cert: Certificate) => {
               const course = typeof cert.course === "object" ? cert.course : null;
               return (
-                <Card key={cert._id} className="rounded-xl border-amber-200 bg-amber-50/50 hover:border-amber-300 transition-colors group shadow-sm">
-                  <CardContent className="p-6">
-                    <div className="flex items-start gap-4">
-                      <div className="h-14 w-14 rounded-full border border-amber-200 bg-amber-100/80 text-amber-600 flex items-center justify-center shrink-0 overflow-hidden">
-                        {course?.badgeImage ? <Image src={normalizeUploadUrl(course.badgeImage)!} alt="" width={56} height={56} className="h-full w-full object-cover" /> : <Award className="h-7 w-7" />}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h4 className="font-sans font-bold text-black text-sm line-clamp-1 group-hover:text-[#0052CC] transition-colors">
-                          {course?.badgeName || (course?.title ? `${course.title} Graduate` : t("Course Achievement"))}
-                        </h4>
-                        <p className="mt-1 line-clamp-2 text-xs text-gray-600">{course?.badgeDescription || course?.title}</p>
-                        <p className="text-xs font-sans text-gray-600 mt-1">
-                          <T>Issued</T> {formatDistanceToNow(new Date(cert.issuedAt || cert.createdAt), { addSuffix: true })}
-                        </p>
-                        <Button variant="link" className="h-auto p-0 text-xs font-semibold text-[#0052CC] mt-3 group-hover:underline" asChild>
-                          <Link href={`/certificates/${cert._id}`}><T>View achievement</T> <ArrowRight className="ml-1 h-3 w-3" /></Link>
-                        </Button>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
+                <Link key={cert._id} href={`/certificates/${cert._id}`} className="group flex items-start gap-4 rounded-2xl bg-white p-6 transition-colors hover:bg-[#E3EAF5]">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#FFC42E] text-[#0B1A44]">
+                    {course?.badgeImage
+                      ? <Image src={normalizeUploadUrl(course.badgeImage)!} alt="" width={56} height={56} className="h-full w-full object-cover" />
+                      : <Award className="h-6 w-6" aria-hidden="true" />}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="line-clamp-1 text-base font-semibold text-[#0B1A44]">
+                      {course?.badgeName || (course?.title ? `${course.title} Graduate` : t("Course Achievement"))}
+                    </h3>
+                    <p className="mt-1 line-clamp-2 text-sm text-[#3D4A68]">{course?.badgeDescription || course?.title}</p>
+                    <p className="mt-1 text-[13px] text-[#5A6780]">
+                      <T>Issued</T> {formatDistanceToNow(new Date(cert.issuedAt || cert.createdAt), { addSuffix: true })}
+                    </p>
+                    <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-[#0052CC]">
+                      <T>View achievement</T> <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                  </div>
+                </Link>
               );
             })}
           </div>
-        </div>
+        </section>
       )}
     </div>
   );

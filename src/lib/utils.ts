@@ -274,12 +274,9 @@ export function normalizeUploadUrl(url: string | undefined | null): string | und
 
 /** Tailwind gradient classes for course cards when no thumbnail or image fails to load */
 const COURSE_PLACEHOLDER_GRADIENTS = [
-  "bg-gradient-to-br from-violet-500 to-purple-600",
-  "bg-gradient-to-br from-blue-500 to-cyan-600",
-  "bg-gradient-to-br from-emerald-500 to-teal-700",
-  "bg-gradient-to-br from-amber-500 to-orange-600",
-  "bg-gradient-to-br from-rose-500 to-pink-600",
-  "bg-gradient-to-br from-indigo-500 to-blue-700",
+  "bg-[#00329C]",
+  "bg-[#0052CC]",
+  "bg-[#0B1A44]",
 ] as const;
 
 /** Stable pseudo-random gradient per course id (same course always gets the same colors). */

@@ -60,9 +60,10 @@ const sidebarItems = [
 interface DashboardSidebarProps {
   collapsed?: boolean;
   onCollapse?: (collapsed: boolean) => void;
+  className?: string;
 }
 
-export function DashboardSidebar({ collapsed = false, onCollapse }: DashboardSidebarProps) {
+export function DashboardSidebar({ collapsed = false, onCollapse, className }: DashboardSidebarProps) {
   const pathname = usePathname();
   const { user } = useAuth();
   const { t } = useT();
@@ -70,62 +71,53 @@ export function DashboardSidebar({ collapsed = false, onCollapse }: DashboardSid
   return (
     <aside
       className={cn(
-        "fixed left-0 top-0 z-40 h-screen border-r border-gray-200 bg-[#FAFAFA] transition-all duration-300",
-        collapsed ? "w-[70px]" : "w-[260px]"
+        "fixed left-0 top-0 z-40 h-dvh bg-[#00329C] transition-[width] duration-200",
+        collapsed ? "w-[72px]" : "w-[280px]",
+        className
       )}
     >
       <div className="flex h-full flex-col">
-        <div className={cn(
-          "flex items-center justify-between border-b border-gray-200",
-          collapsed ? "h-16 px-4" : "h-[72px] px-5"
-        )}>
-          <Logo iconOnly={collapsed} />
+        <div className={cn("flex h-16 items-center justify-between", collapsed ? "px-4" : "px-6")}>
+          <Logo iconOnly={collapsed} variant="light" className={collapsed ? "hidden" : undefined} />
           {onCollapse && (
             <Button
               variant="ghost"
               size="icon"
-              className="h-7 w-7 rounded-lg hidden lg:flex shrink-0 ml-2 text-gray-700 hover:bg-gray-200"
+              aria-label={collapsed ? t("Expand sidebar") : t("Collapse sidebar")}
+              aria-expanded={!collapsed}
+              className="hidden h-10 w-10 shrink-0 rounded-lg text-white hover:bg-white/10 hover:text-white lg:flex"
               onClick={() => onCollapse(!collapsed)}
             >
-              <ChevronLeft
-                className={cn(
-                  "h-4 w-4 transition-transform",
-                  collapsed && "rotate-180"
-                )}
-              />
+              <ChevronLeft className={cn("h-4 w-4 transition-transform duration-200", collapsed && "rotate-180")} />
             </Button>
           )}
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto py-6 px-4">
-          <div className="space-y-8">
+        <nav className={cn("flex-1 overflow-y-auto py-4", collapsed ? "px-3" : "px-4")}>
+          <div className="space-y-6">
             {sidebarItems.map((section) => (
               <div key={section.title}>
                 {!collapsed && (
-                  <p className="mb-4 px-2 text-xs font-semibold text-gray-500 font-sans">
+                  <p className="mb-2 px-3 text-[13px] font-medium text-white/70">
                     {t(section.title)}
                   </p>
                 )}
                 <ul className="space-y-1">
                   {section.items.map((item) => {
-                    const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
+                    const isActive = pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href + "/"));
                     const Icon = item.icon;
 
                     return (
                       <li key={item.href}>
                         <Link
                           href={item.href}
-                          className={cn(
-                            "flex items-center gap-3 px-3 py-2 text-sm font-medium font-sans transition-colors border-l-2 border-transparent rounded-lg hover:bg-gray-200/60",
-                            isActive
-                              ? "border-[#0052CC] text-[#0052CC] font-semibold bg-[#0052CC]/10"
-                              : "text-gray-600 hover:text-gray-900",
-                            collapsed && "justify-center px-2 border-l-0"
-                          )}
+                          aria-current={isActive ? "page" : undefined}
+                          aria-label={collapsed ? t(item.label) : undefined}
+                          className={cn("dash-nav-link", collapsed && "justify-center px-0")}
                           title={collapsed ? t(item.label) : undefined}
                         >
-                          <Icon className={cn("h-4 w-4 shrink-0", isActive && "text-[#0052CC]")} />
+                          <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
                           {!collapsed && <span>{t(item.label)}</span>}
                         </Link>
                       </li>
@@ -138,18 +130,16 @@ export function DashboardSidebar({ collapsed = false, onCollapse }: DashboardSid
         </nav>
 
         {user && !collapsed && (
-          <div className="border-t border-gray-200 p-4">
-            <div className="flex items-center gap-3 p-2">
-              <Avatar className="h-9 w-9 rounded-full border border-gray-200">
-                <AvatarImage src={user.avatar} alt={user.name} />
-                <AvatarFallback className="bg-gray-200 text-gray-700 font-sans font-medium text-xs">
-                  {getInitials(user.name)}
-                </AvatarFallback>
-              </Avatar>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-sans font-semibold text-black truncate">{user.name}</p>
-                <p className="text-xs font-sans text-gray-500 truncate">{user.email}</p>
-              </div>
+          <div className="flex items-center gap-3 px-6 py-4">
+            <Avatar className="h-10 w-10 rounded-full">
+              <AvatarImage src={user.avatar} alt={user.name} />
+              <AvatarFallback className="bg-[#FFC42E] text-[13px] font-semibold text-[#0B1A44]">
+                {getInitials(user.name)}
+              </AvatarFallback>
+            </Avatar>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-white">{user.name}</p>
+              <p className="truncate text-[13px] text-white/70">{user.email}</p>
             </div>
           </div>
         )}

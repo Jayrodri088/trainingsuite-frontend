@@ -96,19 +96,19 @@ export default function AdminStudentsPage() {
       case "completed":
         return <Badge className="rounded-lg bg-green-600 font-bold uppercase text-[10px] tracking-wide border-0">Completed</Badge>;
       case "expired":
-        return <Badge variant="secondary" className="rounded-lg font-bold uppercase text-[10px] tracking-wide border-gray-200 border">Expired</Badge>;
+        return <Badge variant="secondary" className="rounded-lg font-bold uppercase text-[10px] tracking-wide border-[#0B1A44]/10 border">Expired</Badge>;
       default:
-        return <Badge variant="secondary" className="rounded-xl border-gray-200 bg-white shadow-sm font-bold uppercase text-[10px] tracking-wide">{status}</Badge>;
+        return <Badge variant="secondary" className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm font-bold uppercase text-[10px] tracking-wide">{status}</Badge>;
     }
   };
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-8">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-3xl font-heading font-bold uppercase tracking-tight">Students</h1>
-          <p className="text-gray-600 mt-1">
+          <p className="text-[#3D4A68] mt-1">
             View and manage all enrolled students across the platform.
           </p>
         </div>
@@ -116,7 +116,7 @@ export default function AdminStudentsPage() {
 
       {/* Stats */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="rounded-xl border-gray-200 bg-white shadow-sm bg-card">
+        <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-card">
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
               <div className="h-10 w-10 flex items-center justify-center border border-primary/20 bg-primary/5 text-primary">
@@ -124,12 +124,12 @@ export default function AdminStudentsPage() {
               </div>
               <div>
                 <div className="text-3xl font-light text-foreground">{stats.totalStudents}</div>
-                <p className="text-xs font-bold uppercase tracking-wider text-gray-600 mt-1">Total Students</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#3D4A68] mt-1">Total Students</p>
               </div>
             </div>
           </CardContent>
         </Card>
-        <Card className="rounded-xl border-gray-200 bg-white shadow-sm bg-card">
+        <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-card">
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
               <div className="h-10 w-10 flex items-center justify-center border border-blue-200 bg-blue-50 text-blue-600">
@@ -137,12 +137,12 @@ export default function AdminStudentsPage() {
               </div>
               <div>
                 <div className="text-3xl font-light text-foreground">{stats.activeEnrollments}</div>
-                <p className="text-xs font-bold uppercase tracking-wider text-gray-600 mt-1">Active Enrollments</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#3D4A68] mt-1">Active Enrollments</p>
               </div>
             </div>
           </CardContent>
         </Card>
-        <Card className="rounded-xl border-gray-200 bg-white shadow-sm bg-card">
+        <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-card">
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
               <div className="h-10 w-10 flex items-center justify-center border border-green-200 bg-green-50 text-green-600">
@@ -150,20 +150,20 @@ export default function AdminStudentsPage() {
               </div>
               <div>
                 <div className="text-3xl font-light text-foreground">{stats.completedEnrollments}</div>
-                <p className="text-xs font-bold uppercase tracking-wider text-gray-600 mt-1">Completed</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#3D4A68] mt-1">Completed</p>
               </div>
             </div>
           </CardContent>
         </Card>
-        <Card className="rounded-xl border-gray-200 bg-white shadow-sm bg-card">
+        <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-card">
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
-              <div className="h-10 w-10 flex items-center justify-center border border-yellow-200 bg-yellow-50 text-yellow-600">
+              <div className="h-10 w-10 flex items-center justify-center border border-yellow-200 bg-[#F1F5FB] text-yellow-600">
                 <TrendingUp className="h-5 w-5" />
               </div>
               <div>
                 <div className="text-3xl font-light text-foreground">{stats.averageProgress}%</div>
-                <p className="text-xs font-bold uppercase tracking-wider text-gray-600 mt-1">Avg Progress</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#3D4A68] mt-1">Avg Progress</p>
               </div>
             </div>
           </CardContent>
@@ -171,8 +171,8 @@ export default function AdminStudentsPage() {
       </div>
 
       {/* Students Table */}
-      <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
-        <CardHeader className="pb-4 border-b border-gray-200 bg-muted/5">
+      <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
+        <CardHeader className="pb-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <CardTitle className="font-heading font-bold uppercase tracking-wide text-lg">All Enrollments</CardTitle>
@@ -182,20 +182,20 @@ export default function AdminStudentsPage() {
             </div>
             <div className="flex items-center gap-3 w-full sm:w-auto flex-wrap">
               <div className="relative w-full sm:w-64">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-600" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#3D4A68]" />
                 <Input
                   placeholder="Search students..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-9 rounded-xl border-gray-200 bg-white shadow-sm bg-muted/20 focus:bg-background"
+                  className="pl-9 rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-muted/20 focus:bg-background"
                 />
               </div>
               <Select value={courseFilter} onValueChange={setCourseFilter}>
-                <SelectTrigger className="w-48 rounded-xl border-gray-200 bg-white shadow-sm">
+                <SelectTrigger className="w-48 rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
                   <Filter className="h-4 w-4 mr-2" />
                   <SelectValue placeholder="All Courses" />
                 </SelectTrigger>
-                <SelectContent className="rounded-xl border-gray-200 bg-white shadow-sm">
+                <SelectContent className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
                   <SelectItem value="all">All Courses</SelectItem>
                   {courses.map((course) => (
                     <SelectItem key={course._id} value={course._id}>
@@ -205,10 +205,10 @@ export default function AdminStudentsPage() {
                 </SelectContent>
               </Select>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-36 rounded-xl border-gray-200 bg-white shadow-sm">
+                <SelectTrigger className="w-36 rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
                   <SelectValue placeholder="All Status" />
                 </SelectTrigger>
-                <SelectContent className="rounded-xl border-gray-200 bg-white shadow-sm">
+                <SelectContent className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
                   <SelectItem value="all">All Status</SelectItem>
                   <SelectItem value="active">Active</SelectItem>
                   <SelectItem value="completed">Completed</SelectItem>
@@ -223,19 +223,19 @@ export default function AdminStudentsPage() {
             <PageLoader />
           ) : filteredEnrollments.length === 0 ? (
             <div className="text-center py-12">
-              <Users className="h-12 w-12 mx-auto text-gray-600 mb-4" />
+              <Users className="h-12 w-12 mx-auto text-[#3D4A68] mb-4" />
               <h3 className="text-lg font-medium">No students found</h3>
-              <p className="text-gray-600 mt-1">
+              <p className="text-[#3D4A68] mt-1">
                 {searchQuery || courseFilter !== "all" || statusFilter !== "all"
                   ? "Try adjusting your filters"
                   : "Students will appear here once they enroll in courses"}
               </p>
             </div>
           ) : (
-            <div className="border-t border-gray-200">
+            <div className="border-t border-[#0B1A44]/10">
               <Table>
                 <TableHeader>
-                  <TableRow className="bg-muted/30 border-gray-200 hover:bg-muted/30">
+                  <TableRow className="bg-muted/30 border-[#0B1A44]/10 hover:bg-muted/30">
                     <TableHead className="font-bold uppercase text-xs tracking-wider pl-6">Student</TableHead>
                     <TableHead className="font-bold uppercase text-xs tracking-wider">Course</TableHead>
                     <TableHead className="font-bold uppercase text-xs tracking-wider">Progress</TableHead>
@@ -249,10 +249,10 @@ export default function AdminStudentsPage() {
                     const course = enrollment.course as Course;
 
                     return (
-                      <TableRow key={enrollment._id} className="border-gray-200 hover:bg-muted/10 transition-colors">
+                      <TableRow key={enrollment._id} className="border-[#0B1A44]/10 hover:bg-muted/10 transition-colors">
                         <TableCell className="pl-6">
                           <div className="flex items-center gap-3">
-                            <Avatar className="h-9 w-9 rounded-lg border border-gray-200">
+                            <Avatar className="h-9 w-9 rounded-lg border border-[#0B1A44]/10">
                               <AvatarImage src={user?.avatar} />
                               <AvatarFallback className="bg-primary/10 text-primary font-bold">
                                 {getInitials(user?.name || "?")}
@@ -260,7 +260,7 @@ export default function AdminStudentsPage() {
                             </Avatar>
                             <div>
                               <p className="font-semibold text-sm">{user?.name || "Unknown"}</p>
-                              <p className="text-xs text-gray-600 font-mono">{user?.email}</p>
+                              <p className="text-xs text-[#3D4A68] font-mono">{user?.email}</p>
                             </div>
                           </div>
                         </TableCell>
@@ -272,13 +272,13 @@ export default function AdminStudentsPage() {
                         <TableCell>
                           <div className="flex items-center gap-3">
                             <Progress value={enrollment.progress || 0} className="w-24 h-1.5 rounded-lg bg-muted" />
-                            <span className="text-xs font-mono text-gray-600">
+                            <span className="text-xs font-mono text-[#3D4A68]">
                               {enrollment.progress || 0}%
                             </span>
                           </div>
                         </TableCell>
                         <TableCell>{getStatusBadge(enrollment.status)}</TableCell>
-                        <TableCell className="text-xs text-gray-600 font-mono">
+                        <TableCell className="text-xs text-[#3D4A68] font-mono">
                           {enrollment.startedAt
                             ? format(parseISO(enrollment.startedAt), "MMM d, yyyy")
                             : format(parseISO(enrollment.createdAt), "MMM d, yyyy")}

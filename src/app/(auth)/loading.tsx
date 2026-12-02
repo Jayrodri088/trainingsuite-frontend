@@ -1,5 +1,5 @@
-import { PageLoader } from "@/components/ui/page-loader";
+import { FullPageLoader } from "@/components/ui/page-loader";
 
 export default function Loading() {
-  return <PageLoader />;
+  return <FullPageLoader />;
 }

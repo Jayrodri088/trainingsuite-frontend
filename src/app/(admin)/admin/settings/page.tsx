@@ -142,11 +142,11 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-8">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-sans font-bold text-black uppercase tracking-tight">Site Settings</h1>
+          <h1 className="text-3xl font-sans font-bold text-[#0B1A44] uppercase tracking-tight">Site Settings</h1>
           <p className="text-muted-foreground mt-1">
             Configure your platform settings and preferences.
           </p>
@@ -165,7 +165,7 @@ export default function SettingsPage() {
       )}
 
       <Tabs defaultValue="general" className="space-y-6">
-        <TabsList className="bg-transparent border-b border-gray-200 w-full justify-start rounded-lg h-auto p-0 gap-4 sm:gap-6 overflow-x-auto flex-nowrap">
+        <TabsList className="bg-transparent border-b border-[#0B1A44]/10 w-full justify-start rounded-lg h-auto p-0 gap-4 sm:gap-6 overflow-x-auto flex-nowrap">
           <TabsTrigger
             value="general"
             className="rounded-lg border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-0 pb-2 mb-[-1px] font-bold uppercase text-xs tracking-wider"
@@ -205,9 +205,9 @@ export default function SettingsPage() {
 
         {/* General Settings */}
         <TabsContent value="general">
-          <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
-            <CardHeader className="bg-muted/5 border-b border-gray-200">
-              <CardTitle className="font-sans font-bold text-black uppercase tracking-wide">General Settings</CardTitle>
+          <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
+            <CardHeader className="">
+              <CardTitle className="font-sans font-bold text-[#0B1A44] uppercase tracking-wide">General Settings</CardTitle>
               <CardDescription>
                 Basic site information and contact details.
               </CardDescription>
@@ -223,7 +223,7 @@ export default function SettingsPage() {
                       setSiteConfig({ ...siteConfig, siteName: e.target.value })
                     }
                     placeholder="My Learning Platform"
-                    className="rounded-xl border-gray-200 bg-white shadow-sm"
+                    className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm"
                   />
                 </div>
                 <div className="space-y-2">
@@ -236,7 +236,7 @@ export default function SettingsPage() {
                       setSiteConfig({ ...siteConfig, contactEmail: e.target.value })
                     }
                     placeholder="contact@example.com"
-                    className="rounded-xl border-gray-200 bg-white shadow-sm"
+                    className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm"
                   />
                 </div>
               </div>
@@ -251,14 +251,14 @@ export default function SettingsPage() {
                   }
                   placeholder="A brief description of your platform..."
                   rows={3}
-                  className="rounded-xl border-gray-200 bg-white shadow-sm resize-none"
+                  className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm resize-none"
                 />
               </div>
 
               <Separator />
 
               <div>
-                <h4 className="font-sans font-bold text-black uppercase tracking-wide text-sm mb-6">Social Links</h4>
+                <h4 className="font-sans font-bold text-[#0B1A44] uppercase tracking-wide text-sm mb-6">Social Links</h4>
                 <div className="grid gap-6 md:grid-cols-2">
                   <div className="space-y-2">
                     <Label htmlFor="facebook" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Facebook</Label>
@@ -272,7 +272,7 @@ export default function SettingsPage() {
                         })
                       }
                       placeholder="https://facebook.com/..."
-                      className="rounded-xl border-gray-200 bg-white shadow-sm"
+                      className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm"
                     />
                   </div>
                   <div className="space-y-2">
@@ -287,7 +287,7 @@ export default function SettingsPage() {
                         })
                       }
                       placeholder="https://twitter.com/..."
-                      className="rounded-xl border-gray-200 bg-white shadow-sm"
+                      className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm"
                     />
                   </div>
                   <div className="space-y-2">
@@ -302,7 +302,7 @@ export default function SettingsPage() {
                         })
                       }
                       placeholder="https://instagram.com/..."
-                      className="rounded-xl border-gray-200 bg-white shadow-sm"
+                      className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm"
                     />
                   </div>
                   <div className="space-y-2">
@@ -317,7 +317,7 @@ export default function SettingsPage() {
                         })
                       }
                       placeholder="https://youtube.com/..."
-                      className="rounded-xl border-gray-200 bg-white shadow-sm"
+                      className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm"
                     />
                   </div>
                 </div>
@@ -348,9 +348,9 @@ export default function SettingsPage() {
 
         {/* Appearance Settings */}
         <TabsContent value="appearance">
-          <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
-            <CardHeader className="bg-muted/5 border-b border-gray-200">
-              <CardTitle className="font-sans font-bold text-black uppercase tracking-wide">Appearance Settings</CardTitle>
+          <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
+            <CardHeader className="">
+              <CardTitle className="font-sans font-bold text-[#0B1A44] uppercase tracking-wide">Appearance Settings</CardTitle>
               <CardDescription>
                 Customize the look and feel of your platform.
               </CardDescription>
@@ -367,14 +367,14 @@ export default function SettingsPage() {
                         setSiteConfig({ ...siteConfig, logo: e.target.value })
                       }
                       placeholder="https://example.com/logo.png"
-                      className="rounded-xl border-gray-200 bg-white shadow-sm"
+                      className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm"
                     />
-                    <Button variant="outline" size="icon" className="rounded-xl border-gray-200 bg-white shadow-sm aspect-square h-10 w-10">
+                    <Button variant="outline" size="icon" className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm aspect-square h-10 w-10">
                       <Upload className="h-4 w-4" />
                     </Button>
                   </div>
                   {siteConfig.logo && (
-                    <div className="mt-2 p-4 border border-gray-200 bg-muted/20">
+                    <div className="mt-2 p-4 border border-[#0B1A44]/10 bg-muted/20">
                       <img
                         src={siteConfig.logo}
                         alt="Logo preview"
@@ -393,9 +393,9 @@ export default function SettingsPage() {
                         setSiteConfig({ ...siteConfig, favicon: e.target.value })
                       }
                       placeholder="https://example.com/favicon.ico"
-                      className="rounded-xl border-gray-200 bg-white shadow-sm"
+                      className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm"
                     />
-                    <Button variant="outline" size="icon" className="rounded-xl border-gray-200 bg-white shadow-sm aspect-square h-10 w-10">
+                    <Button variant="outline" size="icon" className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm aspect-square h-10 w-10">
                       <Upload className="h-4 w-4" />
                     </Button>
                   </div>
@@ -405,7 +405,7 @@ export default function SettingsPage() {
               <Separator />
 
               <div>
-                <h4 className="font-sans font-bold text-black uppercase tracking-wide text-sm mb-6">Brand Colors</h4>
+                <h4 className="font-sans font-bold text-[#0B1A44] uppercase tracking-wide text-sm mb-6">Brand Colors</h4>
                 <div className="grid gap-6 md:grid-cols-2">
                   <div className="space-y-2">
                     <Label htmlFor="primaryColor" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Primary Color</Label>
@@ -417,7 +417,7 @@ export default function SettingsPage() {
                         onChange={(e) =>
                           setSiteConfig({ ...siteConfig, primaryColor: e.target.value })
                         }
-                        className="w-12 h-10 p-1 cursor-pointer rounded-xl border-gray-200 bg-white shadow-sm"
+                        className="w-12 h-10 p-1 cursor-pointer rounded-xl border-[#0B1A44]/10 bg-white shadow-sm"
                       />
                       <Input
                         value={siteConfig.primaryColor || "#7c3aed"}
@@ -425,7 +425,7 @@ export default function SettingsPage() {
                           setSiteConfig({ ...siteConfig, primaryColor: e.target.value })
                         }
                         placeholder="#7c3aed"
-                        className="rounded-xl border-gray-200 bg-white shadow-sm font-mono"
+                        className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm font-mono"
                       />
                     </div>
                   </div>
@@ -439,7 +439,7 @@ export default function SettingsPage() {
                         onChange={(e) =>
                           setSiteConfig({ ...siteConfig, secondaryColor: e.target.value })
                         }
-                        className="w-12 h-10 p-1 cursor-pointer rounded-xl border-gray-200 bg-white shadow-sm"
+                        className="w-12 h-10 p-1 cursor-pointer rounded-xl border-[#0B1A44]/10 bg-white shadow-sm"
                       />
                       <Input
                         value={siteConfig.secondaryColor || "#f59e0b"}
@@ -447,7 +447,7 @@ export default function SettingsPage() {
                           setSiteConfig({ ...siteConfig, secondaryColor: e.target.value })
                         }
                         placeholder="#f59e0b"
-                        className="rounded-xl border-gray-200 bg-white shadow-sm font-mono"
+                        className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm font-mono"
                       />
                     </div>
                   </div>
@@ -479,16 +479,16 @@ export default function SettingsPage() {
 
         {/* Feature Toggles */}
         <TabsContent value="features">
-          <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
-            <CardHeader className="bg-muted/5 border-b border-gray-200">
-              <CardTitle className="font-sans font-bold text-black uppercase tracking-wide">Feature Toggles</CardTitle>
+          <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
+            <CardHeader className="">
+              <CardTitle className="font-sans font-bold text-[#0B1A44] uppercase tracking-wide">Feature Toggles</CardTitle>
               <CardDescription>
                 Enable or disable platform features.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6 p-6">
               <div className="grid gap-4 md:grid-cols-2">
-                <div className="flex items-center justify-between p-4 border border-gray-200 bg-card">
+                <div className="flex items-center justify-between p-4 border border-[#0B1A44]/10 bg-card">
                   <div>
                     <Label htmlFor="enablePayments" className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
                       Enable Payments
@@ -506,7 +506,7 @@ export default function SettingsPage() {
                   />
                 </div>
 
-                <div className="flex items-center justify-between p-4 border border-gray-200 bg-card">
+                <div className="flex items-center justify-between p-4 border border-[#0B1A44]/10 bg-card">
                   <div>
                     <Label htmlFor="enableLiveStreaming" className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
                       Enable Live Streaming
@@ -524,7 +524,7 @@ export default function SettingsPage() {
                   />
                 </div>
 
-                <div className="flex items-center justify-between p-4 border border-gray-200 bg-card">
+                <div className="flex items-center justify-between p-4 border border-[#0B1A44]/10 bg-card">
                   <div>
                     <Label htmlFor="enableForums" className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
                       Enable Forums
@@ -542,7 +542,7 @@ export default function SettingsPage() {
                   />
                 </div>
 
-                <div className="flex items-center justify-between p-4 border border-gray-200 bg-card">
+                <div className="flex items-center justify-between p-4 border border-[#0B1A44]/10 bg-card">
                   <div>
                     <Label htmlFor="enableComments" className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
                       Enable Comments
@@ -560,7 +560,7 @@ export default function SettingsPage() {
                   />
                 </div>
 
-                <div className="flex items-center justify-between p-4 border border-gray-200 bg-card">
+                <div className="flex items-center justify-between p-4 border border-[#0B1A44]/10 bg-card">
                   <div>
                     <Label htmlFor="enableRatings" className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
                       Enable Ratings
@@ -578,7 +578,7 @@ export default function SettingsPage() {
                   />
                 </div>
 
-                <div className="flex items-center justify-between p-4 border border-gray-200 bg-card">
+                <div className="flex items-center justify-between p-4 border border-[#0B1A44]/10 bg-card">
                   <div>
                     <Label htmlFor="enableCertificates" className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
                       Enable Certificates
@@ -597,7 +597,7 @@ export default function SettingsPage() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between p-4 border border-yellow-200 bg-yellow-50 dark:bg-yellow-950/20 dark:border-yellow-900">
+              <div className="flex items-center justify-between p-4 border border-yellow-200 bg-[#F1F5FB] dark:bg-yellow-950/20 dark:border-yellow-900">
                 <div>
                   <Label htmlFor="maintenanceMode" className="text-sm font-bold uppercase tracking-wider text-yellow-700 dark:text-yellow-500 flex items-center gap-2">
                     <AlertTriangle className="h-4 w-4" />
@@ -627,10 +627,10 @@ export default function SettingsPage() {
                       setSiteConfig({ ...siteConfig, defaultStreamProvider: value })
                     }
                   >
-                    <SelectTrigger className="rounded-xl border-gray-200 bg-white shadow-sm">
+                    <SelectTrigger className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="rounded-xl border-gray-200 bg-white shadow-sm">
+                    <SelectContent className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
                       <SelectItem value="youtube">YouTube</SelectItem>
                       <SelectItem value="vimeo">Vimeo</SelectItem>
                       <SelectItem value="hls">HLS</SelectItem>
@@ -666,11 +666,11 @@ export default function SettingsPage() {
         {/* Payment Settings */}
         <TabsContent value="payments">
           <div className="space-y-6">
-            <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
-              <CardHeader className="bg-muted/5 border-b border-gray-200">
+            <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
+              <CardHeader className="">
                 <div className="flex items-center justify-between">
                   <div>
-                    <CardTitle className="font-sans font-bold text-black uppercase tracking-wide">Payment Provider</CardTitle>
+                    <CardTitle className="font-sans font-bold text-[#0B1A44] uppercase tracking-wide">Payment Provider</CardTitle>
                     <CardDescription>
                       Select your default payment provider.
                     </CardDescription>
@@ -686,10 +686,10 @@ export default function SettingsPage() {
                       setSiteConfig({ ...siteConfig, defaultPaymentProvider: value })
                     }
                   >
-                    <SelectTrigger className="w-48 rounded-xl border-gray-200 bg-white shadow-sm">
+                    <SelectTrigger className="w-48 rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="rounded-xl border-gray-200 bg-white shadow-sm">
+                    <SelectContent className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
                       <SelectItem value="stripe">Stripe</SelectItem>
                       <SelectItem value="paystack">Paystack</SelectItem>
                     </SelectContent>
@@ -698,11 +698,11 @@ export default function SettingsPage() {
               </CardContent>
             </Card>
 
-            <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
-              <CardHeader className="bg-muted/5 border-b border-gray-200">
+            <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
+              <CardHeader className="">
                 <div className="flex items-center justify-between">
                   <div>
-                    <CardTitle className="flex items-center gap-2 font-sans font-bold text-black uppercase tracking-wide">
+                    <CardTitle className="flex items-center gap-2 font-sans font-bold text-[#0B1A44] uppercase tracking-wide">
                       Stripe Configuration
                       {siteConfig.defaultPaymentProvider === "stripe" && (
                         <Badge variant="secondary" className="rounded-lg text-[10px] bg-primary/10 text-primary border-0">Default</Badge>
@@ -721,11 +721,11 @@ export default function SettingsPage() {
               </CardContent>
             </Card>
 
-            <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
-              <CardHeader className="bg-muted/5 border-b border-gray-200">
+            <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
+              <CardHeader className="">
                 <div className="flex items-center justify-between">
                   <div>
-                    <CardTitle className="flex items-center gap-2 font-sans font-bold text-black uppercase tracking-wide">
+                    <CardTitle className="flex items-center gap-2 font-sans font-bold text-[#0B1A44] uppercase tracking-wide">
                       Paystack Configuration
                       {siteConfig.defaultPaymentProvider === "paystack" && (
                         <Badge variant="secondary" className="rounded-lg text-[10px] bg-primary/10 text-primary border-0">Default</Badge>
@@ -767,9 +767,9 @@ export default function SettingsPage() {
         </TabsContent>
 
         <TabsContent value="networks">
-          <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
-            <CardHeader className="bg-muted/5 border-b border-gray-200">
-              <CardTitle className="font-sans font-bold text-black uppercase tracking-wide">Network Management</CardTitle>
+          <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
+            <CardHeader className="">
+              <CardTitle className="font-sans font-bold text-[#0B1A44] uppercase tracking-wide">Network Management</CardTitle>
               <CardDescription>
                 Add, rename, or remove the ministry networks available across registration and admin forms.
               </CardDescription>
@@ -780,7 +780,7 @@ export default function SettingsPage() {
                   value={newNetwork}
                   onChange={(e) => setNewNetwork(e.target.value)}
                   placeholder="Add a new network"
-                  className="rounded-xl border-gray-200 bg-white shadow-sm"
+                  className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm"
                 />
                 <Button onClick={handleAddNetwork} className="rounded-lg sm:w-auto">
                   <Plus className="h-4 w-4 mr-2" />
@@ -795,13 +795,13 @@ export default function SettingsPage() {
                       <Input
                         value={network}
                         onChange={(e) => handleUpdateNetwork(index, e.target.value)}
-                        className="rounded-xl border-gray-200 bg-white shadow-sm"
+                        className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm"
                       />
                       <Button
                         variant="outline"
                         size="icon"
                         onClick={() => handleRemoveNetwork(index)}
-                        className="rounded-xl border-gray-200"
+                        className="rounded-xl border-[#0B1A44]/10"
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>

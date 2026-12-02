@@ -8,6 +8,7 @@ import { CheckCircle2, Loader2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { siteFonts } from "@/lib/fonts";
 import { useToast } from "@/hooks/use-toast";
 import { enrollmentsApi } from "@/lib/api/enrollments";
 import { paymentsApi } from "@/lib/api/payments";
@@ -133,11 +134,11 @@ export default function CheckoutSuccessPage() {
     : "Confirming your enrollment...";
 
   return (
-    <div className="container max-w-2xl py-12">
-      <Card>
+    <div className={`${siteFonts} dash min-h-[60vh] bg-[#F1F5FB] px-6 py-16 lg:py-24`}>
+      <Card className="mx-auto max-w-2xl">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <CheckCircle2 className="h-6 w-6 text-green-600" />
+            <CheckCircle2 className="h-6 w-6 text-[#0052CC]" />
             Payment received
           </CardTitle>
         </CardHeader>

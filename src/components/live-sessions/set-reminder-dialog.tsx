@@ -89,15 +89,15 @@ export function SetReminderDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="rounded-xl border-gray-200 bg-white shadow-lg sm:max-w-[400px] font-sans"
+        className="rounded-xl border-[#0B1A44]/10 bg-white shadow-lg sm:max-w-[400px] font-sans"
         showCloseButton={true}
       >
         <DialogHeader>
-          <DialogTitle className="font-sans font-bold text-black text-lg flex items-center gap-2">
+          <DialogTitle className="font-sans font-bold text-[#0B1A44] text-lg flex items-center gap-2">
             <Bell className="h-5 w-5 text-[#0052CC]" />
             <T>Set reminder</T>
           </DialogTitle>
-          <DialogDescription className="font-sans text-gray-600 text-sm">
+          <DialogDescription className="font-sans text-[#3D4A68] text-sm">
             {sessionTitle ? (
               <>
                 <T>Get notified before</T> &quot;{sessionTitle}&quot;
@@ -110,14 +110,14 @@ export function SetReminderDialog({
 
         <div className="space-y-3 py-2">
           {currentReminder?.remindAt ? (
-            <p className="text-sm font-sans text-gray-600 flex items-center gap-2">
+            <p className="text-sm font-sans text-[#3D4A68] flex items-center gap-2">
               <Check className="h-4 w-4 text-green-600 shrink-0" />
               <T>Reminder set for</T>{" "}
               {format(parseISO(currentReminder.remindAt), "MMM d, h:mm a")}
             </p>
           ) : null}
 
-          <p className="text-sm font-sans font-medium text-black">
+          <p className="text-sm font-sans font-medium text-[#0B1A44]">
             <T>When should we remind you?</T>
           </p>
           <div className="grid gap-2">
@@ -130,7 +130,7 @@ export function SetReminderDialog({
                 className={`flex items-center justify-between w-full rounded-lg border px-4 py-3 text-left font-sans text-sm transition-colors ${
                   selected === opt.value
                     ? "border-[#0052CC] bg-[#0052CC]/5 text-[#0052CC]"
-                    : "border-gray-200 bg-white text-black hover:bg-gray-50 hover:border-gray-300"
+                    : "border-[#0B1A44]/10 bg-white text-[#0B1A44] hover:bg-[#F1F5FB] hover:border-[#0B1A44]/20"
                 }`}
               >
                 <span>{t(opt.labelKey)}</span>
@@ -145,7 +145,7 @@ export function SetReminderDialog({
             <Button
               type="button"
               variant="outline"
-              className="rounded-lg border-gray-200 text-gray-700 hover:bg-gray-50 font-sans font-medium order-2 sm:order-1"
+              className="rounded-lg border-[#0B1A44]/10 text-[#3D4A68] hover:bg-[#F1F5FB] font-sans font-medium order-2 sm:order-1"
               onClick={() => removeReminderMutation.mutate()}
               disabled={isLoading}
             >
@@ -154,7 +154,7 @@ export function SetReminderDialog({
           ) : null}
           <Button
             type="button"
-            className="rounded-lg bg-[#0052CC] hover:bg-[#003d99] text-white font-sans font-semibold order-1 sm:order-2"
+            className="rounded-lg bg-[#0052CC] hover:bg-[#003D99] text-white font-sans font-semibold order-1 sm:order-2"
             onClick={handleSet}
             disabled={selected == null || isLoading}
           >

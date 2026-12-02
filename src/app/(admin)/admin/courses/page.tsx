@@ -73,7 +73,7 @@ import type { Course, CourseStatus } from "@/types";
 
 const statusColors: Record<string, string> = {
   published: "bg-green-100 text-green-800",
-  draft: "bg-gray-100 text-gray-800",
+  draft: "bg-[#F1F5FB] text-[#0B1A44]",
   pending: "bg-yellow-100 text-yellow-800",
   archived: "bg-red-100 text-red-800",
 };
@@ -218,10 +218,10 @@ export default function CoursesPage() {
   }
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-8">
       {/* Stats */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="rounded-xl border-gray-200 shadow-sm bg-card">
+        <Card className="rounded-xl border-[#0B1A44]/10 shadow-sm bg-card">
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
               <div className="h-10 w-10 flex items-center justify-center border border-blue-200 bg-blue-50 text-blue-600">
@@ -229,12 +229,12 @@ export default function CoursesPage() {
               </div>
               <div>
                 <div className="text-3xl font-light text-foreground">{totalCourses}</div>
-                <p className="text-xs font-bold uppercase tracking-wider text-gray-600 mt-1">Total Courses</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#3D4A68] mt-1">Total Courses</p>
               </div>
             </div>
           </CardContent>
         </Card>
-        <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
+        <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
               <div className="h-10 w-10 flex items-center justify-center border border-green-200 bg-green-50 text-green-600">
@@ -242,33 +242,33 @@ export default function CoursesPage() {
               </div>
               <div>
                 <div className="text-3xl font-light text-foreground">{publishedCount}</div>
-                <p className="text-xs font-bold uppercase tracking-wider text-gray-600 mt-1">Published</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#3D4A68] mt-1">Published</p>
               </div>
             </div>
           </CardContent>
         </Card>
-        <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
+        <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
-              <div className="h-10 w-10 flex items-center justify-center border border-gray-200 bg-gray-50 text-gray-600">
+              <div className="h-10 w-10 flex items-center justify-center border border-[#0B1A44]/10 bg-[#F1F5FB] text-[#3D4A68]">
                 <Edit className="h-5 w-5" />
               </div>
               <div>
                 <div className="text-3xl font-light text-foreground">{draftCount}</div>
-                <p className="text-xs font-bold uppercase tracking-wider text-gray-600 mt-1">Drafts</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#3D4A68] mt-1">Drafts</p>
               </div>
             </div>
           </CardContent>
         </Card>
-        <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
+        <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
-              <div className="h-10 w-10 flex items-center justify-center border border-yellow-200 bg-yellow-50 text-yellow-600">
+              <div className="h-10 w-10 flex items-center justify-center border border-yellow-200 bg-[#F1F5FB] text-yellow-600">
                 <Clock className="h-5 w-5" />
               </div>
               <div>
                 <div className="text-3xl font-light text-foreground">{pendingCount}</div>
-                <p className="text-xs font-bold uppercase tracking-wider text-gray-600 mt-1">Pending Review</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#3D4A68] mt-1">Pending Review</p>
               </div>
             </div>
           </CardContent>
@@ -276,24 +276,24 @@ export default function CoursesPage() {
       </div>
 
       {/* Filters & Actions */}
-      <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
-        <CardHeader className="pb-4 border-b border-gray-200 bg-gray-50">
+      <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
+        <CardHeader className="pb-4">
           <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
             <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
               <div className="relative w-full sm:w-[300px]">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-600" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#3D4A68]" />
                 <Input
                   placeholder="Search courses..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-9 rounded-xl border-gray-200 shadow-sm bg-white focus:bg-background"
+                  className="pl-9 rounded-xl border-[#0B1A44]/10 shadow-sm bg-white focus:bg-background"
                 />
               </div>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-full sm:w-[150px] rounded-xl border-gray-200 bg-white shadow-sm">
+                <SelectTrigger className="w-full sm:w-[150px] rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
-                <SelectContent className="rounded-xl border-gray-200 bg-white shadow-sm">
+                <SelectContent className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
                   <SelectItem value="all">All Status</SelectItem>
                   <SelectItem value="published">Published</SelectItem>
                   <SelectItem value="draft">Draft</SelectItem>
@@ -303,7 +303,7 @@ export default function CoursesPage() {
               </Select>
             </div>
             <div className="flex gap-2 w-full sm:w-auto justify-end">
-              <Button variant="outline" size="sm" className="rounded-xl border-gray-200 bg-white shadow-sm min-w-[108px]">
+              <Button variant="outline" size="sm" className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm min-w-[108px]">
                 <Download className="h-4 w-4 mr-2" />
                 Export
               </Button>
@@ -337,7 +337,7 @@ export default function CoursesPage() {
                 size="sm"
                 onClick={handleBulkFeature}
                 disabled={featureMutation.isPending}
-                className="rounded-lg h-8 text-amber-600 hover:text-amber-700 hover:bg-amber-50"
+                className="rounded-lg h-8 text-[#0052CC] hover:text-amber-700 hover:bg-[#F1F5FB]"
               >
                 {featureMutation.isPending ? (
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -364,11 +364,11 @@ export default function CoursesPage() {
           )}
 
           {/* Table */}
-          <div className="border border-gray-200 rounded-lg overflow-hidden">
+          <div className="border border-[#0B1A44]/10 rounded-lg overflow-hidden">
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
-                  <TableRow className="bg-gray-50 border-gray-200 hover:bg-gray-50">
+                  <TableRow className="bg-[#F1F5FB] border-[#0B1A44]/10 hover:bg-[#F1F5FB]">
                     <TableHead className="w-[50px] pl-6">
                       <Checkbox
                         checked={
@@ -379,10 +379,10 @@ export default function CoursesPage() {
                         className="rounded-lg border-muted-foreground/50 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                       />
                     </TableHead>
-                    <TableHead className="font-bold uppercase text-xs tracking-wider text-gray-600">Course</TableHead>
-                    <TableHead className="font-bold uppercase text-xs tracking-wider text-gray-600">Status</TableHead>
-                    <TableHead className="font-bold uppercase text-xs tracking-wider text-right text-gray-600">Enrollments</TableHead>
-                    <TableHead className="font-bold uppercase text-xs tracking-wider text-right text-gray-600">Rating</TableHead>
+                    <TableHead className="font-bold uppercase text-xs tracking-wider text-[#3D4A68]">Course</TableHead>
+                    <TableHead className="font-bold uppercase text-xs tracking-wider text-[#3D4A68]">Status</TableHead>
+                    <TableHead className="font-bold uppercase text-xs tracking-wider text-right text-[#3D4A68]">Enrollments</TableHead>
+                    <TableHead className="font-bold uppercase text-xs tracking-wider text-right text-[#3D4A68]">Rating</TableHead>
                     <TableHead className="w-[50px] pr-6"></TableHead>
                   </TableRow>
                 </TableHeader>
@@ -391,14 +391,14 @@ export default function CoursesPage() {
                     <TableRow>
                       <TableCell colSpan={6} className="text-center py-12">
                         <div className="flex flex-col items-center">
-                          <BookOpen className="h-12 w-12 text-gray-600 mb-4" />
-                          <p className="text-gray-600 font-medium">No courses found matching your criteria</p>
+                          <BookOpen className="h-12 w-12 text-[#3D4A68] mb-4" />
+                          <p className="text-[#3D4A68] font-medium">No courses found matching your criteria</p>
                         </div>
                       </TableCell>
                     </TableRow>
                   ) : (
                     filteredCourses.map((course) => (
-                      <TableRow key={course._id} className="border-gray-200 hover:bg-gray-50 transition-colors">
+                      <TableRow key={course._id} className="border-[#0B1A44]/10 hover:bg-[#F1F5FB] transition-colors">
                         <TableCell className="pl-6">
                           <Checkbox
                             checked={selectedCourses.includes(course._id)}
@@ -426,8 +426,8 @@ export default function CoursesPage() {
                           <Badge
                             variant="outline"
                             className={`rounded-lg uppercase text-[10px] tracking-wide font-bold h-6 ${course.status === 'published' ? 'border-green-200 bg-green-50 text-green-700' :
-                                course.status === 'draft' ? 'border-gray-200 bg-muted text-gray-600' :
-                                  course.status === 'pending' ? 'border-yellow-200 bg-yellow-50 text-yellow-700' :
+                                course.status === 'draft' ? 'border-[#0B1A44]/10 bg-muted text-[#3D4A68]' :
+                                  course.status === 'pending' ? 'border-yellow-200 bg-[#F1F5FB] text-yellow-700' :
                                     'border-red-200 bg-red-50 text-red-700'
                               }`}
                           >
@@ -437,7 +437,7 @@ export default function CoursesPage() {
                         <TableCell className="text-right">
                           <div className="flex items-center justify-end gap-1.5">
                             <span className="font-mono text-sm">{course.enrollmentCount || 0}</span>
-                            <Users className="h-3.5 w-3.5 text-gray-600" />
+                            <Users className="h-3.5 w-3.5 text-[#3D4A68]" />
                           </div>
                         </TableCell>
                         <TableCell className="text-right">
@@ -453,7 +453,7 @@ export default function CoursesPage() {
                                 <MoreHorizontal className="h-4 w-4" />
                               </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="rounded-xl border-gray-200 bg-white shadow-sm">
+                            <DropdownMenuContent align="end" className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
                               <DropdownMenuLabel className="font-heading font-bold text-xs uppercase tracking-wider">Actions</DropdownMenuLabel>
                               <DropdownMenuSeparator />
                               <DropdownMenuItem asChild className="rounded-lg cursor-pointer">
@@ -529,8 +529,8 @@ export default function CoursesPage() {
           {/* Pagination */}
           {pagination && pagination.totalPages > 1 && (
             <div className="flex flex-col sm:flex-row items-center justify-between mt-6 gap-4">
-              <p className="text-xs text-gray-600 uppercase tracking-wide font-medium">
-                Showing <span className="text-gray-900">{filteredCourses.length}</span> of <span className="text-gray-900">{pagination.total}</span> courses
+              <p className="text-xs text-[#3D4A68] uppercase tracking-wide font-medium">
+                Showing <span className="text-[#0B1A44]">{filteredCourses.length}</span> of <span className="text-[#0B1A44]">{pagination.total}</span> courses
               </p>
               <div className="flex items-center gap-2">
                 <Button
@@ -570,17 +570,17 @@ export default function CoursesPage() {
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <AlertDialogContent className="rounded-xl border-gray-200 bg-white shadow-sm">
+        <AlertDialogContent className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
           <AlertDialogHeader>
             <AlertDialogTitle className="font-heading">Delete Course</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete <span className="font-semibold text-gray-900">&quot;{courseToDelete?.title}&quot;</span>?
+              Are you sure you want to delete <span className="font-semibold text-[#0B1A44]">&quot;{courseToDelete?.title}&quot;</span>?
               <br /><br />
               This action cannot be undone. It will permanently remove all associated material, including enrollments and student progress.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="rounded-xl border-gray-200 bg-white shadow-sm">Cancel</AlertDialogCancel>
+            <AlertDialogCancel className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={confirmDelete}
               className="bg-destructive hover:bg-destructive/90 rounded-lg text-destructive-foreground"
@@ -600,17 +600,17 @@ export default function CoursesPage() {
 }
 function CoursesTableSkeleton() {
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-8">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[...Array(4)].map((_, i) => (
-          <div key={i} className="bg-muted/10 border border-gray-200 p-6">
+          <div key={i} className="bg-muted/10 border border-[#0B1A44]/10 p-6">
             <Skeleton className="h-8 w-12 mb-2 rounded-lg" />
             <Skeleton className="h-4 w-24 rounded-lg" />
           </div>
         ))}
       </div>
-      <div className="border border-gray-200 bg-background">
-        <div className="p-6 border-b border-gray-200">
+      <div className="border border-[#0B1A44]/10 bg-background">
+        <div className="p-6 border-b border-[#0B1A44]/10">
           <div className="flex gap-4">
             <Skeleton className="h-10 flex-1 max-w-sm rounded-lg" />
             <Skeleton className="h-10 w-[130px] rounded-lg" />
@@ -618,7 +618,7 @@ function CoursesTableSkeleton() {
         </div>
         <div className="p-0">
           {[...Array(5)].map((_, i) => (
-            <div key={i} className="flex items-center gap-4 p-4 border-b border-gray-200 last:border-0">
+            <div key={i} className="flex items-center gap-4 p-4 border-b border-[#0B1A44]/10 last:border-0">
               <Skeleton className="h-12 w-16 rounded-lg" />
               <div className="flex-1 space-y-2">
                 <Skeleton className="h-4 w-[40%] rounded-lg" />

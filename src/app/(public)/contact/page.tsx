@@ -1,5 +1,6 @@
 "use client";
 
+import { WordmarkShader } from "@/components/layout/wordmark-shader";
 import { useState } from "react";
 import {
   Mail,
@@ -32,6 +33,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
 import { T, useT } from "@/components/t";
+import { siteFonts } from "@/lib/fonts";
 import { apiClient } from "@/lib/api/client";
 import { getErrorMessage } from "@/lib/utils";
 
@@ -115,29 +117,28 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
-      <section className="py-14 sm:py-20 md:py-24 border-b border-gray-200">
-        <div className="container max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="font-sans text-3xl sm:text-4xl md:text-5xl font-bold text-black mb-4"><T>Contact Us</T></h1>
-          <p className="font-sans text-base md:text-lg text-gray-600 max-w-2xl mx-auto">
+    <div className={`${siteFonts} dash min-h-screen bg-[#F1F5FB]`}>
+      <section className="bg-[#00329C] text-white">
+        <div className="site-wrap py-12 lg:py-20">
+          <WordmarkShader as="h1" text={t("Contact Us")} className="display text-[clamp(44px,6vw,88px)] !leading-none text-white" />
+          <p className="mt-4 max-w-[60ch] text-lg leading-relaxed text-white lg:text-xl">
             <T>Have a question or need help? We&apos;re here for you. Reach out to our team and we&apos;ll get back to you as soon as possible.</T>
           </p>
         </div>
       </section>
 
-      <section className="py-12 md:py-16 border-b border-gray-200">
-        <div className="container max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="site-wrap pt-12 lg:pt-20">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {contactMethods.map((method) => (
-              <Card key={method.title} className="border-gray-200 rounded-xl shadow-sm">
+              <Card key={method.title} className="border-[#0B1A44]/10 rounded-xl shadow-sm">
                 <CardContent className="pt-6">
                   <div className="flex items-start gap-4">
-                    <div className="h-12 w-12 shrink-0 rounded-lg bg-[#0052CC]/10 flex items-center justify-center">
+                    <div className="h-12 w-12 shrink-0 rounded-lg bg-[#F1F5FB] flex items-center justify-center">
                       <method.icon className="h-6 w-6 text-[#0052CC]" />
                     </div>
                     <div>
-                      <h3 className="font-sans font-semibold text-black">{t(method.title)}</h3>
-                      <p className="font-sans text-sm text-gray-600 mb-2">
+                      <h3 className="font-sans font-semibold text-[#0B1A44]">{t(method.title)}</h3>
+                      <p className="font-sans text-sm text-[#3D4A68] mb-2">
                         {t(method.description)}
                       </p>
                       <a
@@ -152,15 +153,13 @@ export default function ContactPage() {
               </Card>
             ))}
           </div>
-        </div>
       </section>
 
-      <section className="py-14 sm:py-20">
-        <div className="container max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-2 gap-12">
-            <div>
-              <h2 className="font-sans text-2xl font-bold text-black mb-2"><T>Send us a message</T></h2>
-              <p className="font-sans text-gray-600 mb-8">
+      <section className="site-wrap py-12 lg:py-20">
+          <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr]">
+            <div className="dash-panel rounded-2xl bg-white p-6 lg:p-8">
+              <h2 className="display mb-2 text-[28px] text-[#0B1A44]"><T>Send us a message</T></h2>
+              <p className="font-sans text-[#3D4A68] mb-8">
                 <T>Fill out the form below and we&apos;ll respond within 24-48 hours.</T>
               </p>
 
@@ -174,7 +173,7 @@ export default function ContactPage() {
                       onChange={(e) =>
                         setFormData({ ...formData, name: e.target.value })
                       }
-                      placeholder={t("John Doe")}
+                      placeholder={t("Daniel Moreau")}
                       required
                     />
                   </div>
@@ -187,7 +186,7 @@ export default function ContactPage() {
                       onChange={(e) =>
                         setFormData({ ...formData, email: e.target.value })
                       }
-                      placeholder="john@example.com"
+                      placeholder="daniel@example.com"
                       required
                     />
                   </div>
@@ -245,7 +244,7 @@ export default function ContactPage() {
                 <Button
                   type="submit"
                   size="lg"
-                  className="w-full sm:w-auto rounded-lg h-11 px-8 bg-[#0052CC] hover:bg-[#0052CC]/90 text-white font-bold"
+                  className="w-full sm:w-auto rounded-lg h-11 px-8 bg-[#0052CC] hover:bg-[#003D99] text-white font-bold"
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? (
@@ -264,13 +263,13 @@ export default function ContactPage() {
             </div>
 
             <div>
-              <h2 className="font-sans text-2xl font-bold text-black mb-2"><T>Quick Help</T></h2>
-              <p className="font-sans text-gray-600 mb-8">
+              <h2 className="display mb-2 text-[28px] text-[#0B1A44]"><T>Quick Help</T></h2>
+              <p className="font-sans text-[#3D4A68] mb-8">
                 <T>Find answers to common questions or explore our resources.</T>
               </p>
 
               <div className="space-y-4">
-                <Card className="border-gray-200 rounded-xl shadow-sm">
+                <Card className="border-[#0B1A44]/10 rounded-xl shadow-sm">
                   <CardContent className="py-4">
                     <Link
                       href="/faq"
@@ -289,7 +288,7 @@ export default function ContactPage() {
                   </CardContent>
                 </Card>
 
-                <Card className="border-gray-200 rounded-xl shadow-sm">
+                <Card className="border-[#0B1A44]/10 rounded-xl shadow-sm">
                   <CardContent className="py-4">
                     <Link
                       href="/courses"
@@ -308,7 +307,7 @@ export default function ContactPage() {
                   </CardContent>
                 </Card>
 
-                <Card className="border-gray-200 rounded-xl shadow-sm">
+                <Card className="border-[#0B1A44]/10 rounded-xl shadow-sm">
                   <CardContent className="py-4">
                     <Link
                       href="/about"
@@ -328,12 +327,12 @@ export default function ContactPage() {
                 </Card>
               </div>
 
-              <Card className="mt-8 border-gray-200 rounded-xl shadow-sm">
+              <Card className="mt-8 border-[#0B1A44]/10 rounded-xl shadow-sm">
                 <CardHeader>
-                  <CardTitle className="font-sans text-lg font-bold text-black"><T>Business Hours</T></CardTitle>
+                  <CardTitle className="font-sans text-lg font-bold text-[#0B1A44]"><T>Business Hours</T></CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="font-sans space-y-2 text-sm text-gray-600">
+                  <div className="font-sans space-y-2 text-sm text-[#3D4A68]">
                     <div className="flex justify-between">
                       <span><T>Monday - Friday</T></span>
                       <span>9:00 AM - 6:00 PM EST</span>
@@ -347,14 +346,13 @@ export default function ContactPage() {
                       <span><T>Closed</T></span>
                     </div>
                   </div>
-                  <p className="font-sans text-xs text-gray-500 mt-4">
+                  <p className="font-sans text-xs text-[#5A6780] mt-4">
                     <T>* Response times may vary during holidays</T>
                   </p>
                 </CardContent>
               </Card>
             </div>
           </div>
-        </div>
       </section>
     </div>
   );

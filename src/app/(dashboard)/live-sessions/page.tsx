@@ -1,5 +1,6 @@
 "use client";
 
+import { QueryError } from "@/components/ui/query-error";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
@@ -57,7 +58,7 @@ export default function LiveSessionsPage() {
   const [timeSync, setTimeSync] = useState(0);
 
   // Fetch upcoming sessions (scheduled + live)
-  const { data: upcomingData, isLoading: isLoadingUpcoming } = useQuery({
+  const { data: upcomingData, isLoading: isLoadingUpcoming, isError, refetch } = useQuery({
     queryKey: ["live-sessions", "upcoming"],
     queryFn: () => liveSessionsApi.getAll(1, 100), // Default returns scheduled + live
   });
@@ -141,12 +142,14 @@ export default function LiveSessionsPage() {
     return format(scheduledAt, "MMM d, yyyy");
   };
 
+  if (isError) return <QueryError onRetry={() => refetch()} />;
+
   return (
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl sm:text-3xl font-sans font-bold text-black"><T>Live Sessions</T></h1>
-        <p className="font-sans text-gray-600 mt-1">
+        <h1 className="text-2xl sm:text-3xl font-sans font-bold text-[#0B1A44]"><T>Live Sessions</T></h1>
+        <p className="font-sans text-[#3D4A68] mt-1">
           <T>Join live sessions or watch recordings from your instructors.</T>
         </p>
       </div>
@@ -155,7 +158,7 @@ export default function LiveSessionsPage() {
       {upcomingSessions.some(isLiveOnAir) && (() => {
         const liveSession = upcomingSessions.find(isLiveOnAir);
         return (
-          <Card className="rounded-xl bg-linear-to-r from-red-600 to-red-500 text-white border-0 shadow-sm overflow-hidden">
+          <Card className="rounded-xl bg-[#C81E1E] text-white border-0 shadow-sm overflow-hidden">
             <CardContent className="py-6">
               <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div className="flex items-center gap-4">
@@ -210,11 +213,11 @@ export default function LiveSessionsPage() {
       {isLoading ? (
         <PageLoader />
       ) : filteredSessions.length === 0 ? (
-        <Card className="py-12 rounded-xl border-gray-200 bg-white shadow-sm">
+        <Card className="py-12 rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
           <CardContent className="text-center">
-            <Video className="h-12 w-12 mx-auto text-gray-500 mb-4" />
-            <h3 className="text-lg font-sans font-bold text-black"><T>No sessions found</T></h3>
-            <p className="font-sans text-gray-600 mt-1">
+            <Video className="h-12 w-12 mx-auto text-[#5A6780] mb-4" />
+            <h3 className="text-lg font-sans font-bold text-[#0B1A44]"><T>No sessions found</T></h3>
+            <p className="font-sans text-[#3D4A68] mt-1">
               {searchQuery
                 ? <T>Try adjusting your search</T>
                 : activeTab === "upcoming"
@@ -227,7 +230,7 @@ export default function LiveSessionsPage() {
         /* Upcoming Sessions Grid */
         <div id="live-sessions" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {filteredSessions.map((session) => (
-            <Card key={session._id} className="flex flex-col overflow-hidden rounded-xl border-gray-200 bg-white shadow-sm">
+            <Card key={session._id} className="flex flex-col overflow-hidden rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
               {/* Thumbnail */}
               <div className="relative aspect-video bg-muted overflow-hidden">
                 {(() => {
@@ -320,7 +323,7 @@ export default function LiveSessionsPage() {
                 ) : (
                   <>
                     <div className="flex gap-2 w-full">
-                      <Button className="flex-1 rounded-lg border-gray-200 hover:bg-gray-50 hover:text-[#0052CC] font-semibold" variant="outline" asChild>
+                      <Button className="flex-1 rounded-lg border-[#0B1A44]/10 hover:bg-[#F1F5FB] hover:text-[#0052CC] font-semibold" variant="outline" asChild>
                         <Link href={`/live-sessions/${session._id}`}>
                           <T>View Details</T>
                         </Link>
@@ -330,7 +333,7 @@ export default function LiveSessionsPage() {
                           type="button"
                           variant="outline"
                           size="icon"
-                          className="rounded-lg border-gray-200 hover:bg-[#0052CC]/10 hover:text-[#0052CC] hover:border-[#0052CC]/30 shrink-0"
+                          className="rounded-lg border-[#0B1A44]/10 hover:bg-[#0052CC]/10 hover:text-[#0052CC] hover:border-[#0052CC]/30 shrink-0"
                           onClick={(e) => {
                             e.preventDefault();
                             e.stopPropagation();
@@ -350,13 +353,13 @@ export default function LiveSessionsPage() {
         </div>
       ) : (
         /* Past Sessions History List */
-        <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
+        <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 font-sans font-bold text-black">
+            <CardTitle className="flex items-center gap-2 font-sans font-bold text-[#0B1A44]">
               <History className="h-5 w-5" />
               <T>Session History</T>
             </CardTitle>
-            <CardDescription className="font-sans text-gray-600">
+            <CardDescription className="font-sans text-[#3D4A68]">
               <T>A record of past live sessions you attended or were available to you.</T>
             </CardDescription>
           </CardHeader>

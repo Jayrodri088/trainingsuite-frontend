@@ -1,5 +1,6 @@
 "use client";
 
+import { WordmarkShader } from "@/components/layout/wordmark-shader";
 import { useState } from "react";
 import {
   Search,
@@ -28,6 +29,7 @@ import {
 } from "@/components/ui/card";
 import Link from "next/link";
 import { T, useT } from "@/components/t";
+import { siteFonts } from "@/lib/fonts";
 
 const categories = [
   { id: "getting-started", label: "Getting Started", icon: BookOpen },
@@ -182,55 +184,50 @@ export default function FAQPage() {
   });
 
   return (
-    <div className="min-h-screen bg-white">
-      <section className="py-14 sm:py-20 border-b border-gray-200">
-        <div className="container max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="font-sans text-3xl sm:text-4xl md:text-5xl font-bold text-black mb-4">
-            <T>Frequently Asked Questions</T>
-          </h1>
-          <p className="font-sans text-base md:text-lg text-gray-600 max-w-2xl mx-auto mb-8">
+    <div className={`${siteFonts} dash min-h-screen bg-[#F1F5FB]`}>
+      <section className="bg-[#00329C] text-white">
+        <div className="site-wrap py-12 lg:py-20">
+          <WordmarkShader as="h1" text={t("Frequently Asked Questions")} className="display text-[clamp(44px,6vw,88px)] !leading-none text-white" />
+          <p className="mt-4 max-w-[60ch] text-lg leading-relaxed text-white lg:text-xl">
             <T>Find answers to common questions about the portal. Can&apos;t find what you&apos;re looking for? Contact our support team.</T>
           </p>
-
-          {/* Search */}
-          <div className="max-w-lg mx-auto relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+          <div className="relative mt-8 max-w-xl">
+            <Search className="absolute left-4 top-1/2 z-10 h-5 w-5 -translate-y-1/2 text-[#5A6780]" aria-hidden="true" />
             <Input
+              aria-label={t("Search for answers...")}
               placeholder={t("Search for answers...")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-12 h-12 rounded-lg border-gray-200"
+              className="h-14 rounded-lg pl-12 text-base"
             />
           </div>
         </div>
       </section>
 
-      <section className="py-8 border-b border-gray-200">
-        <div className="container max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap justify-center gap-3">
-            <Button
-              variant={activeCategory === null ? "default" : "outline"}
-              onClick={() => setActiveCategory(null)}
+      <section className="site-wrap grid gap-8 py-12 lg:grid-cols-[280px_1fr] lg:gap-12 lg:py-20">
+        <nav aria-label={t("All Topics")} className="flex flex-wrap gap-2 self-start lg:flex-col">
+          <button
+            type="button"
+            aria-pressed={activeCategory === null}
+            onClick={() => setActiveCategory(null)}
+            className={`flex min-h-11 items-center gap-3 rounded-lg px-4 text-[15px] font-medium transition-colors ${activeCategory === null ? "bg-[#0052CC] text-white" : "text-[#0B1A44] hover:bg-[#E3EAF5]"}`}
+          >
+            <T>All Topics</T>
+          </button>
+          {categories.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              aria-pressed={activeCategory === cat.id}
+              onClick={() => setActiveCategory(cat.id)}
+              className={`flex min-h-11 items-center gap-3 rounded-lg px-4 text-[15px] font-medium transition-colors ${activeCategory === cat.id ? "bg-[#0052CC] text-white" : "text-[#0B1A44] hover:bg-[#E3EAF5]"}`}
             >
-              <T>All Topics</T>
-            </Button>
-            {categories.map((cat) => (
-              <Button
-                key={cat.id}
-                variant={activeCategory === cat.id ? "default" : "outline"}
-                onClick={() => setActiveCategory(cat.id)}
-              >
-                <cat.icon className="h-4 w-4 mr-2" />
-                {t(cat.label)}
-              </Button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="py-14 sm:py-16">
-        <div className="container max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mx-auto">
+              <cat.icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+              {t(cat.label)}
+            </button>
+          ))}
+        </nav>
+        <div className="min-w-0">
             {filteredFaqs.length === 0 ? (
               <Card className="text-center py-12">
                 <CardContent>
@@ -252,45 +249,37 @@ export default function FAQPage() {
                 </CardContent>
               </Card>
             ) : (
-              <Accordion type="single" collapsible className="space-y-4">
+              <Accordion type="single" collapsible className="space-y-3">
                 {filteredFaqs.map((faq, index) => (
                   <AccordionItem
                     key={index}
                     value={`item-${index}`}
-                    className="border rounded-lg px-4"
+                    className="px-6"
                   >
                     <AccordionTrigger className="text-left hover:no-underline">
-                      <span className="font-medium">{t(faq.question)}</span>
+                      <span className="text-base font-semibold text-[#0B1A44]">{t(faq.question)}</span>
                     </AccordionTrigger>
-                    <AccordionContent className="text-muted-foreground">
+                    <AccordionContent className="text-[15px] leading-relaxed text-[#3D4A68]">
                       {t(faq.answer)}
                     </AccordionContent>
                   </AccordionItem>
                 ))}
               </Accordion>
             )}
-          </div>
         </div>
       </section>
 
-      <section className="py-14 sm:py-16 bg-[#f5f5f5]">
-        <div className="container max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Card className="max-w-2xl mx-auto border-gray-200 rounded-xl shadow-sm">
-            <CardHeader className="text-center">
-              <div className="h-16 w-16 mx-auto mb-4 rounded-full bg-[#0052CC]/10 flex items-center justify-center">
-                <MessageSquare className="h-8 w-8 text-[#0052CC]" />
-              </div>
-              <CardTitle className="font-sans text-2xl font-bold text-black"><T>Still have questions?</T></CardTitle>
-              <CardDescription className="font-sans text-gray-600">
-                <T>Can&apos;t find the answer you&apos;re looking for? Our support team is here to help.</T>
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col sm:flex-row justify-center gap-4">
-              <Button size="lg" asChild className="rounded-lg h-11 px-8 bg-[#0052CC] hover:bg-[#0052CC]/90 text-white font-bold">
-                <Link href="/contact"><T>Contact Support</T></Link>
-              </Button>
-            </CardContent>
-          </Card>
+      <section className="bg-[#0052CC] text-white">
+        <div className="site-wrap flex flex-col gap-6 py-16 lg:flex-row lg:items-end lg:justify-between lg:gap-12 lg:py-24">
+          <div className="max-w-2xl">
+            <h2 className="display mb-4 text-[clamp(36px,4.4vw,64px)] text-white"><T>Still have questions?</T></h2>
+            <p className="text-lg leading-relaxed text-white">
+              <T>Can&apos;t find the answer you&apos;re looking for? Our support team is here to help.</T>
+            </p>
+          </div>
+          <Link href="/contact" className="inline-flex h-14 shrink-0 items-center justify-center rounded-lg bg-[#FFC42E] px-8 text-lg font-semibold text-[#0B1A44] transition-[background-color,scale] duration-150 hover:bg-[#FFD35C] active:scale-[0.97]">
+            <T>Contact Support</T>
+          </Link>
         </div>
       </section>
     </div>

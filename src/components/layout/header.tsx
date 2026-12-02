@@ -9,8 +9,12 @@ import {
   Menu,
   Users,
   LogOut,
+  LayoutDashboard,
+  Settings,
   BookOpen,
   Shield,
+  Home,
+  Info,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,7 +27,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Logo } from "./logo";
 import { useAuth } from "@/hooks/use-auth";
 import { useNotifications, useMarkAsRead } from "@/hooks";
@@ -32,6 +36,7 @@ import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
 import { LanguageSelector, LanguageSelectorCompact } from "@/components/language-selector";
 import { T, useT } from "@/components/t";
+import { siteFonts } from "@/lib/fonts";
 
 export function Header() {
   const pathname = usePathname();
@@ -66,55 +71,48 @@ export function Header() {
 
   const navItems = [
     { label: t("Home"), href: "/", icon: null },
-    { label: t("About"), href: "/about", icon: null },
+        { label: t("About"), href: "/about", icon: null },
     { label: t("Curriculum"), href: "/courses", icon: BookOpen },
     { label: t("Mentorship"), href: "/live-sessions", icon: Users },
     ...(user?.role === "admin" ? [{ label: t("Admin"), href: "/admin", icon: Shield }] : []),
   ];
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-[#FAFAFA] border-b border-gray-200 shadow-sm">
-      <div className="container max-w-7xl flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6 lg:px-8 gap-4 min-w-0">
-        {/* Left: Logo + Nav on desktop (lg+) */}
-        <div className="flex items-center gap-4 lg:gap-8 min-w-0 shrink">
-          <Logo reload />
-          {/* Desktop Nav – show from lg so tablet uses hamburger */}
-          <nav className="hidden lg:flex items-center gap-5 xl:gap-6 shrink-0">
+    <header className={cn(siteFonts, "sticky top-0 z-50 w-full bg-[#00329C] text-white")}>
+      <div className="site-wrap flex h-[72px] min-w-0 items-center justify-between gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+        <Logo reload variant="light" className="shrink-0 [&>span]:hidden min-[480px]:[&>span]:inline" />
+        {/* Desktop Nav, centred; tablet uses the menu */}
+        <nav className="hidden shrink-0 items-center gap-2 lg:flex">
             {navItems.map((item) => {
               const isActive = pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href));
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={cn(
-                    "text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors pb-0.5 border-b-2 border-transparent",
-                    isActive && "text-gray-900 border-[#3498DB] font-semibold"
-                  )}
+                  className="site-nav-link"
+                  aria-current={isActive ? "page" : undefined}
                 >
                   {item.label}
                 </Link>
               );
             })}
-          </nav>
-        </div>
+        </nav>
 
         {/* Right: Search + Actions – show from lg */}
-        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+        <div className="flex shrink-0 items-center justify-end gap-2 sm:gap-3 lg:justify-self-end">
           {/* Desktop Search – from lg; tablet uses menu */}
-          <form onSubmit={handleSearch} className="hidden lg:flex relative shrink-0">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <form onSubmit={handleSearch} className="relative hidden shrink-0 2xl:flex">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white" />
             <Input
               placeholder={t("Search...")}
-              className="w-[200px] xl:w-[260px] 2xl:w-[280px] min-w-0 pl-9 h-9 bg-white border border-gray-200 rounded-lg text-gray-900 placeholder:text-gray-500 focus-visible:ring-2 focus-visible:ring-primary/30"
+              className="h-10 w-[180px] min-w-0 rounded-lg border-0 bg-white/15 pl-9 text-sm text-white shadow-none placeholder:text-white/80 focus-visible:ring-2 focus-visible:ring-white xl:w-[220px]"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </form>
 
           {/* Language Selector */}
-          <div>
-            <LanguageSelector />
-          </div>
+          <LanguageSelector variant="onDark" />
 
           {isAuthenticated && user ? (
             <>
@@ -124,17 +122,17 @@ export function Header() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="relative h-9 w-9 rounded-lg text-gray-700 hover:text-gray-900 hover:bg-gray-200 border-0 focus-visible:ring-2 focus-visible:ring-gray-300 focus-visible:ring-offset-0"
+                    className="relative h-9 w-9 rounded-lg border-0 text-white hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-gray-300 focus-visible:ring-offset-0"
                   >
                     <Bell className="h-4 w-4" />
                     {unreadCount > 0 && (
-                      <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-[9999px] bg-red-500 ring-2 ring-[#FAFAFA]" />
+                      <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-[9999px] bg-red-500 ring-2 ring-[#00329C]" />
                     )}
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-80 rounded-xl border border-gray-200 bg-white text-gray-900 shadow-lg p-0">
-                  <DropdownMenuLabel className="flex items-center justify-between p-4 pb-2 border-b border-gray-100">
-                    <span className="font-heading font-bold text-gray-900"><T>Notifications</T></span>
+                <DropdownMenuContent align="end" sideOffset={8} className={cn(siteFonts, "site-menu w-80")}>
+                  <DropdownMenuLabel className="flex items-center justify-between p-3">
+                    <span className="text-base font-semibold text-[#0B1A44]"><T>Notifications</T></span>
                     {unreadCount > 0 && (
                       <span className="text-xs text-gray-500">{unreadCount} <T>unread</T></span>
                     )}
@@ -173,51 +171,54 @@ export function Header() {
 
               {/* User Menu */}
               <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    className="relative h-9 w-9 rounded-[9999px] hover:bg-gray-200 border-0 focus-visible:ring-2 focus-visible:ring-gray-300 focus-visible:ring-offset-0"
-                  >
-                      <Avatar className="h-9 w-9 border border-gray-200 rounded-[9999px]">
-                        <AvatarImage src={user.avatar || undefined} alt={user.name || "User"} />
-                        <AvatarFallback className="bg-gray-200 text-gray-900 text-xs font-medium">
+                <DropdownMenuTrigger
+                  aria-label={t("Account menu")}
+                  className="group inline-flex h-11 w-11 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#FFC42E]"
+                >
+                  <Avatar className="h-10 w-10 rounded-full shadow-[0_0_0_2px_rgb(255_255_255/0.35)] transition-shadow duration-150 group-hover:shadow-[0_0_0_2px_#FFC42E] group-data-[state=open]:shadow-[0_0_0_2px_#FFC42E]">
+                    <AvatarImage src={user.avatar || undefined} alt="" />
+                    <AvatarFallback className="bg-[#FFC42E] text-sm font-semibold text-[#0B1A44]">
+                      {getInitials(user.name)}
+                    </AvatarFallback>
+                  </Avatar>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" sideOffset={8} className={cn(siteFonts, "site-menu w-72")}>
+                  <div className="mb-1 flex items-center gap-3 rounded-xl bg-[#F1F5FB] p-3">
+                    <Avatar className="h-11 w-11 shrink-0 rounded-full">
+                      <AvatarImage src={user.avatar || undefined} alt="" />
+                      <AvatarFallback className="bg-[#00329C] text-sm font-semibold text-white">
                         {getInitials(user.name)}
                       </AvatarFallback>
-                      </Avatar>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56 rounded-xl border border-gray-200 bg-white text-gray-900 shadow-lg p-0">
-                  <DropdownMenuLabel className="font-normal p-4 pb-2 border-b border-gray-100">
-                    <div className="flex flex-col space-y-1">
-                      <p className="text-sm font-semibold text-gray-900 leading-none">{user.name || "User"}</p>
-                      <p className="text-xs text-gray-500 leading-none truncate">{user.email || ""}</p>
+                    </Avatar>
+                    <div className="min-w-0">
+                      <p className="truncate text-base font-semibold text-[#0B1A44]">{user.name || "User"}</p>
+                      <p className="truncate text-sm text-[#3D4A68]">{user.email || ""}</p>
                     </div>
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator className="bg-gray-100" />
-                  <DropdownMenuItem asChild className="rounded-lg cursor-pointer hover:bg-gray-50 focus:bg-gray-50 text-gray-900">
-                    <Link href="/dashboard"><T>Dashboard</T></Link>
+                  </div>
+                  <DropdownMenuItem asChild className="site-menu-item">
+                    <Link href="/dashboard"><LayoutDashboard aria-hidden="true" /><T>Dashboard</T></Link>
                   </DropdownMenuItem>
-                  <DropdownMenuItem asChild className="rounded-lg cursor-pointer hover:bg-gray-50 focus:bg-gray-50 text-gray-900">
-                    <Link href="/settings"><T>Settings</T></Link>
+                  <DropdownMenuItem asChild className="site-menu-item">
+                    <Link href="/settings"><Settings aria-hidden="true" /><T>Settings</T></Link>
                   </DropdownMenuItem>
-                  <DropdownMenuSeparator className="bg-gray-100" />
+                  <DropdownMenuSeparator className="mx-2 my-1 bg-black/10" />
                   <DropdownMenuItem
                     onClick={logout}
                     disabled={isLoggingOut}
                     variant="destructive"
-                    className="rounded-lg cursor-pointer hover:bg-red-50 focus:bg-red-50 text-red-600 focus:text-red-600"
+                    className="site-menu-item"
                   >
-                    <T>Sign out</T>
+                    <LogOut aria-hidden="true" /><T>Sign out</T>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </>
           ) : (
-            <div className="hidden lg:flex items-center gap-3 xl:gap-4">
-              <Button asChild variant="ghost" className="rounded-lg h-9 px-4 xl:px-5 text-sm font-medium bg-[#F5F5F5] text-gray-700 hover:text-gray-900 hover:bg-transparent">
+            <div className="hidden items-center gap-2 lg:ml-2 lg:flex">
+              <Button asChild variant="ghost" className="h-10 rounded-lg px-3 text-[15px] font-medium text-white/85 hover:text-white transition-[background-color,scale] duration-150 hover:bg-white/10 active:scale-[0.96]">
                 <Link href="/login"><T>Sign In</T></Link>
               </Button>
-              <Button asChild className="rounded-lg h-9 px-4 xl:px-6 text-sm font-bold bg-[#0052CC] hover:bg-[#0052CC]/90 text-white border-0">
+              <Button asChild className="h-10 rounded-lg border-0 bg-[#FFC42E] px-5 text-[15px] font-semibold text-[#0B1A44] transition-[background-color,scale] duration-150 hover:bg-[#FFD35C] active:scale-[0.96]">
                 <Link href="/register"><T>Get Started</T></Link>
               </Button>
             </div>
@@ -226,100 +227,96 @@ export function Header() {
           {/* Mobile + Tablet Menu (below lg) */}
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="lg:hidden h-9 w-9 -mr-2 text-gray-700 hover:bg-gray-100 shrink-0" aria-label={t("Open menu")}>
+              <Button variant="ghost" size="icon" className="lg:hidden h-11 w-11 -mr-2 text-white hover:bg-white/10 hover:text-white shrink-0" aria-label={t("Open menu")}>
                 <Menu className="h-6 w-6" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-full max-w-[85vw] sm:w-[380px] md:w-[420px] lg:w-[420px] p-0 border-l border-border bg-background">
-              <div className="flex flex-col h-full">
-                <div className="p-6 border-b border-border">
-                  <Logo reload />
+            <SheetContent side="right" className={cn(siteFonts, "site-sheet w-[320px] max-w-[85vw] border-0 bg-[#00329C] p-0 text-white sm:max-w-[380px] sm:w-[380px]")} onOpenAutoFocus={(e) => e.preventDefault()}>
+              <SheetTitle className="sr-only"><T>Menu</T></SheetTitle>
+              <div className="flex h-full flex-col">
+                <div className="flex h-[72px] shrink-0 items-center px-6">
+                  <Logo reload variant="light" className="[&>span]:max-w-[200px] [&>span]:truncate" />
                 </div>
 
-                <div className="p-6 flex-1 overflow-y-auto">
-                  <form onSubmit={handleSearch} className="mb-8 relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <div className="flex-1 overflow-y-auto px-4 pb-6">
+                  <form onSubmit={handleSearch} role="search" className="relative mb-6">
+                    <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5A6780]" aria-hidden="true" />
                     <Input
+                      aria-label={t("Search curriculum...")}
                       placeholder={t("Search curriculum...")}
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="pl-10 h-12 rounded-lg bg-gray-100 border border-gray-200 text-gray-900 placeholder:text-gray-500 text-base"
+                      className="h-12 rounded-lg border-0 bg-white pl-10 text-base text-[#0B1A44] shadow-none placeholder:text-[#5A6780]"
                     />
                   </form>
 
-                  <div className="space-y-6">
-                    <div className="space-y-2">
-                      <div className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-4"><T>Menu</T></div>
-                      <nav className="flex flex-col space-y-2">
-                        {navItems.map((item) => (
-                          <Link
-                            key={item.href}
-                            href={item.href}
-                            onClick={() => setMobileMenuOpen(false)}
-                            className={cn(
-                              "flex items-center gap-4 p-3 -mx-3 rounded-lg transition-colors border-l-2 border-transparent hover:bg-gray-100",
-                              pathname === item.href
-                                ? "border-primary font-semibold bg-muted/30"
-                                : "text-muted-foreground hover:text-foreground"
-                            )}
-                          >
-                            {item.icon ? <item.icon className="h-5 w-5" /> : <span className="h-5 w-5" />}
-                            <span className="text-lg">{item.label}</span>
-                          </Link>
-                        ))}
-                      </nav>
-                    </div>
-
-                    {!isAuthenticated && (
-                      <div className="space-y-3 pt-6 border-t border-border">
-                        <Button asChild size="lg" className="w-full rounded-lg h-12 text-base uppercase tracking-wider font-bold">
-                          <Link href="/register" onClick={() => setMobileMenuOpen(false)}>
-                            <T>Start Training</T>
-                          </Link>
-                        </Button>
-                        <Button asChild variant="outline" size="lg" className="w-full rounded-lg h-12 text-base uppercase tracking-wider font-bold border border-gray-200">
-                          <Link href="/login" onClick={() => setMobileMenuOpen(false)}>
-                            <T>Sign In</T>
-                          </Link>
-                        </Button>
-                      </div>
-                    )}
-
-                    {isAuthenticated && (
-                      <div className="space-y-4 pt-6 border-t border-border">
+                  <nav className="space-y-1">
+                    {navItems.map((item) => {
+                      const Icon = item.icon ?? (item.href === "/" ? Home : Info);
+                      return (
                         <Link
-                          href="/dashboard"
+                          key={item.href}
+                          href={item.href}
+                          aria-current={pathname === item.href ? "page" : undefined}
                           onClick={() => setMobileMenuOpen(false)}
-                          className="flex items-center gap-4 p-3 -mx-3 rounded-lg hover:bg-gray-100 transition-colors"
+                          className="dash-nav-link"
                         >
-                          <Avatar className="h-10 w-10 border border-border">
-                            <AvatarImage src={user?.avatar} />
-                            <AvatarFallback>{getInitials(user?.name || "")}</AvatarFallback>
-                          </Avatar>
-                          <div>
-                            <div className="font-semibold">{user?.name}</div>
-                            <div className="text-xs text-muted-foreground"><T>My Dashboard</T></div>
-                          </div>
+                          <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                          {item.label}
                         </Link>
-                        <Button
-                          variant="destructive"
-                          className="w-full rounded-lg justify-start"
-                          onClick={() => {
-                            logout();
-                            setMobileMenuOpen(false);
-                          }}
-                        >
-                          <LogOut className="mr-2 h-4 w-4" />
-                          <T>Sign Out</T>
-                        </Button>
-                      </div>
-                    )}
+                      );
+                    })}
+                  </nav>
 
-                    {/* Language Selector in Mobile */}
-                    <div className="pt-6 border-t border-border">
-                      <div className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-4"><T>Language</T></div>
-                      <LanguageSelectorCompact />
+                  {!isAuthenticated && (
+                    <div className="mt-6 space-y-3">
+                      <Link
+                        href="/register"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex h-14 items-center justify-center rounded-lg bg-[#FFC42E] px-8 text-lg font-semibold text-[#0B1A44] transition-[background-color,scale] duration-150 hover:bg-[#FFD35C] active:scale-[0.97]"
+                      >
+                        <T>Start Training</T>
+                      </Link>
+                      <Link
+                        href="/login"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex h-14 items-center justify-center rounded-lg bg-white/15 px-8 text-lg font-semibold text-white transition-[background-color,scale] duration-150 hover:bg-white/25 active:scale-[0.97]"
+                      >
+                        <T>Sign In</T>
+                      </Link>
                     </div>
+                  )}
+
+                  {isAuthenticated && (
+                    <div className="mt-6 space-y-1">
+                      <Link href="/dashboard" onClick={() => setMobileMenuOpen(false)} className="dash-nav-link !min-h-16">
+                        <Avatar className="h-10 w-10 rounded-full">
+                          <AvatarImage src={user?.avatar} alt="" />
+                          <AvatarFallback className="bg-[#FFC42E] text-[13px] font-semibold text-[#0B1A44]">{getInitials(user?.name || "")}</AvatarFallback>
+                        </Avatar>
+                        <span className="min-w-0">
+                          <span className="block truncate font-semibold text-white">{user?.name}</span>
+                          <span className="block text-[13px] font-normal text-white"><T>My Dashboard</T></span>
+                        </span>
+                      </Link>
+                      <button
+                        type="button"
+                        disabled={isLoggingOut}
+                        onClick={() => {
+                          logout();
+                          setMobileMenuOpen(false);
+                        }}
+                        className="dash-nav-link w-full disabled:opacity-60"
+                      >
+                        <LogOut className="h-5 w-5 shrink-0" aria-hidden="true" />
+                        <T>Sign Out</T>
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="mt-6">
+                    <p className="mb-2 px-3 text-[13px] font-medium text-white"><T>Language</T></p>
+                    <LanguageSelectorCompact />
                   </div>
                 </div>
               </div>

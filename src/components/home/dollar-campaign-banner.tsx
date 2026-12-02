@@ -1,30 +1,25 @@
 "use client";
 
-import Image from "next/image";
-
-const CAMPAIGN_URL = "https://rimpartnership.org";
+import { T } from "@/components/t";
 
 export function DollarCampaignBanner() {
   return (
-    <section className="bg-white border-b border-gray-200 py-10 sm:py-12">
-      <div className="container max-w-6xl px-4 sm:px-6 lg:px-8 mx-auto">
+    <section className="bg-[#0052CC] text-white">
+      <div className="site-wrap flex flex-col gap-6 py-10 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
+        <div className="max-w-3xl">
+          <p className="display mb-2 text-[clamp(28px,3vw,40px)] text-[#FFC42E]"><T>$1 Campaign</T></p>
+          <p className="display mb-3 text-[clamp(26px,2.8vw,36px)] text-white"><T>In this Terminal Generation, the Last Lost Soul will be Saved.</T></p>
+          <p className="text-base leading-relaxed text-white sm:text-lg">
+            <T>Be a part of 1 million people to partner with a minimum of $1 each, as we reach the ends of the earth with the gospel.</T>
+          </p>
+        </div>
         <a
-          href={CAMPAIGN_URL}
+          href="https://rimpartnership.org"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Join in the $1 Race to The Last Man Campaign — Partner with $1"
-          className="group relative block w-full overflow-hidden rounded-2xl sm:rounded-3xl shadow-md hover:shadow-xl transition-shadow duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC] focus-visible:ring-offset-2"
+          className="inline-flex h-14 shrink-0 items-center justify-center rounded-lg bg-[#FFC42E] px-8 text-lg font-semibold text-[#0B1A44] transition-[background-color,scale] duration-150 hover:bg-[#FFD35C] active:scale-[0.97]"
         >
-          <div className="relative w-full aspect-[1997/788]">
-            <Image
-              src="/Images/dollar-campaign.png"
-              alt="$1 Campaign — In this Terminal Generation, the Last Lost Soul will be Saved. Be a part of 1 million people to partner with a minimum of $1 each, as we reach the ends of the earth with the gospel."
-              fill
-              priority
-              className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-              sizes="(max-width: 1152px) 100vw, 1152px"
-            />
-          </div>
+          <T>Partner with $1</T>
         </a>
       </div>
     </section>

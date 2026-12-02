@@ -1,5 +1,6 @@
 "use client";
 
+import { QueryError } from "@/components/ui/query-error";
 import { useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
@@ -70,7 +71,7 @@ function CommunityPageContent() {
   const [optimisticLikes, setOptimisticLikes] = useState<Map<string, boolean>>(new Map());
 
   // Fetch all forums
-  const { data: forumsData, isLoading: forumsLoading } = useQuery({
+  const { data: forumsData, isLoading: forumsLoading, isError: isForumsError, refetch: refetchForums } = useQuery({
     queryKey: ["forums"],
     queryFn: () => forumsApi.getAll(1, 50),
   });
@@ -108,7 +109,7 @@ function CommunityPageContent() {
   }, [forums, categories, courses]);
 
   // Fetch posts from all forums
-  const { data: allPostsData, isLoading: postsLoading } = useQuery({
+  const { data: allPostsData, isLoading: postsLoading, isError, refetch } = useQuery({
     queryKey: ["all-forum-posts", selectedForum],
     queryFn: async () => {
       if (selectedForum !== "all") {
@@ -269,18 +270,18 @@ function CommunityPageContent() {
     };
     
     return (
-      <Card className="hover:shadow-md transition-all border border-gray-200 rounded-xl bg-white text-gray-900 shadow-sm">
+      <Card className="hover:shadow-md transition-all border border-[#0B1A44]/10 rounded-xl bg-white text-[#0B1A44] shadow-sm">
         <CardContent className="p-0">
           <div className="flex">
             {/* Vote Section */}
-            <div className="flex flex-col items-center justify-center py-4 px-2 sm:px-4 bg-gray-50 border-r border-gray-200 min-w-[60px] sm:min-w-[80px] rounded-l-[12px]">
+            <div className="flex flex-col items-center justify-center py-4 px-2 sm:px-4 border-r border-[#0B1A44]/10 min-w-[60px] sm:min-w-[80px] rounded-l-[12px]">
               <Button 
                 variant="ghost" 
                 size="sm"
                 className={`h-auto py-2 px-2 sm:px-3 rounded-lg flex flex-col sm:flex-row items-center gap-1 ${
                   isLiked 
                     ? "text-primary bg-primary/10" 
-                    : "text-gray-600 hover:text-primary hover:bg-primary/10"
+                    : "text-[#3D4A68] hover:text-primary hover:bg-primary/10"
                 }`}
                 onClick={handleVote}
                 title={t(isLiked ? "Remove upvote" : "Upvote this question")}
@@ -288,7 +289,7 @@ function CommunityPageContent() {
                 <ThumbsUp className={`h-4 w-4 sm:h-5 sm:w-5 ${isLiked ? "fill-primary" : ""}`} />
                 <span className="text-xs sm:text-sm font-semibold">{displayCount}</span>
               </Button>
-              <span className="text-[10px] text-gray-500 mt-1 hidden sm:block">
+              <span className="text-[10px] text-[#5A6780] mt-1 hidden sm:block">
                 {isLiked ? t("Upvoted") : t("Upvote")}
               </span>
             </div>
@@ -296,12 +297,12 @@ function CommunityPageContent() {
             {/* Content Section */}
             <div className="flex-1 p-4">
               <Link href={`/forums/${typeof post.forum === 'string' ? post.forum : forumInfo?._id}/posts/${post._id}`}>
-                <h3 className="font-sans font-bold text-gray-900 text-base hover:text-[#0052CC] transition-colors mb-2 line-clamp-2">
+                <h3 className="font-sans font-bold text-[#0B1A44] text-base hover:text-[#0052CC] transition-colors mb-2 line-clamp-2">
                   {post.title}
                 </h3>
               </Link>
               
-              <p className="text-sm font-sans text-gray-600 line-clamp-2 mb-3">
+              <p className="text-sm font-sans text-[#3D4A68] line-clamp-2 mb-3">
                 {post.content}
               </p>
 
@@ -315,10 +316,10 @@ function CommunityPageContent() {
                         {getInitials(author?.name || "?")}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="text-xs font-sans text-gray-600">{author?.name || "Anonymous"}</span>
+                    <span className="text-xs font-sans text-[#3D4A68]">{author?.name || "Anonymous"}</span>
                   </div>
-                  <span className="text-xs text-gray-400">•</span>
-                  <span className="text-xs font-sans text-gray-500 flex items-center gap-1">
+                  <span className="text-xs text-[#5A6780]">•</span>
+                  <span className="text-xs font-sans text-[#5A6780] flex items-center gap-1">
                     <Clock className="h-3 w-3" />
                     {formatDistanceToNow(parseISO(post.createdAt), { addSuffix: true })}
                   </span>
@@ -326,11 +327,11 @@ function CommunityPageContent() {
 
                 <div className="flex items-center gap-3">
                   {forumInfo && (
-                    <Badge variant="outline" className="text-xs rounded-md border-gray-300 text-gray-700">
+                    <Badge variant="outline" className="text-xs rounded-md border-[#0B1A44]/20 text-[#3D4A68]">
                       {forumInfo.title}
                     </Badge>
                   )}
-                  <div className="flex items-center gap-1 text-xs font-sans text-gray-500">
+                  <div className="flex items-center gap-1 text-xs font-sans text-[#5A6780]">
                     <MessageCircle className="h-3.5 w-3.5" />
                     <span>{post.commentCount || 0} <T>answers</T></span>
                   </div>
@@ -343,17 +344,20 @@ function CommunityPageContent() {
     );
   };
 
+  if (isForumsError) return <QueryError onRetry={() => refetchForums()} />;
+  if (isError) return <QueryError onRetry={() => refetch()} />;
+
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-sans font-bold text-black tracking-tight"><T>Community</T></h1>
-          <p className="font-sans text-gray-600 mt-1 text-sm sm:text-base">
+          <h1 className="text-2xl sm:text-3xl font-sans font-bold text-[#0B1A44] tracking-tight"><T>Community</T></h1>
+          <p className="font-sans text-[#3D4A68] mt-1 text-sm sm:text-base">
             <T>Ask questions, share knowledge, and connect with others.</T>
           </p>
         </div>
-        <Button onClick={() => setDialogOpen(true)} className="shrink-0 rounded-lg bg-[#0052CC] hover:bg-[#003d99] text-white font-bold">
+        <Button onClick={() => setDialogOpen(true)} className="shrink-0 rounded-lg bg-[#0052CC] hover:bg-[#003D99] text-white font-bold">
           <Plus className="h-4 w-4 mr-2" />
           <T>Ask Question</T>
         </Button>
@@ -363,12 +367,12 @@ function CommunityPageContent() {
       <div className="flex flex-col sm:flex-row gap-3">
         {/* Search */}
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#5A6780]" />
           <Input
             placeholder={t("Search questions...")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9 rounded-lg border-gray-200"
+            className="pl-9 rounded-lg border-[#0B1A44]/10"
           />
         </div>
 
@@ -403,7 +407,7 @@ function CommunityPageContent() {
       {/* Active filter badge */}
       {selectedForum !== "all" && (
         <div className="flex items-center gap-2">
-          <span className="text-sm font-sans text-gray-600"><T>Filtering by:</T></span>
+          <span className="text-sm font-sans text-[#3D4A68]"><T>Filtering by:</T></span>
           <Badge variant="secondary" className="gap-1">
             {forums.find(f => f._id === selectedForum)?.title}
             <button onClick={() => setSelectedForum("all")} className="ml-1 hover:text-destructive">
@@ -417,22 +421,22 @@ function CommunityPageContent() {
       {isLoading ? (
         <PageLoader />
       ) : filteredPosts.length === 0 ? (
-        <Card className="rounded-xl border-gray-200 border-dashed bg-white shadow-sm">
+        <Card className="rounded-xl border-[#0B1A44]/10 border-dashed bg-white shadow-sm">
           <CardContent className="py-16 text-center">
-            <div className="h-16 w-16 mx-auto mb-4 rounded-xl bg-gray-50 flex items-center justify-center">
-              <MessageSquare className="h-8 w-8 text-gray-500" />
+            <div className="h-16 w-16 mx-auto mb-4 rounded-xl bg-[#F1F5FB] flex items-center justify-center">
+              <MessageSquare className="h-8 w-8 text-[#5A6780]" />
             </div>
-            <h3 className="text-lg font-sans font-bold text-black mb-2">
+            <h3 className="text-lg font-sans font-bold text-[#0B1A44] mb-2">
               {searchQuery ? <T>No questions found</T> : <T>No questions yet</T>}
             </h3>
-            <p className="font-sans text-gray-600 text-sm mb-4">
+            <p className="font-sans text-[#3D4A68] text-sm mb-4">
               {searchQuery 
                 ? <T>Try adjusting your search or filters.</T>
                 : <T>Be the first to ask a question!</T>
               }
             </p>
             {!searchQuery && (
-              <Button onClick={() => setDialogOpen(true)} className="rounded-lg bg-[#0052CC] hover:bg-[#003d99] text-white font-bold">
+              <Button onClick={() => setDialogOpen(true)} className="rounded-lg bg-[#0052CC] hover:bg-[#003D99] text-white font-bold">
                 <Plus className="h-4 w-4 mr-2" />
                 <T>Ask Question</T>
               </Button>
@@ -449,7 +453,7 @@ function CommunityPageContent() {
 
       {/* Stats Footer */}
       {!isLoading && filteredPosts.length > 0 && (
-        <div className="flex items-center justify-center gap-6 py-4 text-sm font-sans text-gray-600">
+        <div className="flex items-center justify-center gap-6 py-4 text-sm font-sans text-[#3D4A68]">
           <div className="flex items-center gap-2">
             <MessageSquare className="h-4 w-4" />
             <span>{filteredPosts.length} <T>questions</T></span>
@@ -463,10 +467,10 @@ function CommunityPageContent() {
 
       {/* Ask Question Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="sm:max-w-lg rounded-xl border-gray-200 shadow-lg">
+        <DialogContent className="sm:max-w-lg rounded-xl border-[#0B1A44]/10 shadow-lg">
           <DialogHeader>
-            <DialogTitle className="font-sans font-bold text-black"><T>Ask a Question</T></DialogTitle>
-            <DialogDescription className="font-sans text-gray-600">
+            <DialogTitle className="font-sans font-bold text-[#0B1A44]"><T>Ask a Question</T></DialogTitle>
+            <DialogDescription className="font-sans text-[#3D4A68]">
               <T>Share your question with the community.</T>
             </DialogDescription>
           </DialogHeader>
@@ -526,7 +530,7 @@ function CommunityPageContent() {
               <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
                 <T>Cancel</T>
               </Button>
-              <Button type="submit" disabled={createPostMutation.isPending} className="rounded-lg bg-[#0052CC] hover:bg-[#003d99] text-white font-bold">
+              <Button type="submit" disabled={createPostMutation.isPending} className="rounded-lg bg-[#0052CC] hover:bg-[#003D99] text-white font-bold">
                 {createPostMutation.isPending ? (
                   <>
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />

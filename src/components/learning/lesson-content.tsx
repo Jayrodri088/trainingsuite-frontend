@@ -12,7 +12,7 @@ export function LessonContent({ lesson }: { lesson: Lesson | null }) {
 
   if (!lesson) {
     return (
-      <div className="p-6 text-center text-gray-600 font-sans">
+      <div className="p-6 text-center text-[#3D4A68] font-sans">
         <T>Select a lesson to view its content</T>
       </div>
     );
@@ -20,29 +20,29 @@ export function LessonContent({ lesson }: { lesson: Lesson | null }) {
 
   return (
     <div className="p-6 bg-white">
-      <h2 className="text-xl font-sans font-bold text-black mb-4">{t(lesson.title)}</h2>
+      <h2 className="text-xl font-sans font-bold text-[#0B1A44] mb-4">{t(lesson.title)}</h2>
 
       {lesson.content ? (
         <RichContentRenderer content={lesson.content} />
       ) : (
-        <p className="text-gray-600 font-sans">
+        <p className="text-[#3D4A68] font-sans">
           <T>Watch the video above to complete this lesson.</T>
         </p>
       )}
 
       {lesson.materials && lesson.materials.length > 0 && (
         <div className="mt-8">
-          <h3 className="font-sans font-semibold text-black mb-4 flex items-center gap-2">
+          <h3 className="font-sans font-semibold text-[#0B1A44] mb-4 flex items-center gap-2">
             <Download className="h-5 w-5" />
             <T>Lesson Materials</T>
           </h3>
           <div className="space-y-2">
             {(lesson.materials as Array<{ name?: string }>).map((material, index: number) => (
-              <Card key={index} className="rounded-xl border-gray-200 shadow-sm">
+              <Card key={index} className="rounded-xl border-[#0B1A44]/10 shadow-sm">
                 <CardContent className="p-3 flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <FileText className="h-5 w-5 text-gray-500" />
-                    <span className="text-sm font-sans text-gray-700">{t(material.name || `Material ${index + 1}`)}</span>
+                    <FileText className="h-5 w-5 text-[#5A6780]" />
+                    <span className="text-sm font-sans text-[#3D4A68]">{t(material.name || `Material ${index + 1}`)}</span>
                   </div>
                   <Button variant="ghost" size="sm" className="rounded-lg">
                     <Download className="h-4 w-4" />

@@ -559,7 +559,7 @@ export default function AdminCourseEditorPage({
   if (!course) {
     return (
       <div className="text-center py-12">
-        <BookOpen className="h-12 w-12 mx-auto text-gray-600 mb-4" />
+        <BookOpen className="h-12 w-12 mx-auto text-[#3D4A68] mb-4" />
         <h2 className="text-lg font-medium">Course not found</h2>
         <Button asChild className="mt-4">
           <Link href="/admin/courses">Back to Courses</Link>
@@ -635,9 +635,9 @@ export default function AdminCourseEditorPage({
             <CardContent>
               {modules.length === 0 ? (
                 <div className="text-center py-12 border-2 border-dashed rounded-lg">
-                  <BookOpen className="h-12 w-12 mx-auto text-gray-600 mb-4" />
+                  <BookOpen className="h-12 w-12 mx-auto text-[#3D4A68] mb-4" />
                   <h3 className="text-lg font-medium">No modules yet</h3>
-                  <p className="text-gray-600 mt-1">
+                  <p className="text-[#3D4A68] mt-1">
                     Start building the course by adding a module.
                   </p>
                   <Button onClick={() => handleOpenModuleDialog()} className="mt-4">
@@ -661,13 +661,13 @@ export default function AdminCourseEditorPage({
                           <CollapsibleTrigger asChild>
                             <div className="flex items-center justify-between p-4 cursor-pointer hover:bg-muted/50">
                               <div className="flex items-center gap-3">
-                                <GripVertical className="h-5 w-5 text-gray-600 cursor-grab" />
+                                <GripVertical className="h-5 w-5 text-[#3D4A68] cursor-grab" />
                                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary text-sm font-medium">
                                   {moduleIndex + 1}
                                 </div>
                                 <div>
                                   <h4 className="font-medium">{module.title}</h4>
-                                  <p className="text-sm text-gray-600">
+                                  <p className="text-sm text-[#3D4A68]">
                                     {lessons.length} lesson{lessons.length !== 1 ? "s" : ""}
                                   </p>
                                 </div>
@@ -728,7 +728,7 @@ export default function AdminCourseEditorPage({
                             <div className="border-t px-4 pb-4">
                               {lessons.length === 0 ? (
                                 <div className="text-center py-6">
-                                  <p className="text-sm text-gray-600 mb-2">
+                                  <p className="text-sm text-[#3D4A68] mb-2">
                                     No lessons in this module
                                   </p>
                                   <Button
@@ -748,8 +748,8 @@ export default function AdminCourseEditorPage({
                                       className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50"
                                     >
                                       <div className="flex items-center gap-3">
-                                        <GripVertical className="h-4 w-4 text-gray-600 cursor-grab" />
-                                        <div className="text-gray-600">
+                                        <GripVertical className="h-4 w-4 text-[#3D4A68] cursor-grab" />
+                                        <div className="text-[#3D4A68]">
                                           {getLessonIcon(lesson.type || "text")}
                                         </div>
                                         <div>
@@ -767,7 +767,7 @@ export default function AdminCourseEditorPage({
                                               {lesson.isPublished ? "Published" : "Draft"}
                                             </Badge>
                                             {lesson.duration && (
-                                              <span className="text-xs text-gray-600">
+                                              <span className="text-xs text-[#3D4A68]">
                                                 {lesson.duration} min
                                               </span>
                                             )}
@@ -907,7 +907,7 @@ export default function AdminCourseEditorPage({
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <ImageIcon className="h-8 w-8 text-gray-600" />
+                      <ImageIcon className="h-8 w-8 text-[#3D4A68]" />
                     )}
                   </div>
                   <div className="space-y-2">
@@ -932,7 +932,7 @@ export default function AdminCourseEditorPage({
                       )}
                       {thumbnailUploading ? "Uploading..." : "Upload Image"}
                     </Button>
-                    <p className="text-xs text-gray-600">
+                    <p className="text-xs text-[#3D4A68]">
                       Recommended: 1280x720px (16:9 ratio). Max 5MB.
                     </p>
                   </div>
@@ -1015,7 +1015,7 @@ export default function AdminCourseEditorPage({
               <div className="space-y-3">
                 <div>
                   <Label>Course outcomes</Label>
-                  <p className="text-xs text-gray-600 mt-1">
+                  <p className="text-xs text-[#3D4A68] mt-1">
                     Shown under &quot;Course Outcomes&quot; on the public course Overview tab.
                   </p>
                 </div>
@@ -1064,7 +1064,7 @@ export default function AdminCourseEditorPage({
               <div className="space-y-4 rounded-lg border p-4">
                 <div>
                   <Label>Welcome and ministry impact</Label>
-                  <p className="mt-1 text-xs text-gray-600">Introduce the journey, feature a leadership message, and make the practical value clear.</p>
+                  <p className="mt-1 text-xs text-[#3D4A68]">Introduce the journey, feature a leadership message, and make the practical value clear.</p>
                 </div>
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2"><Label htmlFor="course-preview-video">Welcome video URL</Label><Input id="course-preview-video" type="url" defaultValue={course.previewVideo || ""} onBlur={(e) => updateCourseMutation.mutate({ previewVideo: e.target.value.trim() })} /></div>
@@ -1075,7 +1075,7 @@ export default function AdminCourseEditorPage({
               </div>
 
               <div className="space-y-4 rounded-lg border p-4">
-                <div><Label>Completion badge</Label><p className="mt-1 text-xs text-gray-600">Automatically shown as earned when the participant completes this course.</p></div>
+                <div><Label>Completion badge</Label><p className="mt-1 text-xs text-[#3D4A68]">Automatically shown as earned when the participant completes this course.</p></div>
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2"><Label htmlFor="course-badge-name">Badge name</Label><Input id="course-badge-name" defaultValue={course.badgeName || ""} onBlur={(e) => updateCourseMutation.mutate({ badgeName: e.target.value.trim() })} /></div>
                   <div className="space-y-2"><Label htmlFor="course-badge-image">Badge image URL</Label><Input id="course-badge-image" defaultValue={course.badgeImage || ""} onBlur={(e) => updateCourseMutation.mutate({ badgeImage: e.target.value.trim() })} /></div>
@@ -1087,7 +1087,7 @@ export default function AdminCourseEditorPage({
                 <div className="flex items-center justify-between">
                   <div>
                     <Label htmlFor="course-is-free">Free Course</Label>
-                    <p className="text-xs text-gray-600">
+                    <p className="text-xs text-[#3D4A68]">
                       Paid courses require Stripe checkout before enrollment.
                     </p>
                   </div>
@@ -1145,7 +1145,7 @@ export default function AdminCourseEditorPage({
               </div>
               <div className="space-y-2">
                 <Label>Course Duration</Label>
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-[#3D4A68]">
                   {course?.duration && course.duration > 0
                     ? `${course.duration} minutes (calculated from lesson videos)`
                     : "Duration is automatically calculated from the video lengths of all lessons."}
@@ -1165,7 +1165,7 @@ export default function AdminCourseEditorPage({
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-gray-600 mb-4">
+              <p className="text-sm text-[#3D4A68] mb-4">
                 You can add multiple-choice questions with a single correct answer. Students will only see the quiz after they finish all lessons.
               </p>
               <Button asChild>
@@ -1322,7 +1322,7 @@ export default function AdminCourseEditorPage({
                       }}
                       placeholder="https://example.com/video.mp4 or YouTube URL"
                     />
-                    <p className="text-xs text-gray-600">
+                    <p className="text-xs text-[#3D4A68]">
                       Auto-detects for same-origin videos. External hosts may require manual entry.
                     </p>
                   </div>
@@ -1344,7 +1344,7 @@ export default function AdminCourseEditorPage({
                       />
                       {durationLoading && (
                         <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                          <Clock className="h-4 w-4 animate-spin text-gray-600" />
+                          <Clock className="h-4 w-4 animate-spin text-[#3D4A68]" />
                         </div>
                       )}
                     </div>
@@ -1378,7 +1378,7 @@ export default function AdminCourseEditorPage({
                   />
                   <Label htmlFor="isFree">Free Preview</Label>
                 </div>
-                <span className="text-sm text-gray-600">
+                <span className="text-sm text-[#3D4A68]">
                   (Allow non-enrolled users to access this lesson)
                 </span>
               </div>
@@ -1394,7 +1394,7 @@ export default function AdminCourseEditorPage({
                   />
                   <Label htmlFor="isPublished">Published</Label>
                 </div>
-                <span className="text-sm text-gray-600">
+                <span className="text-sm text-[#3D4A68]">
                   (Only published lessons are visible in public course curriculum)
                 </span>
               </div>
@@ -1466,7 +1466,7 @@ export default function AdminCourseEditorPage({
                         )}
                       </Button>
                     </div>
-                    <p className="text-xs text-gray-600">
+                    <p className="text-xs text-[#3D4A68]">
                       Add downloadable files like PDFs, slides, code samples, etc.
                     </p>
                   </div>

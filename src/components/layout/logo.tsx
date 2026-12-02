@@ -31,24 +31,14 @@ export function Logo({ className, iconOnly = false, variant = "default", reload 
         className="h-9 w-auto shrink-0"
       />
       {!iconOnly && (
-        <div className="flex flex-col min-w-0">
-          <span
-            className={cn(
-              "text-sm font-heading font-bold leading-tight tracking-tight",
-              variant === "light" ? "text-white" : "text-gray-900"
-            )}
-          >
-            Rhapsody Omega
-          </span>
-          <span 
-            className={cn(
-              "text-xs font-medium",
-              variant === "light" ? "text-white/80" : "text-gray-600"
-            )}
-          >
-            Force
-          </span>
-        </div>
+        <span
+          className={cn(
+            "whitespace-nowrap text-base font-medium tracking-[-0.01em]",
+            variant === "light" ? "text-white" : "text-gray-950"
+          )}
+        >
+          Rhapsody Omega Force
+        </span>
       )}
     </Link>
   );

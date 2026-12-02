@@ -1,3 +1,4 @@
+import { siteFontVars } from "@/lib/fonts";
 import type { Metadata } from "next";
 import { Providers } from "@/components/providers";
 import "./globals.css";
@@ -32,7 +33,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="font-sans antialiased">
+      <body className={`font-sans antialiased ${siteFontVars}`}>
         <Providers>{children}</Providers>
       </body>
     </html>

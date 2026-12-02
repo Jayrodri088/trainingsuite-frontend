@@ -1,15 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { LiveSessionCard } from "./live-session-card";
-import { LiveSessionCardSkeleton } from "./live-session-card";
-import type { LiveSession } from "@/types";
+import { format, parseISO } from "date-fns";
+import { T, useT } from "@/components/t";
+import { cn } from "@/lib/utils";
 import { isLiveOnAir } from "@/lib/live-session-utils";
-import { T } from "@/components/t";
+import type { LiveSession } from "@/types";
 
 interface LiveSessionsSectionProps {
   sessions: LiveSession[];
@@ -19,95 +17,101 @@ interface LiveSessionsSectionProps {
 
 type SessionView = "live" | "ended";
 
-export function LiveSessionsSection({
-  sessions,
-  endedSessions,
-  isLoading,
-}: LiveSessionsSectionProps) {
-  const [activeView, setActiveView] = useState<SessionView>("live");
-  const [timeSync, setTimeSync] = useState(0);
+const TABS: { id: SessionView; label: string }[] = [
+  { id: "live", label: "Live Sessions" },
+  { id: "ended", label: "Ended Sessions" },
+];
 
+export function LiveSessionsSection({ sessions, endedSessions, isLoading }: LiveSessionsSectionProps) {
+  const { t } = useT();
+  const [view, setView] = useState<SessionView>("live");
+  const list = (view === "live" ? sessions : endedSessions).slice(0, 4);
+  const barRef = useRef<HTMLDivElement>(null);
+  const pillRef = useRef<HTMLSpanElement>(null);
+  const hasPlaced = useRef(false);
+
+  const placePill = (animate: boolean) => {
+    const pill = pillRef.current;
+    const tab = barRef.current?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!pill || !tab) return;
+    if (!animate) pill.style.transition = "none";
+    pill.style.transform = `translateX(${tab.offsetLeft}px)`;
+    pill.style.width = `${tab.offsetWidth}px`;
+    if (!animate) {
+      void pill.offsetWidth;
+      pill.style.transition = "";
+    }
+  };
+
+  // Slide on a tab change; snap on first paint so the pill never animates in.
+  useLayoutEffect(() => {
+    placePill(hasPlaced.current);
+    hasPlaced.current = true;
+  }, [view]);
+
+  // Label widths change with fonts, translation and screen size.
   useEffect(() => {
-    if (!sessions.length) return;
-    const id = window.setInterval(() => setTimeSync((n) => n + 1), 1000);
-    return () => window.clearInterval(id);
-  }, [sessions]);
-
-  void timeSync;
-  const hasLiveNow = sessions.some(isLiveOnAir);
-  const visibleSessions = activeView === "live" ? sessions : endedSessions;
-  const emptyMessage =
-    activeView === "live"
-      ? "No live or upcoming sessions available."
-      : "No ended sessions available.";
-
-  if (sessions.length === 0 && endedSessions.length === 0 && !isLoading) return null;
+    const bar = barRef.current;
+    if (!bar) return;
+    const observer = new ResizeObserver(() => placePill(false));
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <section className="py-16 sm:py-20 md:py-24 lg:py-32 border-t border-gray-200 bg-gray-50">
-      <div className="container max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 md:mb-12 lg:mb-16 gap-4 md:gap-6">
-          <div className="max-w-2xl">
-            {hasLiveNow && (
-              <div className="mb-3">
-                <Badge className="bg-red-600 text-white font-bold rounded-full border-0 uppercase text-[10px] tracking-wider animate-pulse">
-                  <span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-white inline-block" />
-                  <T>Live Now</T>
-                </Badge>
-              </div>
-            )}
-            <h2 className="font-sans text-2xl sm:text-3xl md:text-4xl font-bold mb-2 md:mb-3 text-black">
-              <T>Live Sessions</T>
-            </h2>
-            <p className="text-sm md:text-lg text-gray-600 font-normal">
-              <T>Join real-time interactive sessions with our leadership and ministry team.</T>
-            </p>
+    <section className="bg-[#F1F5FB] py-16 lg:py-24">
+      <div className="site-wrap">
+        <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <h2 className="display mb-3 text-[clamp(36px,4.4vw,64px)] text-[#0B1A44]"><T>Live Sessions</T></h2>
+            <p className="text-lg text-[#3D4A68]"><T>Join real-time interactive sessions with our leadership and ministry team.</T></p>
           </div>
-          <Link
-            href="/live-sessions"
-            className="flex items-center gap-2 text-sm md:text-base font-medium text-[#0052CC] hover:text-[#0052CC]/80 transition-colors self-start md:self-auto"
-          >
+          <Link href="/live-sessions" className="group inline-flex min-h-11 items-center gap-2 self-start text-lg font-semibold text-[#0052CC] transition-colors duration-150 hover:text-[#003D99] lg:self-auto">
             <T>All Sessions</T>
-            <ArrowRight className="h-4 w-4 md:h-5 md:w-5 shrink-0" />
+            <span className="arrow-chip" aria-hidden="true"><ArrowRight /></span>
           </Link>
         </div>
-
-        <div className="mb-6 flex justify-center">
-          <div className="inline-flex rounded-lg border border-gray-200 bg-white p-1 shadow-sm">
-            <Button
+        <div ref={barRef} role="tablist" className="relative mb-6 inline-flex rounded-lg bg-white p-1">
+          <span ref={pillRef} className="tabs-pill" aria-hidden="true" />
+          {TABS.map((tab) => (
+            <button
+              key={tab.id}
               type="button"
-              variant={activeView === "live" ? "default" : "ghost"}
-              className="h-9 rounded-md px-4 text-sm"
-              onClick={() => setActiveView("live")}
+              role="tab"
+              aria-selected={view === tab.id}
+              onClick={() => setView(tab.id)}
+              className={cn(
+                "relative z-[1] min-h-11 rounded-md px-4 text-base font-semibold transition-colors duration-[250ms]",
+                view === tab.id ? "text-white" : "text-[#3D4A68] hover:text-[#0B1A44]"
+              )}
             >
-              <T>Live Sessions</T>
-            </Button>
-            <Button
-              type="button"
-              variant={activeView === "ended" ? "default" : "ghost"}
-              className="h-9 rounded-md px-4 text-sm"
-              onClick={() => setActiveView("ended")}
-            >
-              <T>Ended Sessions</T>
-            </Button>
-          </div>
+              <T>{tab.label}</T>
+            </button>
+          ))}
         </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {isLoading ? (
-            [...Array(4)].map((_, i) => <LiveSessionCardSkeleton key={i} />)
-          ) : visibleSessions.length > 0 ? (
-            visibleSessions.map((session) => (
-              <LiveSessionCard key={session._id} session={session} />
-            ))
-          ) : (
-            <div className="sm:col-span-2 lg:col-span-4 rounded-lg border border-gray-200 bg-white px-6 py-10 text-center">
-              <p className="text-sm font-medium text-gray-600">
-                <T>{emptyMessage}</T>
-              </p>
-            </div>
-          )}
-        </div>
+        {!isLoading && list.length > 0 ? (
+          <ul key={view} className="tabs-panel grid grid-cols-1 gap-4 md:grid-cols-2">
+            {list.map((session) => (
+              <li key={session._id}>
+                <Link href={`/live-sessions/${session._id}`} className="group flex min-h-24 items-center justify-between gap-6 rounded-2xl bg-white p-6 transition-shadow duration-200 ease-out hover:shadow-[0_16px_40px_rgb(0_50_156/0.12)]">
+                  <span className="min-w-0">
+                    <span className="display block truncate text-[22px] text-[#0B1A44] transition-colors duration-150 group-hover:text-[#0052CC]">{t(session.title)}</span>
+                    <span className="mt-1 block text-base text-[#3D4A68]">{format(parseISO(session.scheduledAt), "MMM d, yyyy")}</span>
+                  </span>
+                  {isLiveOnAir(session) ? (
+                    <span className="shrink-0 rounded-md bg-red-600 px-2 py-1 text-sm font-semibold text-white"><T>Live Now</T></span>
+                  ) : (
+                    <ArrowRight className="h-5 w-5 shrink-0 text-[#0052CC]" aria-hidden="true" />
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : !isLoading ? (
+          <p key={view} className="tabs-panel rounded-2xl bg-white px-6 py-10 text-center text-lg text-[#3D4A68]">
+            {view === "live" ? <T>No live or upcoming sessions available.</T> : <T>No ended sessions available.</T>}
+          </p>
+        ) : null}
       </div>
     </section>
   );

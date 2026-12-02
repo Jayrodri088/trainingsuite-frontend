@@ -253,40 +253,40 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-8">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-sans font-bold text-black tracking-tight"><T>Settings</T></h1>
-        <p className="font-sans text-gray-600 mt-1">
+        <h1 className="text-2xl sm:text-3xl font-sans font-bold text-[#0B1A44] tracking-tight"><T>Settings</T></h1>
+        <p className="font-sans text-[#3D4A68] mt-1">
           <T>Manage your account settings and preferences</T>
         </p>
       </div>
 
       <Tabs defaultValue="profile" className="w-full">
-        <TabsList className="bg-gray-100 border border-gray-200 w-full justify-start rounded-lg h-auto p-1 gap-1 overflow-x-auto flex-nowrap">
+        <TabsList className="bg-[#F1F5FB] border border-[#0B1A44]/10 w-full justify-start rounded-lg h-auto p-1 gap-1 overflow-x-auto flex-nowrap">
           <TabsTrigger
             value="profile"
-            className="rounded-lg border-0 data-[state=active]:bg-white data-[state=active]:text-gray-900 data-[state=active]:shadow-sm px-4 py-2.5 font-sans font-semibold text-sm text-gray-600 transition-none shrink-0"
+            className="rounded-lg border-0 data-[state=active]:bg-white data-[state=active]:text-[#0B1A44] data-[state=active]:shadow-sm px-4 py-2.5 font-sans font-semibold text-sm text-[#3D4A68] transition-none shrink-0"
           >
             <User className="h-4 w-4 mr-2" />
             <T>Profile</T>
           </TabsTrigger>
           <TabsTrigger
             value="security"
-            className="rounded-lg border-0 data-[state=active]:bg-white data-[state=active]:text-gray-900 data-[state=active]:shadow-sm px-4 py-2.5 font-sans font-semibold text-sm text-gray-600 transition-none shrink-0"
+            className="rounded-lg border-0 data-[state=active]:bg-white data-[state=active]:text-[#0B1A44] data-[state=active]:shadow-sm px-4 py-2.5 font-sans font-semibold text-sm text-[#3D4A68] transition-none shrink-0"
           >
             <Lock className="h-4 w-4 mr-2" />
             <T>Security</T>
           </TabsTrigger>
           <TabsTrigger
             value="notifications"
-            className="rounded-lg border-0 data-[state=active]:bg-white data-[state=active]:text-gray-900 data-[state=active]:shadow-sm px-4 py-2.5 font-sans font-semibold text-sm text-gray-600 transition-none shrink-0"
+            className="rounded-lg border-0 data-[state=active]:bg-white data-[state=active]:text-[#0B1A44] data-[state=active]:shadow-sm px-4 py-2.5 font-sans font-semibold text-sm text-[#3D4A68] transition-none shrink-0"
           >
             <Bell className="h-4 w-4 mr-2" />
             <T>Alerts</T>
           </TabsTrigger>
           <TabsTrigger
             value="preferences"
-            className="rounded-lg border-0 data-[state=active]:bg-white data-[state=active]:text-gray-900 data-[state=active]:shadow-sm px-4 py-2.5 font-sans font-semibold text-sm text-gray-600 transition-none shrink-0"
+            className="rounded-lg border-0 data-[state=active]:bg-white data-[state=active]:text-[#0B1A44] data-[state=active]:shadow-sm px-4 py-2.5 font-sans font-semibold text-sm text-[#3D4A68] transition-none shrink-0"
           >
             <Globe className="h-4 w-4 mr-2" />
             <T>Preferences</T>
@@ -296,9 +296,9 @@ export default function SettingsPage() {
         {/* Profile Tab */}
         <TabsContent value="profile" className="mt-8 space-y-8">
           <div className="grid gap-8">
-            <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
-              <CardHeader className="bg-gray-50 border-b border-gray-200">
-                <CardTitle className="font-sans font-bold text-black"><T>Profile Picture</T></CardTitle>
+            <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
+              <CardHeader>
+                <CardTitle className="font-sans font-bold text-[#0B1A44]"><T>Profile Picture</T></CardTitle>
                 <CardDescription>
                   <T>Upload a profile picture to personalize your account</T>
                 </CardDescription>
@@ -306,7 +306,7 @@ export default function SettingsPage() {
               <CardContent className="p-6">
                 <div className="flex items-center gap-6">
                   <div className="relative">
-                    <Avatar className="h-24 w-24 rounded-xl border border-gray-200">
+                    <Avatar className="h-24 w-24 rounded-xl border border-[#0B1A44]/10">
                       <AvatarImage src={avatarPreview || user?.avatar} />
                       <AvatarFallback className="text-2xl bg-[#0052CC]/10 text-[#0052CC] font-bold rounded-xl font-sans">
                         {getInitials(user?.name || "User")}
@@ -331,12 +331,12 @@ export default function SettingsPage() {
                       size="sm"
                       onClick={() => fileInputRef.current?.click()}
                       disabled={uploadAvatarMutation.isPending}
-                      className="rounded-xl border-gray-200 bg-white shadow-sm uppercase text-xs font-bold tracking-wider"
+                      className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm uppercase text-xs font-bold tracking-wider"
                     >
                       <Camera className="h-4 w-4 mr-2" />
                       {uploadAvatarMutation.isPending ? t("Uploading...") : t("Change Photo")}
                     </Button>
-                    <p className="text-xs font-sans text-gray-600">
+                    <p className="text-xs font-sans text-[#3D4A68]">
                       <T>JPG, PNG or GIF. Max size 2MB.</T>
                     </p>
                   </div>
@@ -344,9 +344,9 @@ export default function SettingsPage() {
               </CardContent>
             </Card>
 
-            <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
-              <CardHeader className="bg-gray-50 border-b border-gray-200">
-                <CardTitle className="font-sans font-bold text-black"><T>Personal Information</T></CardTitle>
+            <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
+              <CardHeader>
+                <CardTitle className="font-sans font-bold text-[#0B1A44]"><T>Personal Information</T></CardTitle>
                 <CardDescription>
                   <T>Update your personal details</T>
                 </CardDescription>
@@ -354,60 +354,60 @@ export default function SettingsPage() {
               <CardContent className="p-6 space-y-6">
                 <div className="grid gap-6 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="firstName" className="text-sm font-sans font-medium text-gray-600"><T>First Name</T></Label>
+                    <Label htmlFor="firstName" className="text-sm font-sans font-medium text-[#3D4A68]"><T>First Name</T></Label>
                     <Input
                       id="firstName"
                       value={profileForm.firstName}
                       onChange={(e) => setProfileForm({ ...profileForm, firstName: e.target.value })}
                       placeholder={t("Enter your first name")}
-                      className="rounded-xl border-gray-200 bg-white shadow-sm bg-muted/20 focus:bg-background transition-colors"
+                      className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-muted/20 focus:bg-background transition-colors"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="lastName" className="text-sm font-sans font-medium text-gray-600"><T>Last Name</T></Label>
+                    <Label htmlFor="lastName" className="text-sm font-sans font-medium text-[#3D4A68]"><T>Last Name</T></Label>
                     <Input
                       id="lastName"
                       value={profileForm.lastName}
                       onChange={(e) => setProfileForm({ ...profileForm, lastName: e.target.value })}
                       placeholder={t("Enter your last name")}
-                      className="rounded-xl border-gray-200 bg-white shadow-sm bg-muted/20 focus:bg-background transition-colors"
+                      className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-muted/20 focus:bg-background transition-colors"
                     />
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="email" className="text-sm font-sans font-medium text-gray-600"><T>Email</T></Label>
+                  <Label htmlFor="email" className="text-sm font-sans font-medium text-[#3D4A68]"><T>Email</T></Label>
                   <Input
                     id="email"
                     type="email"
                     value={user?.email || ""}
                     disabled
                     placeholder={t("Enter your email")}
-                    className="rounded-xl border-gray-200 bg-white shadow-sm bg-muted opacity-100 font-mono"
+                    className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-muted opacity-100 font-mono"
                   />
-                  <p className="text-[10px] text-gray-600 uppercase tracking-wide pt-1"><T>Email cannot be changed</T></p>
+                  <p className="text-[10px] text-[#3D4A68] uppercase tracking-wide pt-1"><T>Email cannot be changed</T></p>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="bio" className="text-sm font-sans font-medium text-gray-600"><T>Bio</T></Label>
+                  <Label htmlFor="bio" className="text-sm font-sans font-medium text-[#3D4A68]"><T>Bio</T></Label>
                   <Textarea
                     id="bio"
                     value={profileForm.bio}
                     onChange={(e) => setProfileForm({ ...profileForm, bio: e.target.value })}
                     placeholder={t("Tell us about yourself...")}
                     rows={4}
-                    className="rounded-xl border-gray-200 bg-white shadow-sm bg-muted/20 focus:bg-background transition-colors resize-none"
+                    className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-muted/20 focus:bg-background transition-colors resize-none"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="phone" className="text-sm font-sans font-medium text-gray-600"><T>Phone Number</T></Label>
+                  <Label htmlFor="phone" className="text-sm font-sans font-medium text-[#3D4A68]"><T>Phone Number</T></Label>
                   <Input
                     id="phone"
                     value={profileForm.phone}
                     onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
                     placeholder={t("Enter your phone number")}
-                    className="rounded-xl border-gray-200 bg-white shadow-sm bg-muted/20 focus:bg-background transition-colors"
+                    className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-muted/20 focus:bg-background transition-colors"
                   />
                 </div>
-                <Button onClick={handleSave} disabled={isSaving} className="rounded-lg font-bold bg-[#0052CC] hover:bg-[#003d99] text-white">
+                <Button onClick={handleSave} disabled={isSaving} className="rounded-lg font-bold bg-[#0052CC] hover:bg-[#003D99] text-white">
                   {isSaving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                   <T>Save Changes</T>
                 </Button>
@@ -419,51 +419,51 @@ export default function SettingsPage() {
         {/* Security Tab */}
         <TabsContent value="security" className="mt-8 space-y-8">
           <div className="grid gap-8">
-            <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
-              <CardHeader className="bg-gray-50 border-b border-gray-200">
-                <CardTitle className="font-sans font-bold text-black"><T>Change Password</T></CardTitle>
+            <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
+              <CardHeader>
+                <CardTitle className="font-sans font-bold text-[#0B1A44]"><T>Change Password</T></CardTitle>
                 <CardDescription>
                   <T>Update your password to keep your account secure</T>
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-6 space-y-6">
                 <div className="space-y-2">
-                  <Label htmlFor="currentPassword" className="text-sm font-sans font-medium text-gray-600"><T>Current Password</T></Label>
+                  <Label htmlFor="currentPassword" className="text-sm font-sans font-medium text-[#3D4A68]"><T>Current Password</T></Label>
                   <Input
                     id="currentPassword"
                     type="password"
                     value={passwordForm.currentPassword}
                     onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
                     placeholder={t("Enter current password")}
-                    className="rounded-xl border-gray-200 bg-white shadow-sm bg-muted/20 focus:bg-background transition-colors"
+                    className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-muted/20 focus:bg-background transition-colors"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="newPassword" className="text-sm font-sans font-medium text-gray-600"><T>New Password</T></Label>
+                  <Label htmlFor="newPassword" className="text-sm font-sans font-medium text-[#3D4A68]"><T>New Password</T></Label>
                   <Input
                     id="newPassword"
                     type="password"
                     value={passwordForm.newPassword}
                     onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
                     placeholder={t("Enter new password")}
-                    className="rounded-xl border-gray-200 bg-white shadow-sm bg-muted/20 focus:bg-background transition-colors"
+                    className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-muted/20 focus:bg-background transition-colors"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="confirmPassword" className="text-sm font-sans font-medium text-gray-600"><T>Confirm New Password</T></Label>
+                  <Label htmlFor="confirmPassword" className="text-sm font-sans font-medium text-[#3D4A68]"><T>Confirm New Password</T></Label>
                   <Input
                     id="confirmPassword"
                     type="password"
                     value={passwordForm.confirmNewPassword}
                     onChange={(e) => setPasswordForm({ ...passwordForm, confirmNewPassword: e.target.value })}
                     placeholder={t("Confirm new password")}
-                    className="rounded-xl border-gray-200 bg-white shadow-sm bg-muted/20 focus:bg-background transition-colors"
+                    className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-muted/20 focus:bg-background transition-colors"
                   />
                 </div>
                 <Button
                   onClick={handleChangePassword}
                   disabled={changePasswordMutation.isPending}
-                  className="rounded-lg font-bold bg-[#0052CC] hover:bg-[#003d99] text-white"
+                  className="rounded-lg font-bold bg-[#0052CC] hover:bg-[#003D99] text-white"
                 >
                   {changePasswordMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                   <T>Update Password</T>
@@ -471,9 +471,9 @@ export default function SettingsPage() {
               </CardContent>
             </Card>
 
-            <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
-              <CardHeader className="bg-gray-50 border-b border-gray-200">
-                <CardTitle className="font-sans font-bold text-black"><T>Two-Factor Authentication</T></CardTitle>
+            <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
+              <CardHeader>
+                <CardTitle className="font-sans font-bold text-[#0B1A44]"><T>Two-Factor Authentication</T></CardTitle>
                 <CardDescription>
                   <T>Add an extra layer of security to your account</T>
                 </CardDescription>
@@ -482,19 +482,19 @@ export default function SettingsPage() {
                 <div className="flex items-center justify-between">
                   <div className="space-y-1">
                     <p className="font-bold text-sm"><T>Enable 2FA</T></p>
-                    <p className="text-sm text-gray-600">
+                    <p className="text-sm text-[#3D4A68]">
                       <T>Secure your account with two-factor authentication</T>
                     </p>
                   </div>
                   <Switch disabled />
                 </div>
-                <p className="text-xs text-gray-500 mt-2"><T>Coming soon</T></p>
+                <p className="text-xs text-[#5A6780] mt-2"><T>Coming soon</T></p>
               </CardContent>
             </Card>
 
-            <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
-              <CardHeader className="bg-gray-50 border-b border-gray-200">
-                <CardTitle className="font-sans font-bold text-black"><T>Active Sessions</T></CardTitle>
+            <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
+              <CardHeader>
+                <CardTitle className="font-sans font-bold text-[#0B1A44]"><T>Active Sessions</T></CardTitle>
                 <CardDescription>
                   <T>You can be signed in on up to 2 devices. Sign out of other devices below.</T>
                 </CardDescription>
@@ -502,18 +502,18 @@ export default function SettingsPage() {
               <CardContent className="p-6">
                 <div className="space-y-3">
                   {sessions.length === 0 ? (
-                    <p className="text-sm text-gray-500"><T>Loading sessions...</T></p>
+                    <p className="text-sm text-[#5A6780]"><T>Loading sessions...</T></p>
                   ) : (
                     sessions.map((session) => (
                       <div
                         key={session.id}
-                        className="flex items-center justify-between p-4 border border-gray-200 rounded-lg bg-gray-50"
+                        className="flex items-center justify-between p-4 border border-[#0B1A44]/10 rounded-lg bg-[#F1F5FB]"
                       >
                         <div className="min-w-0">
                           <p className="font-bold text-sm truncate">
                             {session.userAgent || t("Unknown device")}
                           </p>
-                          <p className="text-xs text-gray-600 mt-1">
+                          <p className="text-xs text-[#3D4A68] mt-1">
                             {session.isCurrent ? t("This device") : null}
                             {session.isCurrent && " • "}
                             <T>Last active</T> {formatDistanceToNow(new Date(session.lastActiveAt), { addSuffix: true })}
@@ -530,7 +530,7 @@ export default function SettingsPage() {
                   variant="outline"
                   onClick={() => revokeOtherSessionsMutation.mutate()}
                   disabled={revokeOtherSessionsMutation.isPending || sessions.length <= 1 || !sessions.some((s) => s.isCurrent)}
-                  className="mt-6 rounded-xl border-gray-200 bg-white shadow-sm uppercase text-xs font-bold tracking-wider"
+                  className="mt-6 rounded-xl border-[#0B1A44]/10 bg-white shadow-sm uppercase text-xs font-bold tracking-wider"
                 >
                   {revokeOtherSessionsMutation.isPending && <Loader2 className="h-3 w-3 mr-2 animate-spin" />}
                   <T>Sign out of all other devices</T>
@@ -542,21 +542,21 @@ export default function SettingsPage() {
 
         {/* Notifications Tab */}
         <TabsContent value="notifications" className="mt-8">
-          <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
-            <CardHeader className="bg-gray-50 border-b border-gray-200">
-              <CardTitle className="font-sans font-bold text-black"><T>Notification Preferences</T></CardTitle>
+          <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
+            <CardHeader>
+              <CardTitle className="font-sans font-bold text-[#0B1A44]"><T>Notification Preferences</T></CardTitle>
               <CardDescription>
                 <T>Choose what notifications you want to receive</T>
               </CardDescription>
             </CardHeader>
             <CardContent className="p-6 space-y-8">
               <div className="space-y-6">
-                <h4 className="font-sans font-bold text-black text-sm text-gray-600 border-b border-gray-200 pb-2"><T>Email Notifications</T></h4>
+                <h4 className="font-sans font-bold text-[#0B1A44] text-sm text-[#3D4A68] border-b border-[#0B1A44]/10 pb-2"><T>Email Notifications</T></h4>
                 <div className="space-y-6">
                   <div className="flex items-center justify-between">
                     <div className="space-y-1">
                       <p className="font-bold text-sm"><T>Course Updates</T></p>
-                      <p className="text-sm text-gray-600">
+                      <p className="text-sm text-[#3D4A68]">
                         <T>Receive updates about your enrolled courses</T>
                       </p>
                     </div>
@@ -570,7 +570,7 @@ export default function SettingsPage() {
                   <div className="flex items-center justify-between">
                     <div className="space-y-1">
                       <p className="font-bold text-sm"><T>New Courses</T></p>
-                      <p className="text-sm text-gray-600">
+                      <p className="text-sm text-[#3D4A68]">
                         <T>Get notified when new courses are available</T>
                       </p>
                     </div>
@@ -584,7 +584,7 @@ export default function SettingsPage() {
                   <div className="flex items-center justify-between">
                     <div className="space-y-1">
                       <p className="font-bold text-sm"><T>Promotions</T></p>
-                      <p className="text-sm text-gray-600">
+                      <p className="text-sm text-[#3D4A68]">
                         <T>Receive promotional offers and discounts</T>
                       </p>
                     </div>
@@ -598,7 +598,7 @@ export default function SettingsPage() {
                   <div className="flex items-center justify-between">
                     <div className="space-y-1">
                       <p className="font-bold text-sm"><T>Weekly Progress</T></p>
-                      <p className="text-sm text-gray-600">
+                      <p className="text-sm text-[#3D4A68]">
                         <T>Get a weekly summary of your learning progress</T>
                       </p>
                     </div>
@@ -613,12 +613,12 @@ export default function SettingsPage() {
               </div>
 
               <div className="space-y-6">
-                <h4 className="font-sans font-bold text-black text-sm text-gray-600 border-b border-gray-200 pb-2"><T>Push Notifications</T></h4>
+                <h4 className="font-sans font-bold text-[#0B1A44] text-sm text-[#3D4A68] border-b border-[#0B1A44]/10 pb-2"><T>Push Notifications</T></h4>
                 <div className="space-y-6">
                   <div className="flex items-center justify-between">
                     <div className="space-y-1">
                       <p className="font-bold text-sm"><T>Live Session Reminders</T></p>
-                      <p className="text-sm text-gray-600">
+                      <p className="text-sm text-[#3D4A68]">
                         <T>Get reminded before live sessions start</T>
                       </p>
                     </div>
@@ -632,7 +632,7 @@ export default function SettingsPage() {
                   <div className="flex items-center justify-between">
                     <div className="space-y-1">
                       <p className="font-bold text-sm"><T>Certificate Earned</T></p>
-                      <p className="text-sm text-gray-600">
+                      <p className="text-sm text-[#3D4A68]">
                         <T>Get notified when you earn a certificate</T>
                       </p>
                     </div>
@@ -649,7 +649,7 @@ export default function SettingsPage() {
               <Button
                 onClick={() => saveNotificationPrefsMutation.mutate(notificationPrefs)}
                 disabled={saveNotificationPrefsMutation.isPending}
-                className="rounded-lg font-bold bg-[#0052CC] hover:bg-[#003d99] text-white"
+                className="rounded-lg font-bold bg-[#0052CC] hover:bg-[#003D99] text-white"
               >
                 {saveNotificationPrefsMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                 <T>Save Preferences</T>
@@ -661,9 +661,9 @@ export default function SettingsPage() {
         {/* Preferences Tab */}
         <TabsContent value="preferences" className="mt-8 space-y-8">
           <div className="grid gap-8">
-            <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
-              <CardHeader className="bg-gray-50 border-b border-gray-200">
-                <CardTitle className="font-sans font-bold text-black"><T>Language & Region</T></CardTitle>
+            <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
+              <CardHeader>
+                <CardTitle className="font-sans font-bold text-[#0B1A44]"><T>Language & Region</T></CardTitle>
                 <CardDescription>
                   <T>Set your preferred language and regional settings</T>
                 </CardDescription>
@@ -671,12 +671,12 @@ export default function SettingsPage() {
               <CardContent className="p-6 space-y-6">
                 <div className="grid gap-6 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <Label className="text-sm font-sans font-medium text-gray-600"><T>Language</T></Label>
+                    <Label className="text-sm font-sans font-medium text-[#3D4A68]"><T>Language</T></Label>
                     <Select defaultValue="en">
-                      <SelectTrigger className="rounded-xl border-gray-200 bg-white shadow-sm">
+                      <SelectTrigger className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
                         <SelectValue placeholder={t("Select language")} />
                       </SelectTrigger>
-                      <SelectContent className="rounded-xl border-gray-200 bg-white shadow-sm">
+                      <SelectContent className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
                         <SelectItem value="en">English</SelectItem>
                         <SelectItem value="es">Spanish</SelectItem>
                         <SelectItem value="fr">French</SelectItem>
@@ -685,12 +685,12 @@ export default function SettingsPage() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-sm font-sans font-medium text-gray-600"><T>Timezone</T></Label>
+                    <Label className="text-sm font-sans font-medium text-[#3D4A68]"><T>Timezone</T></Label>
                     <Select defaultValue="utc">
-                      <SelectTrigger className="rounded-xl border-gray-200 bg-white shadow-sm">
+                      <SelectTrigger className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
                         <SelectValue placeholder={t("Select timezone")} />
                       </SelectTrigger>
-                      <SelectContent className="rounded-xl border-gray-200 bg-white shadow-sm">
+                      <SelectContent className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
                         <SelectItem value="utc">UTC (GMT+0)</SelectItem>
                         <SelectItem value="est">Eastern Time (GMT-5)</SelectItem>
                         <SelectItem value="pst">Pacific Time (GMT-8)</SelectItem>
@@ -702,21 +702,21 @@ export default function SettingsPage() {
               </CardContent>
             </Card>
 
-            <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
-              <CardHeader className="bg-gray-50 border-b border-gray-200">
-                <CardTitle className="font-sans font-bold text-black"><T>Appearance</T></CardTitle>
+            <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
+              <CardHeader>
+                <CardTitle className="font-sans font-bold text-[#0B1A44]"><T>Appearance</T></CardTitle>
                 <CardDescription>
                   <T>Customize how the application looks</T>
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-6 space-y-6">
                 <div className="space-y-2">
-                  <Label className="text-sm font-sans font-medium text-gray-600"><T>Theme</T></Label>
+                  <Label className="text-sm font-sans font-medium text-[#3D4A68]"><T>Theme</T></Label>
                   <Select defaultValue="system">
-                    <SelectTrigger className="w-[200px] rounded-xl border-gray-200 bg-white shadow-sm">
+                    <SelectTrigger className="w-[200px] rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
                       <SelectValue placeholder={t("Select theme")} />
                     </SelectTrigger>
-                    <SelectContent className="rounded-xl border-gray-200 bg-white shadow-sm">
+                    <SelectContent className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
                       <SelectItem value="light"><T>Light</T></SelectItem>
                       <SelectItem value="dark"><T>Dark</T></SelectItem>
                       <SelectItem value="system"><T>System</T></SelectItem>
@@ -726,9 +726,9 @@ export default function SettingsPage() {
               </CardContent>
             </Card>
 
-            <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
-              <CardHeader className="bg-gray-50 border-b border-gray-200">
-                <CardTitle className="font-sans font-bold text-black"><T>Learning Preferences</T></CardTitle>
+            <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
+              <CardHeader>
+                <CardTitle className="font-sans font-bold text-[#0B1A44]"><T>Learning Preferences</T></CardTitle>
                 <CardDescription>
                   <T>Customize your learning experience</T>
                 </CardDescription>
@@ -737,7 +737,7 @@ export default function SettingsPage() {
                 <div className="flex items-center justify-between">
                   <div className="space-y-1">
                     <p className="font-bold text-sm"><T>Autoplay Videos</T></p>
-                    <p className="text-sm text-gray-600">
+                    <p className="text-sm text-[#3D4A68]">
                       <T>Automatically play the next video in a lesson</T>
                     </p>
                   </div>
@@ -747,7 +747,7 @@ export default function SettingsPage() {
                 <div className="flex items-center justify-between">
                   <div className="space-y-1">
                     <p className="font-bold text-sm"><T>Show Subtitles</T></p>
-                    <p className="text-sm text-gray-600">
+                    <p className="text-sm text-[#3D4A68]">
                       <T>Display subtitles when available</T>
                     </p>
                   </div>
@@ -755,12 +755,12 @@ export default function SettingsPage() {
                 </div>
                 <Separator className="bg-border" />
                 <div className="space-y-2">
-                  <Label className="text-sm font-sans font-medium text-gray-600"><T>Default Video Quality</T></Label>
+                  <Label className="text-sm font-sans font-medium text-[#3D4A68]"><T>Default Video Quality</T></Label>
                   <Select defaultValue="auto">
-                    <SelectTrigger className="w-[200px] rounded-xl border-gray-200 bg-white shadow-sm">
+                    <SelectTrigger className="w-[200px] rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
                       <SelectValue placeholder={t("Select quality")} />
                     </SelectTrigger>
-                    <SelectContent className="rounded-xl border-gray-200 bg-white shadow-sm">
+                    <SelectContent className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
                       <SelectItem value="auto"><T>Auto</T></SelectItem>
                       <SelectItem value="1080p">1080p (HD)</SelectItem>
                       <SelectItem value="720p">720p</SelectItem>
@@ -771,7 +771,7 @@ export default function SettingsPage() {
 
                 <Button
                   onClick={() => toast({ title: t("Coming soon"), description: t("Learning preferences will be saved here.") })}
-                  className="mt-4 rounded-lg font-bold bg-[#0052CC] hover:bg-[#003d99] text-white"
+                  className="mt-4 rounded-lg font-bold bg-[#0052CC] hover:bg-[#003D99] text-white"
                 >
                   <T>Save Preferences</T>
                 </Button>

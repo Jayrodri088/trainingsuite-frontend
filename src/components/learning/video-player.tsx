@@ -142,20 +142,20 @@ export function LearningVideoPlayer({
 
   if (!lesson) {
     return (
-      <div className="aspect-video bg-gray-800 flex items-center justify-center rounded-xl">
-        <p className="text-gray-400 font-sans"><T>Select a lesson to start learning</T></p>
+      <div className="aspect-video bg-[#00329C] flex items-center justify-center rounded-2xl">
+        <p className="text-[#5A6780] font-sans"><T>Select a lesson to start learning</T></p>
       </div>
     );
   }
 
   if (!lesson.videoUrl) {
     return (
-      <div className="aspect-video bg-gray-800 flex items-center justify-center rounded-xl">
+      <div className="aspect-video bg-[#00329C] flex items-center justify-center rounded-2xl">
         <div className="text-center">
-          <Video className="h-16 w-16 text-gray-500 mx-auto mb-4" />
-          <p className="text-gray-400 font-sans"><T>No video for this lesson</T></p>
+          <Video className="h-16 w-16 text-white mx-auto mb-4" aria-hidden="true" />
+          <p className="text-white"><T>No video for this lesson</T></p>
           {lesson.type === "text" && (
-            <p className="text-gray-500 text-sm mt-2 font-sans"><T>This is a text-based lesson. See content below.</T></p>
+            <p className="mt-2 text-sm text-white"><T>This is a text-based lesson. See content below.</T></p>
           )}
         </div>
       </div>
@@ -167,7 +167,7 @@ export function LearningVideoPlayer({
   if (type === "youtube") {
     const containerId = `youtube-player-${lessonId || "default"}`;
     return (
-      <div className="aspect-video bg-gray-900 rounded-xl overflow-hidden">
+      <div className="aspect-video bg-[#0B1A44] rounded-2xl overflow-hidden">
         <div id={containerId} className="w-full h-full" />
       </div>
     );
@@ -175,7 +175,7 @@ export function LearningVideoPlayer({
 
   if (type === "vimeo") {
     return (
-      <div className="aspect-video bg-gray-900 rounded-xl overflow-hidden">
+      <div className="aspect-video bg-[#0B1A44] rounded-2xl overflow-hidden">
         <iframe
           src={`${embedUrl}?api=1&autoplay=1`}
           className="w-full h-full"
@@ -189,7 +189,7 @@ export function LearningVideoPlayer({
 
   if (embedUrl.includes("drive.google.com") || embedUrl.includes("loom.com")) {
     return (
-      <div className="aspect-video bg-gray-900 rounded-xl overflow-hidden">
+      <div className="aspect-video bg-[#0B1A44] rounded-2xl overflow-hidden">
         <iframe
           src={embedUrl}
           className="w-full h-full"
@@ -202,7 +202,7 @@ export function LearningVideoPlayer({
   }
 
   return (
-    <div className="aspect-video bg-gray-900 relative group rounded-xl overflow-hidden">
+    <div className="aspect-video bg-[#0B1A44] relative group rounded-2xl overflow-hidden">
       <video
         ref={videoRef}
         className="w-full h-full"

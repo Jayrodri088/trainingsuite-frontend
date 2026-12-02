@@ -1,19 +1,19 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { siteFonts } from "@/lib/fonts";
 import { T } from "@/components/t";
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-white py-14 sm:py-20">
-      <div className="container max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto">
-          <Card className="border-gray-200 rounded-xl shadow-sm">
-            <CardHeader>
-              <CardTitle className="font-sans text-2xl md:text-3xl font-bold text-black"><T>Terms of Service</T></CardTitle>
-            </CardHeader>
-            <CardContent className="font-sans prose prose-sm max-w-none text-gray-600 prose-headings:text-black prose-headings:font-bold">
-          <p className="text-gray-500 text-sm"><T>Last updated: January 2026</T></p>
+    <div className={`${siteFonts} dash min-h-screen bg-white`}>
+      <section className="bg-[#00329C] text-white">
+        <div className="site-wrap py-12 lg:py-20">
+          <h1 className="display text-[clamp(44px,6vw,88px)] !leading-none text-white"><T>Terms of Service</T></h1>
+        </div>
+      </section>
+      <article className="site-wrap py-12 lg:py-20">
+        <div className="legal">
+          <p className="text-[15px] text-[#3D4A68]"><T>Last updated: January 2026</T></p>
 
           <h2><T>1. Acceptance of Terms</T></h2>
           <p>
@@ -49,10 +49,8 @@ export default function TermsPage() {
           <p>
             <T>If you have any questions about these Terms, please contact us.</T>
           </p>
-            </CardContent>
-          </Card>
         </div>
-      </div>
+      </article>
     </div>
   );
 }

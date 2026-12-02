@@ -198,13 +198,13 @@ export default function AnnouncementsPage() {
     const expiresAt = announcement.expiresAt ? parseISO(announcement.expiresAt) : null;
 
     if (!announcement.isActive) {
-      return <Badge variant="secondary" className="rounded-lg font-bold uppercase text-[10px] tracking-wide border-gray-200 border">Inactive</Badge>;
+      return <Badge variant="secondary" className="rounded-lg font-bold uppercase text-[10px] tracking-wide border-[#0B1A44]/10 border">Inactive</Badge>;
     }
     if (startsAt && isAfter(startsAt, now)) {
       return <Badge variant="outline" className="rounded-lg border-blue-200 bg-blue-50 text-blue-700 font-bold uppercase text-[10px] tracking-wide">Scheduled</Badge>;
     }
     if (expiresAt && isBefore(expiresAt, now)) {
-      return <Badge variant="secondary" className="rounded-lg font-bold uppercase text-[10px] tracking-wide border-gray-200 border">Expired</Badge>;
+      return <Badge variant="secondary" className="rounded-lg font-bold uppercase text-[10px] tracking-wide border-[#0B1A44]/10 border">Expired</Badge>;
     }
     return <Badge className="rounded-lg bg-green-100 text-green-700 border-green-200 border font-bold uppercase text-[10px] tracking-wide hover:bg-green-100">Active</Badge>;
   };
@@ -214,21 +214,21 @@ export default function AnnouncementsPage() {
       case "high":
         return <Badge variant="destructive" className="rounded-lg font-bold uppercase text-[10px] tracking-wide">High</Badge>;
       case "medium":
-        return <Badge className="rounded-lg bg-amber-100 text-amber-700 border-amber-200 border font-bold uppercase text-[10px] tracking-wide hover:bg-amber-100">Medium</Badge>;
+        return <Badge className="rounded-lg bg-amber-100 text-amber-700 border-[#0052CC]/20 border font-bold uppercase text-[10px] tracking-wide hover:bg-amber-100">Medium</Badge>;
       case "low":
-        return <Badge variant="outline" className="rounded-xl border-gray-200 bg-white shadow-sm font-bold uppercase text-[10px] tracking-wide">Low</Badge>;
+        return <Badge variant="outline" className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm font-bold uppercase text-[10px] tracking-wide">Low</Badge>;
       default:
-        return <Badge variant="secondary" className="rounded-xl border-gray-200 bg-white shadow-sm font-bold uppercase text-[10px] tracking-wide">{priority}</Badge>;
+        return <Badge variant="secondary" className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm font-bold uppercase text-[10px] tracking-wide">{priority}</Badge>;
     }
   };
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-8">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-sans font-bold text-black font-bold text-black tracking-tight">Announcements</h1>
-          <p className="text-gray-600 mt-1">
+          <h1 className="text-3xl font-sans font-bold text-[#0B1A44] font-bold text-[#0B1A44] tracking-tight">Announcements</h1>
+          <p className="text-[#3D4A68] mt-1">
             Manage platform announcements and notifications.
           </p>
         </div>
@@ -240,7 +240,7 @@ export default function AnnouncementsPage() {
 
       {/* Stats Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="rounded-xl border-gray-200 bg-white shadow-sm bg-card">
+        <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-card">
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
               <div className="h-10 w-10 flex items-center justify-center border border-primary/20 bg-primary/5 text-primary">
@@ -248,12 +248,12 @@ export default function AnnouncementsPage() {
               </div>
               <div>
                 <div className="text-3xl font-light text-foreground">{announcements.length}</div>
-                <p className="text-xs font-bold uppercase tracking-wider text-gray-600 mt-1">Total</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#3D4A68] mt-1">Total</p>
               </div>
             </div>
           </CardContent>
         </Card>
-        <Card className="rounded-xl border-gray-200 bg-white shadow-sm bg-card">
+        <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-card">
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
               <div className="h-10 w-10 flex items-center justify-center border border-green-200 bg-green-50 text-green-600">
@@ -263,12 +263,12 @@ export default function AnnouncementsPage() {
                 <div className="text-3xl font-light text-foreground">
                   {announcements.filter((a) => a.isActive).length}
                 </div>
-                <p className="text-xs font-bold uppercase tracking-wider text-gray-600 mt-1">Active</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#3D4A68] mt-1">Active</p>
               </div>
             </div>
           </CardContent>
         </Card>
-        <Card className="rounded-xl border-gray-200 bg-white shadow-sm bg-card">
+        <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-card">
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
               <div className="h-10 w-10 flex items-center justify-center border border-blue-200 bg-blue-50 text-blue-600">
@@ -281,12 +281,12 @@ export default function AnnouncementsPage() {
                     return startsAt && isAfter(startsAt, new Date());
                   }).length}
                 </div>
-                <p className="text-xs font-bold uppercase tracking-wider text-gray-600 mt-1">Scheduled</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#3D4A68] mt-1">Scheduled</p>
               </div>
             </div>
           </CardContent>
         </Card>
-        <Card className="rounded-xl border-gray-200 bg-white shadow-sm bg-card">
+        <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-card">
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
               <div className="h-10 w-10 flex items-center justify-center border border-red-200 bg-red-50 text-red-600">
@@ -296,7 +296,7 @@ export default function AnnouncementsPage() {
                 <div className="text-3xl font-light text-foreground">
                   {announcements.filter((a) => a.priority === "high").length}
                 </div>
-                <p className="text-xs font-bold uppercase tracking-wider text-gray-600 mt-1">High Priority</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#3D4A68] mt-1">High Priority</p>
               </div>
             </div>
           </CardContent>
@@ -304,22 +304,22 @@ export default function AnnouncementsPage() {
       </div>
 
       {/* Table */}
-      <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
-        <CardHeader className="pb-4 border-b border-gray-200 bg-muted/5">
+      <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
+        <CardHeader className="pb-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <CardTitle className="font-sans font-bold text-black font-bold uppercase tracking-wide text-lg">All Announcements</CardTitle>
+              <CardTitle className="font-sans font-bold text-[#0B1A44] font-bold uppercase tracking-wide text-lg">All Announcements</CardTitle>
               <CardDescription>
                 {filteredAnnouncements.length} announcement{filteredAnnouncements.length !== 1 ? "s" : ""}
               </CardDescription>
             </div>
             <div className="relative w-full sm:w-64">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-600" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#3D4A68]" />
               <Input
                 placeholder="Search announcements..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9 rounded-xl border-gray-200 bg-white shadow-sm bg-muted/20 focus:bg-background"
+                className="pl-9 rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-muted/20 focus:bg-background"
               />
             </div>
           </div>
@@ -329,9 +329,9 @@ export default function AnnouncementsPage() {
             <PageLoader />
           ) : filteredAnnouncements.length === 0 ? (
             <div className="text-center py-12">
-            <Megaphone className="h-12 w-12 mx-auto text-gray-600 mb-4" />
+            <Megaphone className="h-12 w-12 mx-auto text-[#3D4A68] mb-4" />
               <h3 className="text-lg font-medium">No announcements</h3>
-              <p className="text-gray-600 mt-1">
+              <p className="text-[#3D4A68] mt-1">
                 {searchQuery ? "No announcements match your search" : "Create your first announcement"}
               </p>
               {!searchQuery && (
@@ -342,10 +342,10 @@ export default function AnnouncementsPage() {
               )}
             </div>
           ) : (
-            <div className="border-t border-gray-200">
+            <div className="border-t border-[#0B1A44]/10">
               <Table>
                 <TableHeader>
-                  <TableRow className="bg-muted/30 border-gray-200 hover:bg-muted/30">
+                  <TableRow className="bg-muted/30 border-[#0B1A44]/10 hover:bg-muted/30">
                     <TableHead className="font-bold uppercase text-xs tracking-wider pl-6">Title</TableHead>
                     <TableHead className="font-bold uppercase text-xs tracking-wider">Priority</TableHead>
                     <TableHead className="font-bold uppercase text-xs tracking-wider">Status</TableHead>
@@ -356,11 +356,11 @@ export default function AnnouncementsPage() {
                 </TableHeader>
                 <TableBody>
                   {filteredAnnouncements.map((announcement) => (
-                    <TableRow key={announcement._id} className="border-gray-200 hover:bg-muted/10 transition-colors">
+                    <TableRow key={announcement._id} className="border-[#0B1A44]/10 hover:bg-muted/10 transition-colors">
                       <TableCell className="pl-6">
                         <div className="max-w-[300px]">
                           <p className="font-semibold text-sm truncate">{announcement.title}</p>
-                          <p className="text-xs text-gray-600 truncate font-mono mt-0.5">
+                          <p className="text-xs text-[#3D4A68] truncate font-mono mt-0.5">
                             {announcement.content.substring(0, 60)}...
                           </p>
                         </div>
@@ -373,16 +373,16 @@ export default function AnnouncementsPage() {
                             <p className="text-foreground">Starts: {format(parseISO(announcement.startsAt), "MMM d, yyyy")}</p>
                           )}
                           {announcement.expiresAt && (
-                            <p className="text-gray-600">
+                            <p className="text-[#3D4A68]">
                               Expires: {format(parseISO(announcement.expiresAt), "MMM d, yyyy")}
                             </p>
                           )}
                           {!announcement.startsAt && !announcement.expiresAt && (
-                            <span className="text-gray-600 italic">No schedule</span>
+                            <span className="text-[#3D4A68] italic">No schedule</span>
                           )}
                         </div>
                       </TableCell>
-                      <TableCell className="text-xs text-gray-600 font-mono">
+                      <TableCell className="text-xs text-[#3D4A68] font-mono">
                         {format(parseISO(announcement.createdAt), "MMM d, yyyy")}
                       </TableCell>
                       <TableCell className="text-right pr-6">
@@ -397,7 +397,7 @@ export default function AnnouncementsPage() {
                                 <MoreVertical className="h-4 w-4" />
                               </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="rounded-xl border-gray-200 bg-white shadow-sm">
+                            <DropdownMenuContent align="end" className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
                               <DropdownMenuItem onClick={() => handleEdit(announcement)} className="rounded-lg cursor-pointer">
                                 <Edit className="h-4 w-4 mr-2" />
                                 Edit
@@ -427,9 +427,9 @@ export default function AnnouncementsPage() {
 
       {/* Create/Edit Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-lg rounded-xl border-gray-200 bg-white shadow-sm">
+        <DialogContent className="max-w-lg rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
           <DialogHeader>
-            <DialogTitle className="font-sans font-bold text-black uppercase tracking-wide">
+            <DialogTitle className="font-sans font-bold text-[#0B1A44] uppercase tracking-wide">
               {selectedAnnouncement ? "Edit Announcement" : "New Announcement"}
             </DialogTitle>
             <DialogDescription>
@@ -441,18 +441,18 @@ export default function AnnouncementsPage() {
           <form onSubmit={handleSubmit}>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label htmlFor="title" className="text-xs font-bold uppercase tracking-wider text-gray-600">Title</Label>
+                <Label htmlFor="title" className="text-xs font-bold uppercase tracking-wider text-[#3D4A68]">Title</Label>
                 <Input
                   id="title"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                   placeholder="Announcement title"
                   required
-                  className="rounded-xl border-gray-200 bg-white shadow-sm"
+                  className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm"
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="content" className="text-xs font-bold uppercase tracking-wider text-gray-600">Content</Label>
+                <Label htmlFor="content" className="text-xs font-bold uppercase tracking-wider text-[#3D4A68]">Content</Label>
                 <Textarea
                   id="content"
                   value={formData.content}
@@ -460,21 +460,21 @@ export default function AnnouncementsPage() {
                   placeholder="Announcement content..."
                   rows={4}
                   required
-                  className="rounded-xl border-gray-200 bg-white shadow-sm resize-none"
+                  className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm resize-none"
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="priority" className="text-xs font-bold uppercase tracking-wider text-gray-600">Priority</Label>
+                <Label htmlFor="priority" className="text-xs font-bold uppercase tracking-wider text-[#3D4A68]">Priority</Label>
                 <Select
                   value={formData.priority}
                   onValueChange={(value: AnnouncementPriority) =>
                     setFormData({ ...formData, priority: value })
                   }
                 >
-                  <SelectTrigger className="rounded-xl border-gray-200 bg-white shadow-sm">
+                  <SelectTrigger className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="rounded-xl border-gray-200 bg-white shadow-sm">
+                  <SelectContent className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
                     <SelectItem value="low">Low</SelectItem>
                     <SelectItem value="medium">Medium</SelectItem>
                     <SelectItem value="high">High</SelectItem>
@@ -483,28 +483,28 @@ export default function AnnouncementsPage() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="startsAt" className="text-xs font-bold uppercase tracking-wider text-gray-600">Starts At (Optional)</Label>
+                  <Label htmlFor="startsAt" className="text-xs font-bold uppercase tracking-wider text-[#3D4A68]">Starts At (Optional)</Label>
                   <Input
                     id="startsAt"
                     type="datetime-local"
                     value={formData.startsAt}
                     onChange={(e) => setFormData({ ...formData, startsAt: e.target.value })}
-                    className="rounded-xl border-gray-200 bg-white shadow-sm"
+                    className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="expiresAt" className="text-xs font-bold uppercase tracking-wider text-gray-600">Expires At (Optional)</Label>
+                  <Label htmlFor="expiresAt" className="text-xs font-bold uppercase tracking-wider text-[#3D4A68]">Expires At (Optional)</Label>
                   <Input
                     id="expiresAt"
                     type="datetime-local"
                     value={formData.expiresAt}
                     onChange={(e) => setFormData({ ...formData, expiresAt: e.target.value })}
-                    className="rounded-xl border-gray-200 bg-white shadow-sm"
+                    className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm"
                   />
                 </div>
               </div>
               {selectedAnnouncement && (
-                <div className="flex items-center justify-between p-4 border border-gray-200 bg-muted/5 mt-2">
+                <div className="flex items-center justify-between p-4 border border-[#0B1A44]/10 bg-muted/5 mt-2">
                   <Label htmlFor="isActive" className="text-xs font-bold uppercase tracking-wider">Active Status</Label>
                   <Switch
                     id="isActive"
@@ -515,7 +515,7 @@ export default function AnnouncementsPage() {
               )}
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setDialogOpen(false)} className="rounded-xl border-gray-200 bg-white shadow-sm">
+              <Button type="button" variant="outline" onClick={() => setDialogOpen(false)} className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
                 Cancel
               </Button>
               <Button
@@ -536,16 +536,16 @@ export default function AnnouncementsPage() {
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <DialogContent className="rounded-xl border-gray-200 bg-white shadow-sm">
+        <DialogContent className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
           <DialogHeader>
-            <DialogTitle className="font-sans font-bold text-black uppercase tracking-wide">Delete Announcement</DialogTitle>
+            <DialogTitle className="font-sans font-bold text-[#0B1A44] uppercase tracking-wide">Delete Announcement</DialogTitle>
             <DialogDescription>
               Are you sure you want to delete <span className="font-semibold text-foreground">&quot;{selectedAnnouncement?.title}&quot;</span>?
               <br />This action cannot be undone.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleteDialogOpen(false)} className="rounded-xl border-gray-200 bg-white shadow-sm">
+            <Button variant="outline" onClick={() => setDeleteDialogOpen(false)} className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
               Cancel
             </Button>
             <Button

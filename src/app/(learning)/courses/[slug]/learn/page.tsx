@@ -119,7 +119,7 @@ export default function CourseLearnPage({ params }: { params: Promise<{ slug: st
   }
 
   const isLoading = courseLoading || curriculumLoading;
-  if (isLoading) return <PageLoader />;
+  if (isLoading) return <PageLoader padded />;
 
   const course = courseResponse?.data as Course | undefined;
   const courseProgress = enrollmentResponse?.data?.progress || 0;
@@ -128,11 +128,11 @@ export default function CourseLearnPage({ params }: { params: Promise<{ slug: st
 
   if (!course) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f5f5f5]">
+      <div className="min-h-screen flex items-center justify-center bg-[#F1F5FB]">
         <div className="text-center">
-          <h1 className="text-2xl font-sans font-bold text-black"><T>Course not found</T></h1>
-          <p className="font-sans text-gray-600 mt-2"><T>The course you are looking for does not exist.</T></p>
-          <Button className="mt-4 rounded-[10px] bg-[#0052CC] hover:bg-[#003d99] text-white font-sans font-bold" onClick={() => router.push("/courses")}>
+          <h1 className="text-2xl font-sans font-bold text-[#0B1A44]"><T>Course not found</T></h1>
+          <p className="font-sans text-[#3D4A68] mt-2"><T>The course you are looking for does not exist.</T></p>
+          <Button className="mt-4 rounded-[10px] bg-[#0052CC] hover:bg-[#003D99] text-white font-sans font-bold" onClick={() => router.push("/courses")}>
             <T>Browse Courses</T>
           </Button>
         </div>
@@ -142,14 +142,14 @@ export default function CourseLearnPage({ params }: { params: Promise<{ slug: st
 
   if (modules.length === 0 || !activeLesson) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f5f5f5]">
+      <div className="min-h-screen flex items-center justify-center bg-[#F1F5FB]">
         <div className="text-center max-w-md px-4">
-          <h1 className="text-2xl font-sans font-bold text-black"><T>Course content not available</T></h1>
-          <p className="font-sans text-gray-600 mt-2">
+          <h1 className="text-2xl font-sans font-bold text-[#0B1A44]"><T>Course content not available</T></h1>
+          <p className="font-sans text-[#3D4A68] mt-2">
             <T>This course does not have any published lessons with real content yet.</T>
           </p>
           <Button
-            className="mt-4 rounded-[10px] bg-[#0052CC] hover:bg-[#003d99] text-white font-sans font-bold"
+            className="mt-4 rounded-[10px] bg-[#0052CC] hover:bg-[#003D99] text-white font-sans font-bold"
             onClick={() => router.push(`/courses/${course.slug || course._id}`)}
           >
             <T>Back to Course</T>
@@ -161,13 +161,13 @@ export default function CourseLearnPage({ params }: { params: Promise<{ slug: st
 
   if (!activeLesson) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f5f5f5]">
+      <div className="min-h-screen flex items-center justify-center bg-[#F1F5FB]">
         <div className="text-center max-w-md px-6">
-          <h1 className="text-2xl font-sans font-bold text-black"><T>No lessons available</T></h1>
-          <p className="font-sans text-gray-600 mt-2">
+          <h1 className="text-2xl font-sans font-bold text-[#0B1A44]"><T>No lessons available</T></h1>
+          <p className="font-sans text-[#3D4A68] mt-2">
             <T>This course does not currently have any learner-visible lessons.</T>
           </p>
-          <Button className="mt-4 rounded-[10px] bg-[#0052CC] hover:bg-[#003d99] text-white font-sans font-bold" onClick={() => router.push(`/courses/${course.slug || course._id}`)}>
+          <Button className="mt-4 rounded-[10px] bg-[#0052CC] hover:bg-[#003D99] text-white font-sans font-bold" onClick={() => router.push(`/courses/${course.slug || course._id}`)}>
             <T>Back to Course</T>
           </Button>
         </div>
@@ -181,34 +181,34 @@ export default function CourseLearnPage({ params }: { params: Promise<{ slug: st
   const nextLesson = currentIndex < allLessons.length - 1 ? allLessons[currentIndex + 1] : null;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f5f5f5]">
-      <header className="h-14 border-b border-gray-200 bg-white flex items-center justify-between px-4 shrink-0 shadow-sm">
+    <div className="min-h-screen flex flex-col bg-[#F1F5FB]">
+      <header className="h-14 border-b border-[#0B1A44]/10 bg-white flex items-center justify-between px-4 shrink-0 shadow-sm">
         <div className="flex items-center gap-4">
           <Button
             variant="ghost"
             size="sm"
-            className="rounded-[10px] font-sans font-medium text-gray-700 hover:text-[#0052CC] hover:bg-[#0052CC]/5"
+            className="rounded-[10px] font-sans font-medium text-[#3D4A68] hover:text-[#0052CC] hover:bg-[#0052CC]/5"
             onClick={() => router.push(`/courses/${course.slug || course._id}`)}
           >
             <ChevronLeft className="h-4 w-4 mr-1" />
             <T>Back to Course</T>
           </Button>
           <div className="hidden sm:block">
-            <h1 className="font-sans font-semibold text-sm text-black line-clamp-1">{t(course.title)}</h1>
+            <h1 className="font-sans font-semibold text-sm text-[#0B1A44] line-clamp-1">{t(course.title)}</h1>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <div className="hidden sm:flex items-center gap-2 text-sm text-gray-500 font-sans">
+          <div className="hidden sm:flex items-center gap-2 text-sm text-[#5A6780] font-sans">
             <span>{courseProgress}% <T>complete</T></span>
           </div>
           <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
             <SheetTrigger asChild>
-              <Button variant="outline" size="sm" className="lg:hidden rounded-[10px] border-gray-200 font-sans font-medium">
+              <Button variant="outline" size="sm" className="lg:hidden rounded-[10px] border-[#0B1A44]/10 font-sans font-medium">
                 <Menu className="h-4 w-4 mr-2" />
                 <T>Curriculum</T>
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-80 p-0 border-gray-200 bg-white">
+            <SheetContent side="right" className="w-80 p-0 border-[#0B1A44]/10 bg-white">
               <CurriculumSidebar
                 sheetLayout
                 modules={modules}
@@ -227,7 +227,7 @@ export default function CourseLearnPage({ params }: { params: Promise<{ slug: st
 
       <div className="flex-1 flex">
         <div className="flex-1 flex flex-col">
-          <div className="bg-white border-b border-gray-200">
+          <div className="bg-white border-b border-[#0B1A44]/10">
             <div className="p-3 sm:p-4 lg:p-5">
               <LearningVideoPlayer
                 key={activeLessonId}
@@ -237,7 +237,7 @@ export default function CourseLearnPage({ params }: { params: Promise<{ slug: st
               />
             </div>
             {isEnrolled && course.hasQuiz && (
-              <div className="flex items-center justify-end gap-2 px-3 sm:px-4 lg:px-5 py-2.5 border-t border-gray-100">
+              <div className="flex items-center justify-end gap-2 px-3 sm:px-4 lg:px-5 py-2.5 border-t border-[#0B1A44]/10">
                 <Button variant="outline" size="sm" className="rounded-[10px] font-sans font-semibold text-[#0052CC] border-[#0052CC]/30 hover:bg-[#0052CC]/5" asChild>
                   <Link href={`${courseLearnBase}/quiz`}>
                     <ListChecks className="h-4 w-4 mr-2 shrink-0" />
@@ -248,7 +248,7 @@ export default function CourseLearnPage({ params }: { params: Promise<{ slug: st
             )}
           </div>
 
-          <div className="flex items-center justify-between gap-2 px-3 sm:px-4 lg:px-5 py-3 border-b border-gray-200 bg-white">
+          <div className="flex items-center justify-between gap-2 px-3 sm:px-4 lg:px-5 py-3 border-b border-[#0B1A44]/10 bg-white">
             <Button variant="ghost" size="sm" disabled={!prevLesson} className="rounded-[10px] font-sans min-w-[92px]" onClick={() => goToLesson(prevLesson)}>
               <ChevronLeft className="h-4 w-4 mr-1" />
               <T>Previous</T>
@@ -266,16 +266,16 @@ export default function CourseLearnPage({ params }: { params: Promise<{ slug: st
           </div>
 
           <Tabs defaultValue="content" className="flex-1">
-            <TabsList className="w-full justify-start rounded-none border-b border-gray-200 bg-transparent h-12 px-4 overflow-x-auto flex-nowrap gap-2">
-              <TabsTrigger value="content" className="shrink-0 data-[state=active]:border-b-2 data-[state=active]:border-[#0052CC] data-[state=active]:text-[#0052CC] rounded-none font-sans font-medium text-gray-600 data-[state=active]:font-semibold">
+            <TabsList className="w-full justify-start rounded-none border-b border-[#0B1A44]/10 bg-transparent h-12 px-4 overflow-x-auto flex-nowrap gap-2">
+              <TabsTrigger value="content" className="shrink-0 data-[state=active]:border-b-2 data-[state=active]:border-[#0052CC] data-[state=active]:text-[#0052CC] rounded-none font-sans font-medium text-[#3D4A68] data-[state=active]:font-semibold">
                 <BookOpen className="h-4 w-4 mr-2" />
                 <T>Content</T>
               </TabsTrigger>
-              <TabsTrigger value="discussion" className="shrink-0 data-[state=active]:border-b-2 data-[state=active]:border-[#0052CC] data-[state=active]:text-[#0052CC] rounded-none font-sans font-medium text-gray-600 data-[state=active]:font-semibold">
+              <TabsTrigger value="discussion" className="shrink-0 data-[state=active]:border-b-2 data-[state=active]:border-[#0052CC] data-[state=active]:text-[#0052CC] rounded-none font-sans font-medium text-[#3D4A68] data-[state=active]:font-semibold">
                 <MessageSquare className="h-4 w-4 mr-2" />
                 <T>Discussion</T>
               </TabsTrigger>
-              <TabsTrigger value="notes" className="shrink-0 data-[state=active]:border-b-2 data-[state=active]:border-[#0052CC] data-[state=active]:text-[#0052CC] rounded-none font-sans font-medium text-gray-600 data-[state=active]:font-semibold">
+              <TabsTrigger value="notes" className="shrink-0 data-[state=active]:border-b-2 data-[state=active]:border-[#0052CC] data-[state=active]:text-[#0052CC] rounded-none font-sans font-medium text-[#3D4A68] data-[state=active]:font-semibold">
                 <FileText className="h-4 w-4 mr-2" />
                 <T>Notes</T>
               </TabsTrigger>
@@ -290,16 +290,16 @@ export default function CourseLearnPage({ params }: { params: Promise<{ slug: st
             </TabsContent>
             <TabsContent value="notes" className="mt-0 p-6">
               <div className="text-center py-12">
-                <FileText className="h-12 w-12 text-gray-500 mx-auto mb-4" />
-                <h3 className="font-sans font-semibold text-black"><T>Your Notes</T></h3>
-                <p className="font-sans text-gray-600 mt-2"><T>Take notes while watching the lesson.</T></p>
-                <Button className="mt-4 rounded-[10px] bg-[#0052CC] hover:bg-[#003d99] font-sans font-medium"><T>Add Note</T></Button>
+                <FileText className="h-12 w-12 text-[#5A6780] mx-auto mb-4" />
+                <h3 className="font-sans font-semibold text-[#0B1A44]"><T>Your Notes</T></h3>
+                <p className="font-sans text-[#3D4A68] mt-2"><T>Take notes while watching the lesson.</T></p>
+                <Button className="mt-4 rounded-[10px] bg-[#0052CC] hover:bg-[#003D99] font-sans font-medium"><T>Add Note</T></Button>
               </div>
             </TabsContent>
           </Tabs>
         </div>
 
-        <aside className="w-80 border-l border-gray-200 bg-white hidden lg:block">
+        <aside className="w-80 border-l border-[#0B1A44]/10 bg-white hidden lg:block">
           <CurriculumSidebar
             modules={modules}
             currentLessonId={activeLessonId || null}

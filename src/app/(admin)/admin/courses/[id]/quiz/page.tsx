@@ -159,7 +159,7 @@ export default function AdminCourseQuizPage({
             <h1 className="text-2xl font-bold">
               <T>Course Quiz</T>
             </h1>
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-[#3D4A68]">
               <T>Define the quiz students must take after completing this course.</T>
             </p>
           </div>
@@ -172,7 +172,7 @@ export default function AdminCourseQuizPage({
             <Label htmlFor="passPercentage" className="text-sm font-medium">
               <T>Pass percentage</T>
             </Label>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-[#5A6780]">
               <T>Learners must score at least this percentage to pass.</T>
             </p>
           </div>
@@ -198,7 +198,7 @@ export default function AdminCourseQuizPage({
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex-1 space-y-2">
-                <Label className="text-xs font-semibold uppercase text-gray-500">
+                <Label className="text-xs font-semibold uppercase text-[#5A6780]">
                   <T>Question</T> {qIndex + 1}
                 </Label>
                 <Textarea
@@ -228,13 +228,13 @@ export default function AdminCourseQuizPage({
             </div>
 
             <div className="space-y-2">
-              <Label className="text-xs font-semibold uppercase text-gray-500">
+              <Label className="text-xs font-semibold uppercase text-[#5A6780]">
                 <T>Options</T>
               </Label>
               {q.options.map((option, oIndex) => (
                 <div
                   key={oIndex}
-                  className="flex items-center gap-2 border rounded-md px-2 py-1.5 bg-gray-50"
+                  className="flex items-center gap-2 border rounded-md px-2 py-1.5 bg-[#F1F5FB]"
                 >
                   <input
                     type="radio"
@@ -277,7 +277,7 @@ export default function AdminCourseQuizPage({
                     onClick={() => handleRemoveOption(qIndex, oIndex)}
                     disabled={q.options.length <= 2}
                   >
-                    <Trash2 className="h-4 w-4 text-gray-500" />
+                    <Trash2 className="h-4 w-4 text-[#5A6780]" />
                   </Button>
                 </div>
               ))}

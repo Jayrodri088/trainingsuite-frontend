@@ -67,17 +67,17 @@ export default function NetworksPage() {
   }
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-sans font-bold text-black uppercase tracking-tight">Networks</h1>
+        <h1 className="text-3xl font-sans font-bold text-[#0B1A44] uppercase tracking-tight">Networks</h1>
         <p className="text-muted-foreground mt-1">
           Manage the ministry networks available across registration and course settings.
         </p>
       </div>
 
-      <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
-        <CardHeader className="bg-muted/5 border-b border-gray-200">
-          <CardTitle className="flex items-center gap-2 font-sans font-bold text-black uppercase tracking-wide">
+      <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
+        <CardHeader className="">
+          <CardTitle className="flex items-center gap-2 font-sans font-bold text-[#0B1A44] uppercase tracking-wide">
             <Network className="h-4 w-4" />
             Network Management
           </CardTitle>
@@ -91,7 +91,7 @@ export default function NetworksPage() {
               value={newNetwork}
               onChange={(e) => setNewNetwork(e.target.value)}
               placeholder="Add a new network"
-              className="rounded-xl border-gray-200 bg-white shadow-sm"
+              className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm"
             />
             <Button onClick={handleAddNetwork} className="rounded-lg sm:w-auto">
               <Plus className="h-4 w-4 mr-2" />
@@ -106,13 +106,13 @@ export default function NetworksPage() {
                   <Input
                     value={network}
                     onChange={(e) => handleUpdateNetwork(index, e.target.value)}
-                    className="rounded-xl border-gray-200 bg-white shadow-sm"
+                    className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm"
                   />
                   <Button
                     variant="outline"
                     size="icon"
                     onClick={() => handleRemoveNetwork(index)}
-                    className="rounded-xl border-gray-200"
+                    className="rounded-xl border-[#0B1A44]/10"
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>

@@ -111,21 +111,21 @@ export default function CourseQuizPage({ params }: { params: Promise<{ slug: str
   }, [enrollment, enrollmentLoading, resolvedParams.slug, router, t, toast]);
 
   if (enrollmentLoading || quizLoading) {
-    return <PageLoader />;
+    return <PageLoader padded />;
   }
 
   if (enrollmentError || quizError || !quiz) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f5f5f5] p-4">
+      <div className="min-h-screen flex items-center justify-center bg-[#F1F5FB] p-4">
         <div className="text-center max-w-md">
-          <h1 className="text-xl font-sans font-bold text-black">
+          <h1 className="text-xl font-sans font-bold text-[#0B1A44]">
             <T>Unable to load quiz</T>
           </h1>
-          <p className="font-sans text-gray-600 mt-2">
+          <p className="font-sans text-[#3D4A68] mt-2">
             <T>Please ensure you have completed the course and try again.</T>
           </p>
           <Button
-            className="mt-4 rounded-lg bg-[#0052CC] hover:bg-[#003d99] text-white font-sans font-bold"
+            className="mt-4 rounded-lg bg-[#0052CC] hover:bg-[#003D99] text-white font-sans font-bold"
             onClick={() => router.push(`/courses/${resolvedParams.slug}/learn`)}
           >
             <T>Back to Learning</T>
@@ -170,20 +170,20 @@ export default function CourseQuizPage({ params }: { params: Promise<{ slug: str
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 py-8 px-4">
+    <div className="min-h-screen bg-[#F1F5FB] py-8 px-4">
       <div className="max-w-4xl mx-auto space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-sans font-bold text-black">
+            <h1 className="text-2xl font-sans font-bold text-[#0B1A44]">
               <T>Course Quiz</T>
             </h1>
-            <p className="text-sm text-gray-600 mt-1 font-sans">
+            <p className="text-sm text-[#3D4A68] mt-1 font-sans">
               <T>
                 Answer all questions. You need at least
               </T>{" "}
               {quiz.passPercentage}% <T>to pass.</T>
             </p>
-            <p className="text-xs text-gray-500 mt-1 font-sans">
+            <p className="text-xs text-[#5A6780] mt-1 font-sans">
               <T>Current course progress:</T> {courseProgress}%
             </p>
           </div>
@@ -196,7 +196,7 @@ export default function CourseQuizPage({ params }: { params: Promise<{ slug: str
         </div>
 
         {!canTakeQuiz && (
-          <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 font-sans">
+          <div className="rounded-lg border border-amber-200 bg-[#F1F5FB] px-4 py-3 text-sm text-amber-800 font-sans">
             <T>Complete the entire course to unlock this quiz.</T>
           </div>
         )}
@@ -231,20 +231,20 @@ export default function CourseQuizPage({ params }: { params: Promise<{ slug: str
 
             <div className="space-y-6 p-6">
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 text-black">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-gray-500"><T>Your score</T></p>
+                <div className="rounded-xl border border-[#0B1A44]/10 bg-[#F1F5FB] p-4 text-[#0B1A44]">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#5A6780]"><T>Your score</T></p>
                   <p className="mt-2 text-3xl font-bold">{effectiveResult.scorePercent}%</p>
                 </div>
-                <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 text-black">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-gray-500"><T>Correct answers</T></p>
+                <div className="rounded-xl border border-[#0B1A44]/10 bg-[#F1F5FB] p-4 text-[#0B1A44]">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#5A6780]"><T>Correct answers</T></p>
                   <p className="mt-2 text-3xl font-bold">{effectiveResult.correctCount}</p>
                 </div>
-                <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 text-black">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-gray-500"><T>Total questions</T></p>
+                <div className="rounded-xl border border-[#0B1A44]/10 bg-[#F1F5FB] p-4 text-[#0B1A44]">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#5A6780]"><T>Total questions</T></p>
                   <p className="mt-2 text-3xl font-bold">{effectiveResult.totalQuestions}</p>
                 </div>
-                <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 text-black">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-gray-500"><T>Pass mark</T></p>
+                <div className="rounded-xl border border-[#0B1A44]/10 bg-[#F1F5FB] p-4 text-[#0B1A44]">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#5A6780]"><T>Pass mark</T></p>
                   <p className="mt-2 text-3xl font-bold">{effectiveResult.requiredToPass}%</p>
                 </div>
               </div>
@@ -252,7 +252,7 @@ export default function CourseQuizPage({ params }: { params: Promise<{ slug: str
               <div className={`rounded-xl border px-4 py-3 text-sm ${
                 effectiveResult.passed
                   ? "border-green-200 bg-green-50 text-green-800"
-                  : "border-amber-200 bg-amber-50 text-amber-800"
+                  : "border-amber-200 bg-[#F1F5FB] text-amber-800"
               }`}>
                 <div className="flex items-start gap-3">
                   {effectiveResult.passed ? (
@@ -294,17 +294,17 @@ export default function CourseQuizPage({ params }: { params: Promise<{ slug: str
             {quiz.questions.map((q, index) => (
               <div
                 key={index}
-                className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm space-y-3"
+                className="rounded-lg border border-[#0B1A44]/10 bg-white p-4 shadow-sm space-y-3"
               >
-                <p className="text-sm font-sans font-medium text-black">
-                  <span className="text-gray-500 mr-2">Q{index + 1}.</span>
+                <p className="text-sm font-sans font-medium text-[#0B1A44]">
+                  <span className="text-[#5A6780] mr-2">Q{index + 1}.</span>
                   {q.question}
                 </p>
                 <div className="space-y-2">
                   {q.options.map((option, oIndex) => (
                     <label
                       key={oIndex}
-                      className="flex items-center gap-2 cursor-pointer rounded-md border border-transparent px-2 py-1 text-sm hover:bg-gray-50"
+                      className="flex items-center gap-2 cursor-pointer rounded-md border border-transparent px-2 py-1 text-sm hover:bg-[#F1F5FB]"
                     >
                       <input
                         type="radio"
@@ -314,7 +314,7 @@ export default function CourseQuizPage({ params }: { params: Promise<{ slug: str
                         disabled={submitMutation.isPending}
                         onChange={() => handleAnswerChange(index, oIndex)}
                       />
-                      <span className="text-gray-900 font-sans">{option}</span>
+                      <span className="text-[#0B1A44] font-sans">{option}</span>
                     </label>
                   ))}
                 </div>

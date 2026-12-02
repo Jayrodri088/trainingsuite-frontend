@@ -17,7 +17,7 @@ export function CourseTableThumbnail({
   return (
     <div
       className={cn(
-        "h-12 w-16 border border-gray-200 flex items-center justify-center overflow-hidden shrink-0 rounded-lg relative",
+        "h-12 w-16 border border-[#0B1A44]/10 flex items-center justify-center overflow-hidden shrink-0 rounded-lg relative",
         thumb.gradientClass,
         className
       )}

@@ -20,17 +20,54 @@ function Tabs({
 
 function TabsList({
   className,
+  children,
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.List>) {
+  const listRef = React.useRef<HTMLDivElement>(null)
+  const pillRef = React.useRef<HTMLSpanElement>(null)
+
+  // Slide one pill to the active tab; the first placement is instant so it never flies in.
+  React.useEffect(() => {
+    const list = listRef.current
+    const pill = pillRef.current
+    if (!list || !pill) return
+    let isFirst = true
+    const place = () => {
+      const active = list.querySelector<HTMLElement>('[data-slot="tabs-trigger"][data-state="active"]')
+      if (!active) return
+      if (isFirst) pill.style.transition = "none"
+      pill.style.width = `${active.offsetWidth}px`
+      pill.style.transform = `translateX(${active.offsetLeft}px)`
+      if (isFirst) {
+        void pill.offsetWidth
+        pill.style.transition = ""
+        isFirst = false
+      }
+    }
+    place()
+    const mutations = new MutationObserver(place)
+    mutations.observe(list, { subtree: true, attributes: true, attributeFilter: ["data-state"] })
+    const resizes = new ResizeObserver(place)
+    resizes.observe(list)
+    return () => {
+      mutations.disconnect()
+      resizes.disconnect()
+    }
+  }, [])
+
   return (
     <TabsPrimitive.List
+      ref={listRef}
       data-slot="tabs-list"
       className={cn(
-        "bg-muted text-muted-foreground inline-flex h-9 w-fit items-center justify-center rounded-lg p-[3px]",
+        "bg-muted text-muted-foreground relative inline-flex h-9 w-fit items-center justify-center rounded-lg p-[3px]",
         className
       )}
       {...props}
-    />
+    >
+      <span ref={pillRef} aria-hidden="true" className="tabs-pill" />
+      {children}
+    </TabsPrimitive.List>
   )
 }
 

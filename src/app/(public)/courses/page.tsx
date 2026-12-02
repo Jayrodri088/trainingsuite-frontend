@@ -1,12 +1,11 @@
 "use client";
 
+import { WordmarkShader } from "@/components/layout/wordmark-shader";
+import { QueryError } from "@/components/ui/query-error";
 import { useState, useEffect, Suspense, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
-import { Search, Filter, Grid3X3, List, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
+import { Search, LayoutGrid, List, X } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -14,22 +13,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
 import { useCategories, useEnrollments } from "@/hooks";
 import { adminApi } from "@/lib/api/admin";
 import { coursesApi } from "@/lib/api/courses";
 import type { Course, CourseFilters, Enrollment } from "@/types";
+import { cn } from "@/lib/utils";
 import { T, usePageTranslation, useT } from "@/components/t";
-import { CourseCardPublic } from "@/components/courses/course-card-public";
-import { CoursesFilterSidebar, COURSE_LANGUAGES } from "@/components/courses/courses-filter-sidebar";
+import { CourseCardPublic, CourseCardPublicSkeleton } from "@/components/courses/course-card-public";
+import { COURSE_LANGUAGES } from "@/components/courses/courses-filter-sidebar";
+import { siteFonts } from "@/lib/fonts";
 import { CoursesLoading } from "@/components/courses/courses-loading";
-import { PageLoader } from "@/components/ui/page-loader";
 
 const COURSES_VIEW_MODE_STORAGE_KEY = "trainingsuite:courses-view-mode";
 
@@ -70,7 +63,7 @@ function CoursesContent() {
     { value: "title", label: t("Title") },
   ];
 
-  const { data: coursesResponse, isLoading } = useQuery({
+  const { data: coursesResponse, isLoading, isError, refetch } = useQuery({
     queryKey: ["public-courses", filters, searchQuery],
     queryFn: () =>
       coursesApi.getAllPublic({ ...filters, search: searchQuery || undefined }),
@@ -112,186 +105,152 @@ function CoursesContent() {
     ...dynamicNetworkTexts,
   ]);
 
+  const clearAll = () => {
+    setSearchQuery("");
+    setFilters({ status: "published", sort: "createdAt", order: "desc", limit: 200 });
+  };
+  const filterTrigger = "data-[size=default]:h-10 w-full gap-2 rounded-full border-0 bg-[#F1F5FB] px-4 text-[15px] font-medium text-[#0B1A44] shadow-none transition-colors duration-150 hover:bg-[#E9EFF9] sm:w-auto";
+  const activeTrigger = "!bg-[#0052CC]/10 !text-[#0052CC] [&_svg]:!text-[#0052CC]";
+  const viewButton = (mode: "grid" | "list") =>
+    `inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-150 ${viewMode === mode ? "bg-white text-[#0052CC] shadow-[0_1px_2px_rgb(11_26_68/0.12)]" : "text-[#3D4A68] hover:text-[#0B1A44]"}`;
+
+  if (isError) return <QueryError onRetry={() => refetch()} padded />;
+
   return (
-    <div className="min-h-screen bg-[#f5f5f5]">
-      <div className="container max-w-7xl px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
-      <div className="mb-8">
-          <h1 className="font-sans text-2xl sm:text-3xl font-bold text-black tracking-tight">
-            <T>Training Materials</T>
-          </h1>
-          <p className="font-sans text-gray-600 mt-1">
-          <T>Browse our training resources and start your preparation</T>
-        </p>
-      </div>
-
-      {/* Search & Filters Bar */}
-      <div className="space-y-3 mb-6">
-        <div className="relative w-full">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-          <Input
-            placeholder={t("Search training materials...")}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 w-full rounded-lg border-gray-200 bg-white text-black placeholder:text-gray-500 focus:ring-2 focus:ring-[#0052CC]/30"
-          />
-          {searchQuery && (
-            <Button
-              variant="ghost"
-              size="icon"
-                className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 text-gray-500 hover:text-gray-700"
-              onClick={() => setSearchQuery("")}
-            >
-              <X className="h-4 w-4" />
-            </Button>
-          )}
+    <div className={`${siteFonts} min-h-screen bg-white`}>
+      <section className="bg-[#00329C] text-white">
+        <div className="site-wrap grid grid-cols-1 gap-8 py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,480px)] lg:items-end lg:gap-16 lg:py-20">
+          <div>
+            <WordmarkShader as="h1" text={t("Courses")} className="display text-[clamp(44px,6vw,88px)] !leading-[0.95] text-white" />
+            <p className="mt-4 max-w-[48ch] text-lg leading-relaxed text-white/80">
+              <T>Browse our training resources and start your preparation</T>
+            </p>
+          </div>
+          <div className="relative">
+            <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#3D4A68]" aria-hidden="true" />
+            <input
+              type="search"
+              aria-label={t("Search courses...")}
+              placeholder={t("Search courses...")}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="h-12 w-full rounded-lg bg-white pl-12 pr-12 text-base text-[#0B1A44] outline-none placeholder:text-[#3D4A68] focus-visible:ring-2 focus-visible:ring-[#FFC42E] [&::-webkit-search-cancel-button]:hidden"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                aria-label={t("Clear search")}
+                onClick={() => setSearchQuery("")}
+                className="absolute right-0.5 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md text-[#3D4A68] transition-colors duration-150 hover:text-[#0B1A44]"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            )}
+          </div>
         </div>
+      </section>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Sheet>
-            <SheetTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="lg:hidden h-9 rounded-lg border-gray-200 bg-white text-gray-700 hover:bg-gray-50 font-sans font-medium"
-                >
-                <Filter className="h-4 w-4 mr-2" />
-                <T>Filters</T>
-                {activeFiltersCount > 0 && (
-                    <Badge variant="secondary" className="ml-2 h-5 px-1.5 rounded-lg bg-gray-100 text-gray-700">
-                    {activeFiltersCount}
-                  </Badge>
-                )}
-              </Button>
-            </SheetTrigger>
-              <SheetContent side="left" className="w-[280px] sm:w-[320px] border-gray-200 bg-white">
-              <SheetHeader>
-                  <SheetTitle className="font-sans font-bold text-black"><T>Filters</T></SheetTitle>
-              </SheetHeader>
-              <div className="mt-6 overflow-y-auto max-h-[calc(100vh-120px)]">
-                  <CoursesFilterSidebar filters={filters} setFilters={setFilters} categories={categories} networks={networks} />
-              </div>
-            </SheetContent>
-          </Sheet>
-
-          <Select
-            value={filters.sort}
-              onValueChange={(value) => setFilters({ ...filters, sort: value as CourseFilters["sort"] })}
-          >
-              <SelectTrigger className="w-[140px] sm:w-[180px] h-9 rounded-lg border-gray-200 bg-white text-gray-700 font-sans">
-              <SelectValue placeholder={t("Sort by")} />
-            </SelectTrigger>
+      <section className="site-wrap py-10 lg:py-16">
+        <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+          {categories.length > 0 && (
+            <Select value={filters.category || "all"} onValueChange={(v) => setFilters({ ...filters, category: v === "all" ? undefined : v })}>
+              <SelectTrigger aria-label={t("Category")} className={cn(filterTrigger, filters.category && activeTrigger)}><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all"><T>All categories</T></SelectItem>
+                {categories.map((category) => (
+                  <SelectItem key={category._id} value={category._id}>{t(category.name)}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+          {networks.length > 0 && (
+            <Select value={filters.network || "all"} onValueChange={(v) => setFilters({ ...filters, network: v === "all" ? undefined : v })}>
+              <SelectTrigger aria-label={t("Network")} className={cn(filterTrigger, filters.network && activeTrigger)}><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all"><T>All networks</T></SelectItem>
+                {networks.map((network) => (
+                  <SelectItem key={network} value={network}>{t(network)}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+          <Select value={filters.language || "all"} onValueChange={(v) => setFilters({ ...filters, language: v === "all" ? undefined : v })}>
+            <SelectTrigger aria-label={t("Language")} className={cn(filterTrigger, filters.language && activeTrigger)}><SelectValue /></SelectTrigger>
             <SelectContent>
-              {sortOptions.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
+              <SelectItem value="all"><T>All languages</T></SelectItem>
+              {COURSE_LANGUAGES.map((lang) => (
+                <SelectItem key={lang.code} value={lang.code}>{lang.name}</SelectItem>
               ))}
             </SelectContent>
           </Select>
-
-            <div className="flex border border-gray-200 rounded-lg overflow-hidden ml-auto bg-white">
-            <Button
-              variant={viewMode === "grid" ? "secondary" : "ghost"}
-              size="icon"
-                className={`rounded-lg h-9 w-9 ${viewMode === "grid" ? "bg-[#0052CC]/10 text-[#0052CC]" : "text-gray-600 hover:bg-gray-100"}`}
-              onClick={() => setViewModeAndPersist("grid")}
-            >
-              <Grid3X3 className="h-4 w-4" />
-            </Button>
-            <Button
-              variant={viewMode === "list" ? "secondary" : "ghost"}
-              size="icon"
-                className={`rounded-lg h-9 w-9 ${viewMode === "list" ? "bg-[#0052CC]/10 text-[#0052CC]" : "text-gray-600 hover:bg-gray-100"}`}
-              onClick={() => setViewModeAndPersist("list")}
-            >
-              <List className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      <div className="flex gap-8">
-        {/* Desktop Sidebar */}
-        <aside className="hidden lg:block w-[200px] shrink-0">
-            <div className="sticky top-20 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-            <div className="flex items-center justify-between mb-4">
-                <h3 className="font-sans font-semibold text-black"><T>Filters</T></h3>
-              {activeFiltersCount > 0 && (
-                  <Badge variant="secondary" className="rounded-lg bg-gray-100 text-gray-700">
-                    {activeFiltersCount}
-                  </Badge>
-                )}
-              </div>
-              <CoursesFilterSidebar filters={filters} setFilters={setFilters} categories={categories} networks={networks} />
-          </div>
-        </aside>
-
-        {/* Courses Grid */}
-        <div className="flex-1">
-            <p className="text-sm font-sans text-gray-600 mb-4">
-            {isLoading ? (
-              <T>Loading...</T>
-            ) : (
-              <>
-                <T>Showing</T>{" "}
-                  <span className="font-medium text-black">{courses.length}</span>
-                  {coursesResponse?.pagination?.total ? (
-                    <> {t("of")} {coursesResponse.pagination.total}</>
-                  ) : null}{" "}
-                <T>training materials</T>
-              </>
-            )}
-          </p>
-
-          {isLoading ? (
-              <PageLoader />
-          ) : courses.length > 0 ? (
-            <div
-              className={
-                viewMode === "grid"
-                  ? "grid gap-6 sm:grid-cols-2 xl:grid-cols-3"
-                  : "flex flex-col gap-8"
-              }
-            >
-                {courses.map((course: Course) => (
-                  <CourseCardPublic
-                  key={course._id}
-                  course={course}
-                  enrollment={enrollmentMap.get(course._id)}
-                  viewMode={viewMode}
-                    languages={COURSE_LANGUAGES}
-                />
+          {activeFiltersCount > 0 && (
+            <button type="button" onClick={clearAll} className="min-h-10 px-2 text-[15px] font-semibold text-[#0052CC] transition-colors duration-150 hover:text-[#003D99]">
+              <T>Clear Filters</T>
+            </button>
+          )}
+          <div className="flex items-center gap-2 sm:ml-auto">
+          <Select value={filters.sort} onValueChange={(value) => setFilters({ ...filters, sort: value as CourseFilters["sort"] })}>
+            <SelectTrigger aria-label={t("Sort by")} className={filterTrigger}><SelectValue placeholder={t("Sort by")} /></SelectTrigger>
+            <SelectContent>
+              {sortOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
               ))}
-            </div>
-          ) : (
-              <div className="rounded-xl border border-gray-200 bg-white p-12 text-center shadow-sm">
-                <p className="font-sans text-gray-600"><T>No training materials found.</T></p>
-                <p className="text-sm font-sans text-gray-500 mt-1">
-                <T>Try adjusting your search or filters.</T>
-              </p>
-              <Button
-                variant="outline"
-                  className="mt-4 rounded-lg border-gray-200 bg-white text-gray-700 hover:bg-gray-50 font-sans font-medium"
-                onClick={() => {
-                  setSearchQuery("");
-                  setFilters({ status: "published" });
-                }}
-              >
-                <T>Clear all filters</T>
-              </Button>
-            </div>
-          )}
-
-          {coursesResponse?.pagination && coursesResponse.pagination.totalPages > 1 && (
-            <div className="flex justify-center mt-8">
-                <p className="text-sm font-sans text-gray-600">
-                  <T>Page</T> {coursesResponse.pagination.page} <T>of</T> {coursesResponse.pagination.totalPages}
-              </p>
-            </div>
-          )}
+            </SelectContent>
+          </Select>
+          <div className="hidden rounded-full bg-[#F1F5FB] p-1 sm:flex">
+            <button type="button" aria-label={t("Grid view")} aria-pressed={viewMode === "grid"} className={viewButton("grid")} onClick={() => setViewModeAndPersist("grid")}>
+              <LayoutGrid className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button type="button" aria-label={t("List view")} aria-pressed={viewMode === "list"} className={viewButton("list")} onClick={() => setViewModeAndPersist("list")}>
+              <List className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
           </div>
         </div>
-      </div>
+
+        <p className="mb-6 text-sm text-[#3D4A68]">
+          {isLoading ? (
+            <T>Loading...</T>
+          ) : (
+            <>
+              <T>Showing</T> <span className="font-semibold text-[#0B1A44]">{courses.length}</span>
+              {coursesResponse?.pagination?.total ? <> {t("of")} {coursesResponse.pagination.total}</> : null} <T>courses</T>
+            </>
+          )}
+        </p>
+
+        {isLoading ? (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-busy="true">
+            {[0, 1, 2, 3, 4, 5].map((i) => <CourseCardPublicSkeleton key={i} />)}
+          </div>
+        ) : courses.length > 0 ? (
+          <div className={viewMode === "grid" ? "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3" : "flex flex-col gap-4"}>
+            {courses.map((course: Course) => (
+              <CourseCardPublic
+                key={course._id}
+                course={course}
+                enrollment={enrollmentMap.get(course._id)}
+                viewMode={viewMode}
+                languages={COURSE_LANGUAGES}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-2xl bg-[#F1F5FB] px-6 py-16 text-center">
+            <p className="display mb-2 text-[28px] text-[#0B1A44]"><T>No courses found.</T></p>
+            <p className="mb-6 text-lg text-[#3D4A68]"><T>Try adjusting your search or filters.</T></p>
+            <button type="button" onClick={clearAll} className="inline-flex h-12 items-center rounded-lg bg-[#0052CC] px-6 text-base font-semibold text-white transition-[background-color,scale] duration-150 hover:bg-[#003D99] active:scale-[0.97]">
+              <T>Clear all filters</T>
+            </button>
+          </div>
+        )}
+
+        {coursesResponse?.pagination && coursesResponse.pagination.totalPages > 1 && (
+          <p className="mt-8 text-center text-base text-[#3D4A68]">
+            <T>Page</T> {coursesResponse.pagination.page} <T>of</T> {coursesResponse.pagination.totalPages}
+          </p>
+        )}
+      </section>
     </div>
   );
 }

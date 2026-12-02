@@ -73,7 +73,7 @@ function CompleteAccessInner() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-2 text-center">
+      <div className="space-y-2">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#0052CC]/10">
           <ShieldCheck className="h-7 w-7 text-[#0052CC]" />
         </div>
@@ -87,20 +87,11 @@ function CompleteAccessInner() {
         </p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-blue-100 bg-blue-50/70 p-3 text-center">
-          <GraduationCap className="mx-auto mb-2 h-5 w-5 text-[#0052CC]" />
-          <p className="text-xs font-semibold text-slate-800"><T>Practical training</T></p>
-        </div>
-        <div className="rounded-xl border border-blue-100 bg-blue-50/70 p-3 text-center">
-          <HeartHandshake className="mx-auto mb-2 h-5 w-5 text-[#0052CC]" />
-          <p className="text-xs font-semibold text-slate-800"><T>Mentorship and spiritual growth</T></p>
-        </div>
-        <div className="rounded-xl border border-blue-100 bg-blue-50/70 p-3 text-center">
-          <Award className="mx-auto mb-2 h-5 w-5 text-[#0052CC]" />
-          <p className="text-xs font-semibold text-slate-800"><T>Badges and certificates</T></p>
-        </div>
-      </div>
+      <ul className="space-y-3 rounded-xl bg-[#00329C] p-5 text-base text-white">
+        <li className="flex items-center gap-3"><GraduationCap className="h-5 w-5 shrink-0 text-[#FFC42E]" aria-hidden="true" /><T>Practical training</T></li>
+        <li className="flex items-center gap-3"><HeartHandshake className="h-5 w-5 shrink-0 text-[#FFC42E]" aria-hidden="true" /><T>Mentorship and spiritual growth</T></li>
+        <li className="flex items-center gap-3"><Award className="h-5 w-5 shrink-0 text-[#FFC42E]" aria-hidden="true" /><T>Badges and certificates</T></li>
+      </ul>
 
       {cancelled && (
         <Alert className="border-amber-200 bg-amber-50">

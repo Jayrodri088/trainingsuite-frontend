@@ -87,12 +87,12 @@ type AdminUsersQueryData = {
 const roleColors: Record<string, string> = {
   admin: "bg-red-100 text-red-800",
   instructor: "bg-blue-100 text-blue-800",
-  user: "bg-gray-100 text-gray-800",
+  user: "bg-[#F1F5FB] text-[#0B1A44]",
 };
 
 const statusColors: Record<string, string> = {
   active: "bg-green-100 text-green-800",
-  inactive: "bg-gray-100 text-gray-800",
+  inactive: "bg-[#F1F5FB] text-[#0B1A44]",
   suspended: "bg-red-100 text-red-800",
 };
 
@@ -407,57 +407,57 @@ export default function UsersPage() {
   }
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-8">
       {/* Stats */}
       <div className="grid gap-4 grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-        <Card className="rounded-xl border-gray-200 bg-white shadow-sm bg-card">
+        <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-card">
           <CardContent className="p-6">
             <div className="text-3xl font-light text-foreground">{totalUsers}</div>
-            <p className="text-sm font-medium uppercase tracking-wide text-gray-600 mt-1">Total Users</p>
+            <p className="text-sm font-medium uppercase tracking-wide text-[#3D4A68] mt-1">Total Users</p>
           </CardContent>
         </Card>
-        <Card className="rounded-xl border-gray-200 bg-white shadow-sm bg-card">
+        <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-card">
           <CardContent className="p-6">
             <div className="text-3xl font-light text-green-600">{activeUsers}</div>
-            <p className="text-sm font-medium uppercase tracking-wide text-gray-600 mt-1">Verified Users</p>
+            <p className="text-sm font-medium uppercase tracking-wide text-[#3D4A68] mt-1">Verified Users</p>
           </CardContent>
         </Card>
-        <Card className="rounded-xl border-gray-200 bg-white shadow-sm bg-card">
+        <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-card">
           <CardContent className="p-6">
             <div className="text-3xl font-light text-blue-600">{instructorCount}</div>
-            <p className="text-sm font-medium uppercase tracking-wide text-gray-600 mt-1">Instructors</p>
+            <p className="text-sm font-medium uppercase tracking-wide text-[#3D4A68] mt-1">Instructors</p>
           </CardContent>
         </Card>
-        <Card className="rounded-xl border-gray-200 bg-white shadow-sm bg-card">
+        <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-card">
           <CardContent className="p-6">
-            <div className="text-3xl font-light text-amber-600">{pendingVerification}</div>
-            <p className="text-sm font-medium uppercase tracking-wide text-gray-600 mt-1">Pending Action</p>
+            <div className="text-3xl font-light text-[#0052CC]">{pendingVerification}</div>
+            <p className="text-sm font-medium uppercase tracking-wide text-[#3D4A68] mt-1">Pending Action</p>
           </CardContent>
         </Card>
-        <Card className="rounded-xl border-gray-200 bg-white shadow-sm bg-card">
+        <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-card">
           <CardContent className="p-6">
             <div className="text-3xl font-light text-emerald-600">{portalPaidCount}</div>
-            <p className="text-sm font-medium uppercase tracking-wide text-gray-600 mt-1">Portal paid (this page)</p>
+            <p className="text-sm font-medium uppercase tracking-wide text-[#3D4A68] mt-1">Portal paid (this page)</p>
           </CardContent>
         </Card>
-        <Card className="rounded-xl border-gray-200 bg-white shadow-sm bg-card">
+        <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-card">
           <CardContent className="p-6">
-            <div className="text-3xl font-light text-orange-600">{portalUnpaidCount}</div>
-            <p className="text-sm font-medium uppercase tracking-wide text-gray-600 mt-1">Portal unpaid (this page)</p>
+            <div className="text-3xl font-light text-[#0052CC]">{portalUnpaidCount}</div>
+            <p className="text-sm font-medium uppercase tracking-wide text-[#3D4A68] mt-1">Portal unpaid (this page)</p>
           </CardContent>
         </Card>
       </div>
 
       {/* Filters & Actions */}
-      <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
-        <CardHeader className="pb-4 border-b border-gray-200 bg-muted/5">
+      <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
+        <CardHeader className="pb-4">
           <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
             <CardTitle className="font-heading text-lg">User Management</CardTitle>
             <div className="flex gap-2 w-full sm:w-auto">
               <Button
                 onClick={() => setAddUserDialogOpen(true)}
                 size="sm"
-                className="rounded-xl bg-[#0052CC] hover:bg-[#003d99] text-white ml-auto"
+                className="rounded-xl bg-[#0052CC] hover:bg-[#003D99] text-white ml-auto"
               >
                 <UserPlus className="h-4 w-4 mr-2" />
                 Add User
@@ -465,7 +465,7 @@ export default function UsersPage() {
               <Button
                 variant="outline"
                 size="sm"
-                className="rounded-xl border-gray-200 bg-white shadow-sm"
+                className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm"
                 onClick={handleExport}
                 disabled={exporting}
               >
@@ -478,7 +478,7 @@ export default function UsersPage() {
         <CardContent className="p-6">
           <div className="flex flex-col md:flex-row gap-4 mb-6">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-600" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#3D4A68]" />
               <Input
                 placeholder="Search users by name or email..."
                 value={searchQuery}
@@ -486,7 +486,7 @@ export default function UsersPage() {
                   setSearchQuery(e.target.value);
                   setPage(1);
                 }}
-                className="pl-9 rounded-xl border-gray-200 bg-white shadow-sm bg-muted/20 focus:bg-background"
+                className="pl-9 rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-muted/20 focus:bg-background"
               />
             </div>
             <Select
@@ -496,10 +496,10 @@ export default function UsersPage() {
                 setPage(1);
               }}
             >
-              <SelectTrigger className="w-full md:w-[200px] rounded-xl border-gray-200 bg-white shadow-sm bg-muted/20">
+              <SelectTrigger className="w-full md:w-[200px] rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-muted/20">
                 <SelectValue placeholder="Filter by Role" />
               </SelectTrigger>
-              <SelectContent className="rounded-xl border-gray-200 bg-white shadow-sm">
+              <SelectContent className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
                 <SelectItem value="all">All Roles</SelectItem>
                 <SelectItem value="admin">Admin</SelectItem>
                 <SelectItem value="instructor">Instructor</SelectItem>
@@ -513,10 +513,10 @@ export default function UsersPage() {
                 setPage(1);
               }}
             >
-              <SelectTrigger className="w-full md:w-[200px] rounded-xl border-gray-200 bg-white shadow-sm bg-muted/20">
+              <SelectTrigger className="w-full md:w-[200px] rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-muted/20">
                 <SelectValue placeholder="Portal access" />
               </SelectTrigger>
-              <SelectContent className="rounded-xl border-gray-200 bg-white shadow-sm">
+              <SelectContent className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
                 <SelectItem value="all">All</SelectItem>
                 <SelectItem value="paid">Portal paid</SelectItem>
                 <SelectItem value="unpaid">Portal unpaid</SelectItem>
@@ -534,7 +534,7 @@ export default function UsersPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="rounded-lg h-8 text-gray-600 hover:text-foreground"
+                className="rounded-lg h-8 text-[#3D4A68] hover:text-foreground"
                 onClick={() => {
                   setEmailForm({ subject: "", body: "" });
                   setBulkEmailDialogOpen(true);
@@ -547,11 +547,11 @@ export default function UsersPage() {
           )}
 
           {/* Table */}
-          <div className="border border-gray-200 rounded-lg overflow-hidden">
+          <div className="border border-[#0B1A44]/10 rounded-lg overflow-hidden">
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
-                  <TableRow className="bg-muted/30 border-gray-200 hover:bg-muted/30">
+                  <TableRow className="bg-muted/30 border-[#0B1A44]/10 hover:bg-muted/30">
                     <TableHead className="w-[50px] pl-6">
                       <Checkbox
                         checked={
@@ -573,13 +573,13 @@ export default function UsersPage() {
                 <TableBody>
                   {users.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={7} className="text-center py-12 text-gray-600">
+                      <TableCell colSpan={7} className="text-center py-12 text-[#3D4A68]">
                         No users found matching your criteria
                       </TableCell>
                     </TableRow>
                   ) : (
                     users.map((user) => (
-                      <TableRow key={user._id} className="border-gray-200 hover:bg-muted/10 transition-colors">
+                      <TableRow key={user._id} className="border-[#0B1A44]/10 hover:bg-muted/10 transition-colors">
                         <TableCell className="pl-6">
                           <Checkbox
                             checked={selectedUsers.includes(user._id)}
@@ -589,7 +589,7 @@ export default function UsersPage() {
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-4">
-                            <Avatar className="h-10 w-10 border border-gray-200 rounded-lg">
+                            <Avatar className="h-10 w-10 border border-[#0B1A44]/10 rounded-lg">
                               {user.avatar && <AvatarImage src={user.avatar} className="rounded-lg" />}
                               <AvatarFallback className="rounded-lg bg-muted font-medium text-xs">
                                 {getInitials(user.name)}
@@ -597,7 +597,7 @@ export default function UsersPage() {
                             </Avatar>
                             <div>
                               <p className="font-semibold text-sm">{user.name}</p>
-                              <p className="text-xs text-gray-600 mt-0.5">
+                              <p className="text-xs text-[#3D4A68] mt-0.5">
                                 {user.email}
                               </p>
                             </div>
@@ -606,7 +606,7 @@ export default function UsersPage() {
                         <TableCell>
                           <Badge variant="outline" className={`rounded-lg uppercase text-[10px] tracking-wide font-bold h-6 ${user.role === 'admin' ? 'border-red-200 bg-red-50 text-red-700' :
                               user.role === 'instructor' ? 'border-blue-200 bg-blue-50 text-blue-700' :
-                                'border-gray-200 bg-muted/50 text-gray-600'
+                                'border-[#0B1A44]/10 bg-muted/50 text-[#3D4A68]'
                             }`}>
                             {user.role}
                           </Badge>
@@ -618,7 +618,7 @@ export default function UsersPage() {
                               <span>Verified</span>
                             </div>
                           ) : (
-                            <div className="flex items-center gap-2 text-amber-600 text-xs font-medium uppercase tracking-wide">
+                            <div className="flex items-center gap-2 text-[#0052CC] text-xs font-medium uppercase tracking-wide">
                               <Shield className="h-4 w-4" />
                               <span>Pending</span>
                             </div>
@@ -631,13 +631,13 @@ export default function UsersPage() {
                               <span>Paid</span>
                             </div>
                           ) : (
-                            <div className="flex items-center gap-2 text-orange-600 text-xs font-medium uppercase tracking-wide">
+                            <div className="flex items-center gap-2 text-[#0052CC] text-xs font-medium uppercase tracking-wide">
                               <Banknote className="h-4 w-4" />
                               <span>Not paid</span>
                             </div>
                           )}
                         </TableCell>
-                        <TableCell className="text-sm text-gray-600 font-mono">
+                        <TableCell className="text-sm text-[#3D4A68] font-mono">
                           {formatDate(user.createdAt)}
                         </TableCell>
                         <TableCell className="pr-6">
@@ -647,7 +647,7 @@ export default function UsersPage() {
                                 <MoreHorizontal className="h-4 w-4" />
                               </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="rounded-xl border-gray-200 bg-white shadow-sm">
+                            <DropdownMenuContent align="end" className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
                               <DropdownMenuLabel className="font-heading font-bold text-xs uppercase tracking-wider">Actions</DropdownMenuLabel>
                               <DropdownMenuSeparator />
                               <DropdownMenuItem onClick={() => handleEditUser(user)} className="rounded-lg cursor-pointer">
@@ -724,7 +724,7 @@ export default function UsersPage() {
           {/* Pagination */}
           {pagination && (
             <div className="flex flex-col sm:flex-row items-center justify-between mt-6 gap-4">
-              <p className="text-xs text-gray-600 uppercase tracking-wide font-medium">
+              <p className="text-xs text-[#3D4A68] uppercase tracking-wide font-medium">
                 Showing <span className="text-foreground">{users.length}</span> of <span className="text-foreground">{pagination.total}</span> users
               </p>
               <div className="flex items-center gap-2">
@@ -757,7 +757,7 @@ export default function UsersPage() {
 
       {/* Add User Dialog */}
       <Dialog open={addUserDialogOpen} onOpenChange={setAddUserDialogOpen}>
-        <DialogContent className="rounded-xl border-gray-200 bg-white shadow-sm max-w-md">
+        <DialogContent className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm max-w-md">
           <DialogHeader>
             <DialogTitle className="font-heading">Add User</DialogTitle>
             <DialogDescription>
@@ -771,7 +771,7 @@ export default function UsersPage() {
                 value={newUserForm.name}
                 onChange={(e) => setNewUserForm({ ...newUserForm, name: e.target.value })}
                 placeholder="Full name"
-                className="rounded-xl border-gray-200"
+                className="rounded-xl border-[#0B1A44]/10"
               />
             </div>
             <div className="space-y-2">
@@ -781,7 +781,7 @@ export default function UsersPage() {
                 value={newUserForm.email}
                 onChange={(e) => setNewUserForm({ ...newUserForm, email: e.target.value })}
                 placeholder="email@example.com"
-                className="rounded-xl border-gray-200"
+                className="rounded-xl border-[#0B1A44]/10"
               />
             </div>
             <div className="space-y-2">
@@ -791,7 +791,7 @@ export default function UsersPage() {
                 value={newUserForm.password}
                 onChange={(e) => setNewUserForm({ ...newUserForm, password: e.target.value })}
                 placeholder="Min 8 chars, 1 upper, 1 lower, 1 number"
-                className="rounded-xl border-gray-200"
+                className="rounded-xl border-[#0B1A44]/10"
               />
             </div>
             <div className="space-y-2">
@@ -800,7 +800,7 @@ export default function UsersPage() {
                 value={newUserForm.role}
                 onValueChange={(v) => setNewUserForm({ ...newUserForm, role: v as UserRole })}
               >
-                <SelectTrigger className="rounded-xl border-gray-200">
+                <SelectTrigger className="rounded-xl border-[#0B1A44]/10">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="rounded-lg">
@@ -816,18 +816,18 @@ export default function UsersPage() {
                 value={newUserForm.network}
                 onChange={(e) => setNewUserForm({ ...newUserForm, network: e.target.value })}
                 placeholder="e.g. REON, TNI"
-                className="rounded-xl border-gray-200"
+                className="rounded-xl border-[#0B1A44]/10"
               />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setAddUserDialogOpen(false)} className="rounded-xl border-gray-200">
+            <Button variant="outline" onClick={() => setAddUserDialogOpen(false)} className="rounded-xl border-[#0B1A44]/10">
               Cancel
             </Button>
             <Button
               onClick={handleAddUser}
               disabled={createUserMutation.isPending}
-              className="rounded-lg bg-[#0052CC] hover:bg-[#003d99]"
+              className="rounded-lg bg-[#0052CC] hover:bg-[#003D99]"
             >
               {createUserMutation.isPending ? (
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -840,7 +840,7 @@ export default function UsersPage() {
 
       {/* Edit User Dialog */}
       <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
-        <DialogContent className="rounded-xl border-gray-200 bg-white shadow-sm">
+        <DialogContent className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
           <DialogHeader>
             <DialogTitle className="font-heading">Edit User</DialogTitle>
             <DialogDescription>
@@ -854,7 +854,7 @@ export default function UsersPage() {
                 value={editForm.name}
                 onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
                 placeholder="Full name"
-                className="rounded-xl border-gray-200"
+                className="rounded-xl border-[#0B1A44]/10"
               />
             </div>
             <div className="space-y-2">
@@ -864,13 +864,13 @@ export default function UsersPage() {
                 value={editForm.email}
                 onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
                 placeholder="email@example.com"
-                className="rounded-xl border-gray-200"
+                className="rounded-xl border-[#0B1A44]/10"
               />
             </div>
             <div className="space-y-2">
               <Label className="text-xs font-bold uppercase tracking-wide">Role</Label>
               <Select value={editForm.role} onValueChange={(v) => setEditForm({ ...editForm, role: v as UserRole })}>
-                <SelectTrigger className="rounded-xl border-gray-200 bg-white shadow-sm">
+                <SelectTrigger className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="rounded-lg">
@@ -882,7 +882,7 @@ export default function UsersPage() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setEditDialogOpen(false)} className="rounded-xl border-gray-200 bg-white shadow-sm">
+            <Button variant="outline" onClick={() => setEditDialogOpen(false)} className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
               Cancel
             </Button>
             <Button
@@ -901,7 +901,7 @@ export default function UsersPage() {
 
       {/* Delete User Confirmation Dialog */}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <AlertDialogContent className="rounded-xl border-gray-200 bg-white shadow-sm">
+        <AlertDialogContent className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
           <AlertDialogHeader>
             <AlertDialogTitle className="font-heading">Delete User</AlertDialogTitle>
             <AlertDialogDescription>
@@ -916,7 +916,7 @@ export default function UsersPage() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="rounded-xl border-gray-200 bg-white shadow-sm">Cancel</AlertDialogCancel>
+            <AlertDialogCancel className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={confirmDeleteUser}
               className="bg-destructive hover:bg-destructive/90 rounded-lg text-destructive-foreground"
@@ -939,7 +939,7 @@ export default function UsersPage() {
           if (!open) setSendEmailTarget(null);
         }}
       >
-        <DialogContent className="rounded-xl border-gray-200 bg-white shadow-sm max-w-md">
+        <DialogContent className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm max-w-md">
           <DialogHeader>
             <DialogTitle className="font-heading">Send Email</DialogTitle>
             <DialogDescription>
@@ -953,7 +953,7 @@ export default function UsersPage() {
                 value={emailForm.subject}
                 onChange={(e) => setEmailForm((f) => ({ ...f, subject: e.target.value }))}
                 placeholder="Email subject"
-                className="rounded-xl border-gray-200"
+                className="rounded-xl border-[#0B1A44]/10"
               />
             </div>
             <div className="space-y-2">
@@ -963,18 +963,18 @@ export default function UsersPage() {
                 onChange={(e) => setEmailForm((f) => ({ ...f, body: e.target.value }))}
                 placeholder="Your message..."
                 rows={5}
-                className="rounded-xl border-gray-200 resize-none"
+                className="rounded-xl border-[#0B1A44]/10 resize-none"
               />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setSendEmailDialogOpen(false)} className="rounded-xl border-gray-200">
+            <Button variant="outline" onClick={() => setSendEmailDialogOpen(false)} className="rounded-xl border-[#0B1A44]/10">
               Cancel
             </Button>
             <Button
               onClick={handleSendEmailSubmit}
               disabled={sendEmailToUserMutation.isPending || !emailForm.subject.trim() || !emailForm.body.trim()}
-              className="rounded-lg bg-[#0052CC] hover:bg-[#003d99]"
+              className="rounded-lg bg-[#0052CC] hover:bg-[#003D99]"
             >
               {sendEmailToUserMutation.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Mail className="h-4 w-4 mr-2" />}
               Send
@@ -985,7 +985,7 @@ export default function UsersPage() {
 
       {/* Bulk Email Dialog */}
       <Dialog open={bulkEmailDialogOpen} onOpenChange={setBulkEmailDialogOpen}>
-        <DialogContent className="rounded-xl border-gray-200 bg-white shadow-sm max-w-md">
+        <DialogContent className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm max-w-md">
           <DialogHeader>
             <DialogTitle className="font-heading">Send Email to {selectedUsers.length} Users</DialogTitle>
             <DialogDescription>
@@ -999,7 +999,7 @@ export default function UsersPage() {
                 value={emailForm.subject}
                 onChange={(e) => setEmailForm((f) => ({ ...f, subject: e.target.value }))}
                 placeholder="Email subject"
-                className="rounded-xl border-gray-200"
+                className="rounded-xl border-[#0B1A44]/10"
               />
             </div>
             <div className="space-y-2">
@@ -1009,18 +1009,18 @@ export default function UsersPage() {
                 onChange={(e) => setEmailForm((f) => ({ ...f, body: e.target.value }))}
                 placeholder="Your message..."
                 rows={5}
-                className="rounded-xl border-gray-200 resize-none"
+                className="rounded-xl border-[#0B1A44]/10 resize-none"
               />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setBulkEmailDialogOpen(false)} className="rounded-xl border-gray-200">
+            <Button variant="outline" onClick={() => setBulkEmailDialogOpen(false)} className="rounded-xl border-[#0B1A44]/10">
               Cancel
             </Button>
             <Button
               onClick={handleBulkEmailSubmit}
               disabled={bulkEmailMutation.isPending || !emailForm.subject.trim() || !emailForm.body.trim()}
-              className="rounded-lg bg-[#0052CC] hover:bg-[#003d99]"
+              className="rounded-lg bg-[#0052CC] hover:bg-[#003D99]"
             >
               {bulkEmailMutation.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Mail className="h-4 w-4 mr-2" />}
               Send to {selectedUsers.length} users

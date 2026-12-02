@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, EyeOff, Loader2, Check, X, AlertCircle, Award, Users, Sparkles } from "lucide-react";
+import { Eye, EyeOff, Loader2, Check, X, AlertCircle, Award, Users, Sprout } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import PhoneInput from "react-phone-number-input";
@@ -154,16 +154,16 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-2 text-center">
-        <h1 className="font-sans text-2xl sm:text-3xl font-bold tracking-tight text-black"><T>Create an account</T></h1>
-        <p className="text-gray-600 text-sm">
+    <div className="space-y-8">
+      <div className="space-y-3">
+        <h1 className="display text-[clamp(32px,3.4vw,44px)] text-[#0B1A44]"><T>Create an account</T></h1>
+        <p className="text-base text-[#3D4A68]">
           <T>Enter your details to get started with your learning journey</T>
         </p>
       </div>
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
           {serverError && (
             <Alert variant="destructive">
               <AlertCircle className="h-4 w-4" />
@@ -177,10 +177,10 @@ export default function RegisterPage() {
               name="firstName"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel><T>First Name</T></FormLabel>
+                  <FormLabel><T>First name</T></FormLabel>
                   <FormControl>
                     <Input
-                      placeholder={t("John")}
+                      placeholder={t("Daniel")}
                       autoComplete="given-name"
                       disabled={isLoading}
                       className="rounded-lg h-11 border-gray-200"
@@ -197,10 +197,10 @@ export default function RegisterPage() {
               name="lastName"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel><T>Last Name</T></FormLabel>
+                  <FormLabel><T>Last name</T></FormLabel>
                   <FormControl>
                     <Input
-                      placeholder={t("Doe")}
+                      placeholder={t("Moreau")}
                       autoComplete="family-name"
                       disabled={isLoading}
                       className="rounded-lg h-11 border-gray-200"
@@ -212,32 +212,6 @@ export default function RegisterPage() {
               )}
             />
           </div>
-
-          <FormField
-            control={form.control}
-            name="gender"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel><T>Gender</T></FormLabel>
-                <Select
-                  onValueChange={field.onChange}
-                  value={field.value}
-                  disabled={isLoading}
-                >
-                  <FormControl>
-                    <SelectTrigger className="rounded-lg h-11 border-gray-200 w-full">
-                      <SelectValue placeholder={t("Select your gender")} />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem value="male">{t("Male")}</SelectItem>
-                    <SelectItem value="female">{t("Female")}</SelectItem>
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
 
           <FormField
             control={form.control}
@@ -265,7 +239,7 @@ export default function RegisterPage() {
             name="phone"
             render={({ field }) => (
               <FormItem>
-                <FormLabel><T>Phone Number</T></FormLabel>
+                <FormLabel><T>Phone number</T></FormLabel>
                 <FormControl>
                   <PhoneInput
                     international
@@ -287,6 +261,32 @@ export default function RegisterPage() {
             )}
           />
 
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <FormField
+            control={form.control}
+            name="gender"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel><T>Gender</T></FormLabel>
+                <Select
+                  onValueChange={field.onChange}
+                  value={field.value}
+                  disabled={isLoading}
+                >
+                  <FormControl>
+                    <SelectTrigger className="rounded-lg h-11 border-gray-200 w-full">
+                      <SelectValue placeholder={t("Select your gender")} />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    <SelectItem value="male">{t("Male")}</SelectItem>
+                    <SelectItem value="female">{t("Female")}</SelectItem>
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
           <FormField
             control={form.control}
             name="network"
@@ -321,6 +321,7 @@ export default function RegisterPage() {
               </FormItem>
             )}
           />
+          </div>
           {selectedNetwork === "__other__" && (
             <div className="space-y-2">
               <FormLabel htmlFor="custom-network"><T>Your network or designation</T></FormLabel>
@@ -341,6 +342,7 @@ export default function RegisterPage() {
             </Alert>
           )}
 
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <FormField
             control={form.control}
             name="password"
@@ -406,12 +408,12 @@ export default function RegisterPage() {
             name="confirmPassword"
             render={({ field }) => (
               <FormItem>
-                <FormLabel><T>Confirm Password</T></FormLabel>
+                <FormLabel><T>Confirm password</T></FormLabel>
                 <FormControl>
                   <div className="relative">
                     <Input
                       type={showConfirmPassword ? "text" : "password"}
-                      placeholder={t("Confirm your password")}
+                      placeholder={t("Repeat password")}
                       autoComplete="new-password"
                       disabled={isLoading}
                       className="rounded-lg h-11 pr-10 border-gray-200"
@@ -437,8 +439,19 @@ export default function RegisterPage() {
               </FormItem>
             )}
           />
+          </div>
 
-          <div className="flex items-start space-x-2">
+
+          <div className="rounded-xl bg-[#F2F6FD] p-4">
+            <p className="mb-3 text-sm font-semibold text-gray-900"><T>Your one-time $1 access includes</T></p>
+            <ul className="space-y-2 text-sm text-gray-700">
+              <li className="flex items-center gap-2"><Users className="h-4 w-4 shrink-0 text-[#0052CC]" aria-hidden="true" /><T>Training and mentorship</T></li>
+              <li className="flex items-center gap-2"><Sprout className="h-4 w-4 shrink-0 text-[#0052CC]" aria-hidden="true" /><T>Spiritual development</T></li>
+              <li className="flex items-center gap-2"><Award className="h-4 w-4 shrink-0 text-[#0052CC]" aria-hidden="true" /><T>Badges and certification</T></li>
+            </ul>
+          </div>
+
+          <div className="flex items-start gap-3">
             <Checkbox
               id="terms"
               checked={acceptTerms}
@@ -459,15 +472,6 @@ export default function RegisterPage() {
             </label>
           </div>
 
-          <div className="rounded-xl border border-blue-100 bg-blue-50/70 p-4">
-            <p className="mb-3 text-sm font-semibold text-slate-900"><T>Your one-time $1 access includes</T></p>
-            <div className="grid gap-2 text-xs leading-5 text-slate-600 sm:grid-cols-3">
-              <span className="flex items-start gap-2"><Users className="mt-0.5 h-4 w-4 shrink-0 text-[#0052CC]" /><T>Training and mentorship</T></span>
-              <span className="flex items-start gap-2"><Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#0052CC]" /><T>Spiritual development</T></span>
-              <span className="flex items-start gap-2"><Award className="mt-0.5 h-4 w-4 shrink-0 text-[#0052CC]" /><T>Badges and certification</T></span>
-            </div>
-          </div>
-
           <Button type="submit" className="w-full h-11 rounded-lg bg-[#0052CC] hover:bg-[#0052CC]/90 text-white font-bold" disabled={isLoading || !acceptTerms}>
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             <T>Create account and continue</T>
@@ -475,7 +479,7 @@ export default function RegisterPage() {
         </form>
       </Form>
 
-      <p className="text-center text-sm font-sans text-gray-600">
+      <p className="text-base text-gray-600">
         <T>Already have an account?</T>{" "}
         <Link href="/login" className="text-[#0052CC] hover:underline font-semibold">
           <T>Sign in</T>

@@ -40,15 +40,15 @@ function StatCard({ title, value, icon, color, isLoading }: StatCardProps) {
   const Icon = icon as React.ComponentType<{ className?: string }>;
 
   return (
-    <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
+    <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
       <CardContent className="p-4">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-xs sm:text-sm font-sans text-gray-600 truncate">{title}</p>
+            <p className="text-xs sm:text-sm font-sans text-[#3D4A68] truncate">{title}</p>
             {isLoading ? (
               <Skeleton className="h-6 sm:h-7 w-20 mt-1 rounded-lg" />
             ) : (
-              <p className="text-lg sm:text-xl font-sans font-bold text-black mt-1">{value}</p>
+              <p className="text-lg sm:text-xl font-sans font-bold text-[#0B1A44] mt-1">{value}</p>
             )}
           </div>
           <div className={`h-9 w-9 sm:h-10 sm:w-10 rounded-lg ${color} flex items-center justify-center`}>
@@ -82,25 +82,25 @@ export default function AdminDashboardPage() {
       title: "Total Users",
       value: analytics?.users?.total?.toLocaleString() || "0",
       icon: Users,
-      color: "bg-blue-600",
+      color: "bg-[#0052CC]",
     },
     {
       title: "Total Courses",
       value: analytics?.courses?.total?.toString() || "0",
       icon: BookOpen,
-      color: "bg-violet-600",
+      color: "bg-[#0052CC]",
     },
     {
       title: "Enrollments",
       value: analytics?.enrollments?.total?.toLocaleString() || "0",
       icon: TrendingUp,
-      color: "bg-emerald-600",
+      color: "bg-[#0052CC]",
     },
     {
       title: "Completed",
       value: analytics?.enrollments?.completed?.toLocaleString() || "0",
       icon: Award,
-      color: "bg-amber-600",
+      color: "bg-[#0052CC]",
     },
   ];
 
@@ -122,7 +122,7 @@ export default function AdminDashboardPage() {
 
       {/* Quick Stats Row */}
       <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
+        <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
           <CardHeader className="p-6 pb-2">
             <CardTitle className="text-base font-bold uppercase tracking-wide">New Users</CardTitle>
             <CardDescription>Joined this month</CardDescription>
@@ -138,7 +138,7 @@ export default function AdminDashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
+        <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
           <CardHeader className="p-6 pb-2">
             <CardTitle className="text-base font-bold uppercase tracking-wide">Active Learners</CardTitle>
             <CardDescription>Currently enrolled</CardDescription>
@@ -154,7 +154,7 @@ export default function AdminDashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
+        <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
           <CardHeader className="p-6 pb-2">
             <CardTitle className="text-base font-bold uppercase tracking-wide">Certificates</CardTitle>
             <CardDescription>Total awarded</CardDescription>
@@ -163,7 +163,7 @@ export default function AdminDashboardPage() {
             {analyticsLoading ? (
               <Skeleton className="h-10 w-20 rounded-lg" />
             ) : (
-              <div className="text-4xl font-light text-amber-600">
+              <div className="text-4xl font-light text-[#0052CC]">
                 {analytics?.enrollments?.completed || 0}
               </div>
             )}
@@ -173,33 +173,33 @@ export default function AdminDashboardPage() {
 
       {/* Additional Stats */}
       <div className="grid gap-8 lg:grid-cols-2">
-        <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
-          <CardHeader className="p-6 border-b border-gray-200 bg-gray-50">
-            <CardTitle className="font-sans font-bold text-black text-lg">Platform Overview</CardTitle>
+        <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
+          <CardHeader className="p-6">
+            <CardTitle className="font-sans font-bold text-[#0B1A44] text-lg">Platform Overview</CardTitle>
             <CardDescription>Key metrics at a glance</CardDescription>
           </CardHeader>
           <CardContent className="p-0">
-            <div className="divide-y divide-gray-200">
-                <div className="flex justify-between items-center p-4 hover:bg-gray-50 transition-colors">
-                  <span className="text-sm font-medium text-gray-600">Published Courses</span>
+            <div className="divide-y divide-[#0B1A44]/10">
+                <div className="flex justify-between items-center p-4 hover:bg-[#F1F5FB] transition-colors">
+                  <span className="text-sm font-medium text-[#3D4A68]">Published Courses</span>
                   <span className="font-bold font-mono">{analytics?.courses?.published || 0}</span>
                 </div>
-                <div className="flex justify-between items-center p-4 hover:bg-gray-50 transition-colors">
-                  <span className="text-sm font-medium text-gray-600">Completed Enrollments</span>
+                <div className="flex justify-between items-center p-4 hover:bg-[#F1F5FB] transition-colors">
+                  <span className="text-sm font-medium text-[#3D4A68]">Completed Enrollments</span>
                   <span className="font-bold font-mono">{analytics?.enrollments?.completed || 0}</span>
                 </div>
-                <div className="flex justify-between items-center p-4 hover:bg-gray-50 transition-colors">
-                  <span className="text-sm font-medium text-gray-600">Upcoming Sessions</span>
+                <div className="flex justify-between items-center p-4 hover:bg-[#F1F5FB] transition-colors">
+                  <span className="text-sm font-medium text-[#3D4A68]">Upcoming Sessions</span>
                   <span className="font-bold font-mono">{analytics?.liveSessions?.upcoming || 0}</span>
                 </div>
-                <div className="flex justify-between items-center p-4 hover:bg-gray-50 transition-colors">
-                  <span className="text-sm font-medium text-gray-600">Active Live Sessions</span>
+                <div className="flex justify-between items-center p-4 hover:bg-[#F1F5FB] transition-colors">
+                  <span className="text-sm font-medium text-[#3D4A68]">Active Live Sessions</span>
                   <Badge variant={analytics?.liveSessions?.active ? "default" : "secondary"} className="rounded-lg">
                     {analytics?.liveSessions?.active || 0}
                   </Badge>
                 </div>
-                <div className="flex justify-between items-center p-4 hover:bg-gray-50 transition-colors">
-                  <span className="text-sm font-medium text-gray-600">Ended Sessions</span>
+                <div className="flex justify-between items-center p-4 hover:bg-[#F1F5FB] transition-colors">
+                  <span className="text-sm font-medium text-[#3D4A68]">Ended Sessions</span>
                   <Badge variant={analytics?.liveSessions?.ended ? "outline" : "secondary"} className="rounded-lg">
                     {analytics?.liveSessions?.ended || 0}
                   </Badge>
@@ -209,34 +209,34 @@ export default function AdminDashboardPage() {
         </Card>
 
         {/* Quick Actions */}
-        <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
-          <CardHeader className="p-6 border-b border-gray-200 bg-gray-50">
-            <CardTitle className="font-sans font-bold text-black text-lg">Quick Actions</CardTitle>
+        <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
+          <CardHeader className="p-6">
+            <CardTitle className="font-sans font-bold text-[#0B1A44] text-lg">Quick Actions</CardTitle>
             <CardDescription>Administrative tasks</CardDescription>
           </CardHeader>
           <CardContent className="p-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-              <Button variant="outline" className="h-auto p-6 flex flex-col items-center gap-3 rounded-xl border-gray-200 bg-white shadow-sm hover:bg-muted" asChild>
+              <Button variant="outline" className="h-auto p-6 flex flex-col items-center gap-3 rounded-xl border-[#0B1A44]/10 bg-white shadow-sm hover:bg-muted" asChild>
                 <Link href="/admin/users">
-                  <Users className="h-8 w-8 text-gray-600" />
+                  <Users className="h-8 w-8 text-[#3D4A68]" />
                   <span className="text-xs font-sans font-semibold">Manage Users</span>
                 </Link>
               </Button>
-              <Button variant="outline" className="h-auto p-6 flex flex-col items-center gap-3 rounded-xl border-gray-200 bg-white shadow-sm hover:bg-muted" asChild>
+              <Button variant="outline" className="h-auto p-6 flex flex-col items-center gap-3 rounded-xl border-[#0B1A44]/10 bg-white shadow-sm hover:bg-muted" asChild>
                 <Link href="/admin/courses">
-                  <BookOpen className="h-8 w-8 text-gray-600" />
+                  <BookOpen className="h-8 w-8 text-[#3D4A68]" />
                   <span className="text-xs font-sans font-semibold">Manage Courses</span>
                 </Link>
               </Button>
-              <Button variant="outline" className="h-auto p-6 flex flex-col items-center gap-3 rounded-xl border-gray-200 bg-white shadow-sm hover:bg-muted" asChild>
+              <Button variant="outline" className="h-auto p-6 flex flex-col items-center gap-3 rounded-xl border-[#0B1A44]/10 bg-white shadow-sm hover:bg-muted" asChild>
                 <Link href="/admin/categories">
-                  <TrendingUp className="h-8 w-8 text-gray-600" />
+                  <TrendingUp className="h-8 w-8 text-[#3D4A68]" />
                   <span className="text-xs font-sans font-semibold">Categories</span>
                 </Link>
               </Button>
-              <Button variant="outline" className="h-auto p-6 flex flex-col items-center gap-3 rounded-xl border-gray-200 bg-white shadow-sm hover:bg-muted" asChild>
+              <Button variant="outline" className="h-auto p-6 flex flex-col items-center gap-3 rounded-xl border-[#0B1A44]/10 bg-white shadow-sm hover:bg-muted" asChild>
                 <Link href="/admin/announcements">
-                  <Megaphone className="h-8 w-8 text-gray-600" />
+                  <Megaphone className="h-8 w-8 text-[#3D4A68]" />
                   <span className="text-xs font-sans font-semibold">Announcements</span>
                 </Link>
               </Button>
@@ -246,19 +246,19 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Top Courses */}
-      <Card className="rounded-xl border-gray-200 bg-white shadow-sm">
-        <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 p-6 border-b border-gray-200 bg-gray-50">
+      <Card className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm">
+        <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 p-6">
           <div>
-            <CardTitle className="font-sans font-bold text-black text-lg">Top Performing Courses</CardTitle>
+            <CardTitle className="font-sans font-bold text-[#0B1A44] text-lg">Top Performing Courses</CardTitle>
             <CardDescription>Highest enrollment counts</CardDescription>
           </div>
-          <Button variant="outline" size="sm" className="rounded-lg border-gray-200 hover:bg-gray-50 hover:text-[#0052CC] text-sm font-semibold" asChild>
+          <Button variant="outline" size="sm" className="rounded-lg border-[#0B1A44]/10 hover:bg-[#F1F5FB] hover:text-[#0052CC] text-sm font-semibold" asChild>
             <Link href="/admin/courses">View All Courses</Link>
           </Button>
         </CardHeader>
         <CardContent className="p-0">
           {topCourses.length === 0 ? (
-            <div className="text-center py-12 text-gray-600">
+            <div className="text-center py-12 text-[#3D4A68]">
               <BookOpen className="h-12 w-12 mx-auto mb-3 opacity-20" />
               <p>No courses published yet</p>
             </div>
@@ -266,7 +266,7 @@ export default function AdminDashboardPage() {
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
-                  <TableRow className="border-gray-200 hover:bg-transparent">
+                  <TableRow className="border-[#0B1A44]/10 hover:bg-transparent">
                     <TableHead className="pl-6">Course</TableHead>
                     <TableHead className="text-right">Enrollments</TableHead>
                     <TableHead className="text-right">Rating</TableHead>
@@ -275,7 +275,7 @@ export default function AdminDashboardPage() {
                 </TableHeader>
                 <TableBody>
                   {topCourses.map((course: Course) => (
-                    <TableRow key={course._id} className="border-gray-200 hover:bg-gray-50">
+                    <TableRow key={course._id} className="border-[#0B1A44]/10 hover:bg-[#F1F5FB]">
                       <TableCell className="pl-6 py-4">
                         <div className="flex items-center gap-4">
                           <CourseTableThumbnail course={course} />

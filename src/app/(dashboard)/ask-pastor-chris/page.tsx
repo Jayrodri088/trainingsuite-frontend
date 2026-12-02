@@ -26,14 +26,14 @@ function StatusBadge({ status }: { status: PastorChrisQuestion["status"] }) {
   }
   if (status === "dismissed") {
     return (
-      <Badge variant="outline" className="gap-1 text-gray-500 border-gray-200">
+      <Badge variant="outline" className="gap-1 text-[#5A6780] border-[#0B1A44]/10">
         <XCircle className="h-3 w-3" />
         <T>Dismissed</T>
       </Badge>
     );
   }
   return (
-    <Badge className="gap-1 bg-amber-100 text-amber-700 border-amber-200 hover:bg-amber-100">
+    <Badge className="gap-1 border-0 bg-[#FFC42E] text-[#0B1A44] hover:bg-[#FFC42E]">
       <Clock className="h-3 w-3" />
       <T>Pending</T>
     </Badge>
@@ -45,14 +45,14 @@ function QuestionCard({ q }: { q: PastorChrisQuestion }) {
   const { t } = useT();
 
   return (
-    <Card className="rounded-xl border-gray-200 shadow-sm">
+    <Card className="rounded-xl border-[#0B1A44]/10 shadow-sm">
       <CardContent className="p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 min-w-0">
-            <p className="font-sans text-sm font-medium text-gray-900 leading-relaxed">
+            <p className="font-sans text-sm font-medium text-[#0B1A44] leading-relaxed">
               {q.question}
             </p>
-            <p className="text-xs text-gray-400 mt-1">
+            <p className="text-xs text-[#5A6780] mt-1">
               {formatDistanceToNow(new Date(q.createdAt), { addSuffix: true })}
             </p>
           </div>
@@ -83,12 +83,12 @@ function QuestionCard({ q }: { q: PastorChrisQuestion }) {
                 <p className="text-xs font-semibold text-[#0052CC] mb-2">
                   {t("Pastor Chris")}
                   {q.answeredAt && (
-                    <span className="font-normal text-gray-400 ml-2">
+                    <span className="font-normal text-[#5A6780] ml-2">
                       · {formatDistanceToNow(new Date(q.answeredAt), { addSuffix: true })}
                     </span>
                   )}
                 </p>
-                <p className="font-sans text-sm text-gray-800 leading-relaxed whitespace-pre-wrap">
+                <p className="font-sans text-sm text-[#0B1A44] leading-relaxed whitespace-pre-wrap">
                   {q.answer}
                 </p>
               </div>
@@ -138,21 +138,21 @@ export default function AskPastorChrisPage() {
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-sans font-bold text-black flex items-center gap-2">
+          <h1 className="text-2xl sm:text-3xl font-sans font-bold text-[#0B1A44] flex items-center gap-2">
             <MessageCircleQuestion className="h-7 w-7 text-[#0052CC]" />
             <T>Ask Pastor Chris</T>
           </h1>
-          <p className="font-sans text-gray-600 mt-1 text-sm">
+          <p className="font-sans text-[#3D4A68] mt-1 text-sm">
             <T>Submit questions on life and ministry directly to Pastor Chris, your mentor and life coach.</T>
           </p>
         </div>
         <Button
           onClick={() => setDialogOpen(true)}
-          className="shrink-0 bg-[#0052CC] hover:bg-[#003d99] text-white font-bold rounded-lg"
+          className="shrink-0 bg-[#0052CC] hover:bg-[#003D99] text-white font-bold rounded-lg"
         >
           <Send className="h-4 w-4 mr-2" />
           <T>Ask a Question</T>
@@ -162,22 +162,22 @@ export default function AskPastorChrisPage() {
       {/* Stats */}
       {questions.length > 0 && (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <Card className="rounded-xl border-gray-200">
+          <Card className="rounded-xl border-[#0B1A44]/10">
             <CardContent className="p-4">
-              <p className="text-2xl font-bold text-black">{questions.length}</p>
-              <p className="text-xs text-gray-500 font-sans mt-0.5"><T>Questions Asked</T></p>
+              <p className="text-2xl font-bold text-[#0B1A44]">{questions.length}</p>
+              <p className="text-xs text-[#5A6780] font-sans mt-0.5"><T>Questions Asked</T></p>
             </CardContent>
           </Card>
-          <Card className="rounded-xl border-gray-200">
+          <Card className="rounded-xl border-[#0B1A44]/10">
             <CardContent className="p-4">
-              <p className="text-2xl font-bold text-amber-600">{pendingCount}</p>
-              <p className="text-xs text-gray-500 font-sans mt-0.5"><T>Awaiting Answer</T></p>
+              <p className="text-2xl font-bold text-[#0052CC]">{pendingCount}</p>
+              <p className="text-xs text-[#5A6780] font-sans mt-0.5"><T>Awaiting Answer</T></p>
             </CardContent>
           </Card>
-          <Card className="rounded-xl border-gray-200 col-span-2 sm:col-span-1">
+          <Card className="rounded-xl border-[#0B1A44]/10 col-span-2 sm:col-span-1">
             <CardContent className="p-4">
               <p className="text-2xl font-bold text-green-600">{answeredCount}</p>
-              <p className="text-xs text-gray-500 font-sans mt-0.5"><T>Answered</T></p>
+              <p className="text-xs text-[#5A6780] font-sans mt-0.5"><T>Answered</T></p>
             </CardContent>
           </Card>
         </div>
@@ -187,22 +187,22 @@ export default function AskPastorChrisPage() {
       {isLoading ? (
         <div className="space-y-3">
           {[...Array(3)].map((_, i) => (
-            <div key={i} className="h-24 rounded-xl bg-gray-100 animate-pulse" />
+            <div key={i} className="h-24 rounded-xl bg-[#F1F5FB] animate-pulse" />
           ))}
         </div>
       ) : questions.length === 0 ? (
-        <Card className="rounded-xl border-gray-200 border-dashed">
+        <Card className="rounded-xl border-[#0B1A44]/10 border-dashed">
           <CardContent className="py-16 text-center">
-            <MessageCircleQuestion className="h-12 w-12 text-gray-300 mx-auto mb-4" />
-            <h3 className="font-sans font-bold text-gray-700 text-lg mb-1">
+            <MessageCircleQuestion className="h-12 w-12 text-[#0052CC] mx-auto mb-4" />
+            <h3 className="font-sans font-bold text-[#3D4A68] text-lg mb-1">
               <T>No questions yet</T>
             </h3>
-            <p className="text-sm text-gray-500 max-w-sm mx-auto mb-6">
-              <T>Have a question about life or ministry? Ask Pastor Chris — your mentor and life coach.</T>
+            <p className="text-sm text-[#5A6780] max-w-sm mx-auto mb-6">
+              <T>Have a question about life or ministry? Ask Pastor Chris, your mentor and life coach.</T>
             </p>
             <Button
               onClick={() => setDialogOpen(true)}
-              className="bg-[#0052CC] hover:bg-[#003d99] text-white font-bold rounded-lg"
+              className="bg-[#0052CC] hover:bg-[#003D99] text-white font-bold rounded-lg"
             >
               <Send className="h-4 w-4 mr-2" />
               <T>Ask Your First Question</T>
@@ -221,7 +221,7 @@ export default function AskPastorChrisPage() {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="sm:max-w-lg rounded-xl">
           <DialogHeader>
-            <DialogTitle className="font-sans font-bold text-black flex items-center gap-2">
+            <DialogTitle className="font-sans font-bold text-[#0B1A44] flex items-center gap-2">
               <MessageCircleQuestion className="h-5 w-5 text-[#0052CC]" />
               <T>Ask Pastor Chris</T>
             </DialogTitle>
@@ -242,11 +242,11 @@ export default function AskPastorChrisPage() {
                   onChange={(e) => setQuestion(e.target.value)}
                   rows={5}
                   maxLength={2000}
-                  className="rounded-lg border-gray-200 resize-none font-sans text-sm"
+                  className="rounded-lg border-[#0B1A44]/10 resize-none font-sans text-sm"
                 />
                 <p className={cn(
                   "text-xs text-right",
-                  question.length > 1800 ? "text-red-500" : "text-gray-400"
+                  question.length > 1800 ? "text-red-500" : "text-[#5A6780]"
                 )}>
                   {question.length} / 2000
                 </p>
@@ -257,14 +257,14 @@ export default function AskPastorChrisPage() {
                 type="button"
                 variant="outline"
                 onClick={() => { setDialogOpen(false); setQuestion(""); }}
-                className="rounded-lg border-gray-200"
+                className="rounded-lg border-[#0B1A44]/10"
               >
                 <T>Cancel</T>
               </Button>
               <Button
                 type="submit"
                 disabled={submitMutation.isPending || question.trim().length < 10}
-                className="bg-[#0052CC] hover:bg-[#003d99] text-white font-bold rounded-lg"
+                className="bg-[#0052CC] hover:bg-[#003D99] text-white font-bold rounded-lg"
               >
                 {submitMutation.isPending ? (
                   <T>Submitting...</T>

@@ -64,9 +64,9 @@ export default function LoginPage() {
 
   return (
     <div className="space-y-8">
-      <div className="space-y-2 text-center">
+      <div className="space-y-2">
         <h1 className="font-sans text-2xl sm:text-3xl font-bold tracking-tight text-black"><T>Missionary Login</T></h1>
-        <p className="text-gray-600 text-sm">
+        <p className="text-base text-gray-600">
           <T>Enter your ministry credentials to access the portal.</T>
         </p>
       </div>
@@ -161,7 +161,7 @@ export default function LoginPage() {
         </form>
       </Form>
 
-      <p className="text-center text-sm text-gray-600 pt-4">
+      <p className="text-base text-gray-600">
         <T>Not yet registered?</T>{" "}
         <Link href="/register" className="text-[#0052CC] hover:underline font-semibold">
           <T>Apply Here</T>

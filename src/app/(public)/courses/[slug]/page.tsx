@@ -27,7 +27,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { PageLoader } from "@/components/ui/page-loader";
-import { CourseCardPublicSkeleton } from "@/components/courses/course-card-public";
+import { CourseCardPublic, CourseCardPublicSkeleton, CourseCoverFallback } from "@/components/courses/course-card-public";
 import { CourseDiscussionsTab } from "@/components/courses/course-discussions-tab";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -47,6 +47,7 @@ import { paymentsApi } from "@/lib/api/payments";
 import { cn, coursePlaceholderGradientClass, normalizeUploadUrl } from "@/lib/utils";
 import type { Course, Module, Lesson, Rating } from "@/types";
 import { T, usePageTranslation, useT } from "@/components/t";
+import { siteFonts } from "@/lib/fonts";
 
 function lessonLooksLikeVideo(lesson: Lesson): boolean {
   if (lesson.type === "text") return false;
@@ -81,7 +82,7 @@ function LessonItem({ lesson, isLocked }: { lesson: Lesson; isLocked: boolean })
   return (
     <div className="flex items-center justify-between py-2 px-3 rounded hover:bg-muted/50">
       <div className="flex items-center gap-3">
-        <div className="text-gray-500">{getIcon()}</div>
+        <div className="text-[#5A6780]">{getIcon()}</div>
         <span className="text-sm">{t(lesson.title)}</span>
         {lesson.isFree && (
           <Badge variant="outline" className="text-xs">
@@ -89,7 +90,7 @@ function LessonItem({ lesson, isLocked }: { lesson: Lesson; isLocked: boolean })
           </Badge>
         )}
       </div>
-      <div className="flex items-center gap-2 text-gray-500">
+      <div className="flex items-center gap-2 text-[#5A6780]">
         {lesson.duration && lesson.duration > 0 && (
           <span className="text-xs">{lesson.duration} <T>min</T></span>
         )}
@@ -105,16 +106,16 @@ function ModuleAccordion({ module, index, isEnrolled }: { module: Module; index:
   const totalDuration = lessons.reduce((acc, lesson) => acc + (lesson.duration || 0), 0);
 
   return (
-    <AccordionItem value={module._id} className="border rounded-lg px-4">
+    <AccordionItem value={module._id} className="!rounded-xl border-0 !bg-[#F5F8FC] !px-4 transition-colors duration-150 hover:!bg-[#EEF3FA] data-[state=open]:!bg-[#EEF3FA]">
       <AccordionTrigger className="items-center hover:no-underline py-4">
-        <div className="flex flex-1 items-center justify-between gap-4 text-left">
+        <div className="flex flex-1 flex-col gap-1 text-left sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <div className="flex min-w-0 items-center gap-4">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary text-sm font-medium">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-sm font-semibold text-[#0052CC]">
               {index + 1}
             </div>
-            <h4 className="truncate font-medium text-sm">{t(module.title)}</h4>
+            <h4 className="text-[15px] font-semibold text-[#0B1A44] [font-family:inherit]">{t(module.title)}</h4>
           </div>
-          <div className="shrink-0 text-right text-xs text-gray-600">
+          <div className="ml-12 shrink-0 text-sm text-[#5A6780] sm:ml-0 sm:text-right">
             {lessons.length} {lessons.length === 1 ? <T>lesson</T> : <T>lessons</T>}
             {totalDuration > 0 ? ` • ${totalDuration} min` : ""}
           </div>
@@ -131,7 +132,7 @@ function ModuleAccordion({ module, index, isEnrolled }: { module: Module; index:
               />
             ))
           ) : (
-            <p className="py-2 text-sm text-gray-500"><T>Lessons coming soon.</T></p>
+            <p className="py-2 text-sm text-[#5A6780]"><T>Lessons coming soon.</T></p>
           )}
         </div>
       </AccordionContent>
@@ -144,7 +145,7 @@ function RatingBar({ rating, percentage }: { rating: number; percentage: number 
     <div className="flex items-center gap-2">
       <span className="text-sm w-12">{rating} <T>star</T></span>
       <Progress value={percentage} className="h-2 flex-1" />
-      <span className="text-sm text-gray-600 w-10">{percentage}%</span>
+      <span className="text-sm text-[#3D4A68] w-10">{percentage}%</span>
     </div>
   );
 }
@@ -172,14 +173,14 @@ function StarRatingInput({
         <button
           key={star}
           type="button"
-          className="focus:outline-none transition-transform hover:scale-110"
+          className="focus:outline-none transition-transform"
           onMouseEnter={() => setHoverValue(star)}
           onClick={() => onChange(star)}
         >
           <Star
             className={`${sizeClasses[size]} cursor-pointer transition-colors ${star <= (hoverValue || value)
               ? "fill-amber-500 text-amber-500"
-              : "text-gray-300 hover:text-amber-300"
+              : "text-[#5A6780] hover:text-amber-300"
               }`}
           />
         </button>
@@ -245,13 +246,13 @@ function ReviewForm({
               key={i}
               className={`h-5 w-5 ${i < existingReview.rating
                 ? "fill-amber-500 text-amber-500"
-                : "text-gray-300"
+                : "text-[#5A6780]"
                 }`}
             />
           ))}
         </div>
         {existingReview.review && (
-          <p className="text-sm text-gray-600">{existingReview.review}</p>
+          <p className="text-sm text-[#3D4A68]">{existingReview.review}</p>
         )}
       </div>
     );
@@ -263,11 +264,11 @@ function ReviewForm({
         {existingReview ? <T>Update your review</T> : <T>Leave a review</T>}
       </h4>
       <div className="mb-4">
-        <p className="text-sm text-gray-600 mb-2"><T>Your rating</T></p>
+        <p className="text-sm text-[#3D4A68] mb-2"><T>Your rating</T></p>
         <StarRatingInput value={rating} onChange={setRating} />
       </div>
       <div className="mb-4">
-        <p className="text-sm text-gray-600 mb-2"><T>Your review (optional)</T></p>
+        <p className="text-sm text-[#3D4A68] mb-2"><T>Your review (optional)</T></p>
         <Textarea
           value={review}
           onChange={(e) => setReview(e.target.value)}
@@ -479,14 +480,14 @@ export default function CourseDetailPage({
   ]);
 
   if (courseLoading || curriculumLoading) {
-    return <PageLoader />;
+    return <PageLoader padded />;
   }
 
   if (courseError || !course?._id || !course.title) {
     return (
       <div className="container max-w-6xl py-12 sm:py-16 px-4 sm:px-6 text-center">
         <h1 className="text-xl sm:text-2xl font-bold"><T>Course not found</T></h1>
-        <p className="text-sm sm:text-base text-gray-600 mt-2">
+        <p className="text-sm sm:text-base text-[#3D4A68] mt-2">
           <T>The course you are looking for does not exist or has been removed.</T>
         </p>
         <Button className="mt-4 sm:mt-6" onClick={() => router.push("/courses")}>
@@ -553,88 +554,84 @@ export default function CourseDetailPage({
   const totalVideoMinutes = videoLessons.reduce((acc, lesson) => acc + (lesson.duration || 0), 0);
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Dark hero section – sharp structure: radius, spacing, clear hierarchy */}
-      <div className="bg-linear-to-b from-slate-900 via-slate-800 to-slate-900 text-white border-b border-white/10">
-        <div className="container max-w-6xl py-8 sm:py-12 px-4 sm:px-6">
-          <div className="grid lg:grid-cols-3 gap-8 lg:gap-10">
-            <div className="lg:col-span-2 order-1 lg:order-1 space-y-5">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="rounded-lg text-slate-200 hover:text-white hover:bg-white/10 border border-white/20 hover:border-white/30 h-9 px-3"
-                onClick={() => router.push("/courses")}
-              >
-                <ArrowLeft className="h-4 w-4 mr-2" />
-                <T>All Courses</T>
-              </Button>
-
-              <div className="flex flex-wrap items-center gap-2">
-                {(course.price == null || course.price === 0 || course.isFree) ? (
-                  <Badge className="rounded-[9999px] bg-emerald-600 text-white border-0">
-                    <T>Free</T>
-                  </Badge>
-                ) : (
-                  <Badge className="rounded-[9999px] bg-amber-600 text-white border-0">
-                    {course.currency === "USD" && "$"}
-                    {typeof course.price === "number" ? course.price.toFixed(0) : course.price}
-                  </Badge>
-                )}
+    <div className={`${siteFonts} dash min-h-screen bg-[#F1F5FB]`}>
+      {/* Hero */}
+      <div className="bg-[#00329C] text-white">
+        <div className="site-wrap py-8 lg:py-16">
+          <div className="grid gap-8 lg:grid-cols-3 lg:items-start lg:gap-12">
+            <div className="order-1 space-y-5 lg:col-span-2 lg:order-1">
+              <nav aria-label={t("Breadcrumb")} className="flex flex-wrap items-center gap-1.5 text-sm text-white/70">
+                <Link href="/courses" className="inline-flex min-h-10 items-center gap-1.5 rounded-md transition-colors duration-150 hover:text-white">
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  <T>All Courses</T>
+                </Link>
                 {course.category && typeof course.category === "object" && (
-                  <Badge variant="outline" className="rounded-[9999px] border-slate-400 text-slate-200">
-                    {t(course.category.name)}
-                  </Badge>
+                  <>
+                    <ChevronRight className="h-3.5 w-3.5 text-white/40" aria-hidden="true" />
+                    <span className="text-white/90">{t(course.category.name)}</span>
+                  </>
                 )}
                 {isEnrolled && (
-<Badge className={`rounded-[9999px] ${isCompleted ? "bg-green-600" : "bg-primary"} text-white`}>
-                  {isCompleted ? <T>Completed</T> : <>{enrollmentProgress}% <T>Complete</T></>}
-                  </Badge>
+                  <span className={`ml-2 rounded-full px-2.5 py-0.5 text-xs font-semibold ${isCompleted ? "bg-green-600 text-white" : "bg-white/15 text-white"}`}>
+                    {isCompleted ? <T>Completed</T> : <>{enrollmentProgress}% <T>Complete</T></>}
+                  </span>
                 )}
-              </div>
+              </nav>
 
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white">
+              <h1 className="display text-[clamp(36px,4.4vw,64px)] text-white">
                 {t(course.title)}
               </h1>
 
-              <p className="text-slate-200 text-base sm:text-lg leading-relaxed max-w-2xl">
+              <p className="max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg">
                 {t(course.description || "")}
               </p>
 
-              <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-sm">
-                <div className="flex items-center gap-1.5 text-amber-400">
-                  <Star className="h-4 w-4 fill-current" />
-                  <span className="font-semibold text-white">{course.rating?.toFixed(1) || "N/A"}</span>
-                  <span className="text-slate-300">({course.ratingCount || 0} <T>ratings</T>)</span>
-                </div>
-                <div className="flex items-center gap-1.5 text-slate-200">
-                  <Users className="h-4 w-4" />
-                  <span>{(course.enrollmentCount || 0).toLocaleString()} <T>students</T></span>
-                </div>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1 text-sm text-white/75 [&_svg]:h-4 [&_svg]:w-4 [&_svg]:text-white/60">
+                <span className="rounded-full bg-[#FFC42E] px-2.5 py-0.5 text-xs font-semibold text-[#0B1A44]">
+                  {(course.price == null || course.price === 0 || course.isFree)
+                    ? <T>Free</T>
+                    : <>{course.currency === "USD" && "$"}{typeof course.price === "number" ? course.price.toFixed(0) : course.price}</>}
+                </span>
+                {(course.ratingCount || 0) > 0 && (
+                  <span className="flex items-center gap-1.5">
+                    <Star className="!fill-[#FFC42E] !text-[#FFC42E]" aria-hidden="true" />
+                    <span className="font-semibold text-white">{course.rating?.toFixed(1)}</span>
+                    <span>({course.ratingCount} <T>ratings</T>)</span>
+                  </span>
+                )}
+                <span className="flex items-center gap-1.5">
+                  <Users aria-hidden="true" />
+                  {(course.enrollmentCount || 0).toLocaleString()} <T>students</T>
+                </span>
                 {course.language && (
-                  <div className="flex items-center gap-1.5 text-slate-200">
-                    <Globe className="h-4 w-4" />
-                    <span>{course.language}</span>
-                  </div>
+                  <span className="flex items-center gap-1.5">
+                    <Globe aria-hidden="true" />
+                    {course.language.toUpperCase()}
+                  </span>
                 )}
                 {course.updatedAt && (
-                  <div className="flex items-center gap-1.5 text-slate-200">
-                    <Calendar className="h-4 w-4" />
-                    <span><T>Updated</T> {new Date(course.updatedAt).toLocaleDateString()}</span>
-                  </div>
+                  <span className="flex items-center gap-1.5">
+                    <Calendar aria-hidden="true" />
+                    <T>Updated</T> {new Date(course.updatedAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}
+                  </span>
                 )}
               </div>
             </div>
 
             {/* Enrollment Card – rounded corners, clear border */}
             <div className="lg:row-span-2 order-2 lg:order-2">
-              <Card className="lg:sticky lg:top-24 rounded-xl border border-white/20 bg-slate-800/90 shadow-xl overflow-hidden">
+              {/* Stacked deck: two offset sheets fan up and to the right behind the card, each lit a step dimmer. */}
+              <div className="relative isolate mr-4 mt-4 lg:sticky lg:top-24">
+                <div className="absolute inset-0 -z-20 translate-x-4 -translate-y-4 rounded-2xl bg-[#3B6BD6]/45 shadow-[0_18px_40px_rgb(0_14_60/0.25)]" aria-hidden="true" />
+                <div className="absolute inset-0 -z-10 translate-x-2 -translate-y-2 rounded-2xl bg-[#6F95E6]/70 shadow-[0_18px_40px_rgb(0_14_60/0.25)]" aria-hidden="true" />
+              <Card className="gap-0 overflow-hidden rounded-2xl border-0 bg-white py-0 text-[#0B1A44] shadow-[0_1px_2px_rgb(0_14_60/0.2),0_12px_24px_-6px_rgb(0_14_60/0.35),0_40px_80px_-20px_rgb(0_14_60/0.55)]">
                 <div
                   className={cn(
-                    "aspect-video rounded-t-xl relative overflow-hidden",
+                    "relative aspect-video overflow-hidden",
                     coursePlaceholderGradientClass(course._id)
                   )}
                 >
-                  {heroThumbnailSrc && !heroThumbFailed && (
+                  {heroThumbnailSrc && !heroThumbFailed ? (
                     <Image
                       src={heroThumbnailSrc}
                       alt={t(course.title)}
@@ -643,35 +640,48 @@ export default function CourseDetailPage({
                       sizes="(min-width: 1024px) 33vw, 100vw"
                       onError={() => setHeroThumbFailed(true)}
                     />
+                  ) : (
+                    <CourseCoverFallback seed={course._id || course.title} />
                   )}
                 </div>
-                <CardContent className="p-6 bg-slate-800/95">
+                <CardContent className="p-6">
                   {isEnrolled ? (
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
                         <Badge className={`rounded-[9999px] ${isCompleted ? "bg-green-600" : "bg-primary"} text-white`}>
                           {isCompleted ? <T>Completed</T> : <T>In Progress</T>}
                         </Badge>
-                        <span className="text-sm text-slate-200">
+                        <span className="text-sm text-[#3D4A68]">
                           {enrollmentProgress}% <T>complete</T>
                         </span>
                       </div>
 
-                      <div className="w-full bg-slate-700 rounded-[9999px] h-2 overflow-hidden">
+                      <div className="w-full bg-[#E3EAF5] rounded-[9999px] h-2 overflow-hidden">
                         <div
-                          className="h-2 rounded-[9999px] bg-primary transition-all"
+                          className="h-2 rounded-[9999px] bg-[#0052CC] transition-[width]"
                           style={{ width: `${Math.min(enrollmentProgress, 100)}%` }}
                         />
                       </div>
 
-                      <Button size="lg" className="w-full rounded-lg" onClick={handleGoToLearning}>
+                      <Button size="lg" className="h-12 w-full rounded-lg bg-[#FFC42E] text-base font-semibold text-[#0B1A44] hover:bg-[#FFD35C]" onClick={handleGoToLearning}>
                         {isCompleted ? <T>Review Course</T> : <T>Continue Learning</T>}
                       </Button>
                     </div>
                   ) : (
+                    <>
+                    <div className="mb-4 flex items-baseline justify-between gap-3">
+                      <span className="display text-[32px] text-[#0B1A44]">
+                        {(course.price != null && course.price > 0 && !course.isFree)
+                          ? (course.currency === "USD" ? `$${course.price}` : `${course.price} ${course.currency || ""}`)
+                          : t("Free")}
+                      </span>
+                      <span className="text-sm text-[#5A6780]">
+                        {(course.price != null && course.price > 0 && !course.isFree) ? <T>One-time payment</T> : <T>No payment needed</T>}
+                      </span>
+                    </div>
                     <Button
                       size="lg"
-                      className="w-full mb-3 rounded-lg"
+                      className="h-12 w-full rounded-lg bg-[#FFC42E] text-base font-semibold text-[#0B1A44] hover:bg-[#FFD35C]"
                       onClick={handleEnroll}
                       disabled={enrollMutation.isPending || initializePaymentMutation.isPending}
                     >
@@ -680,14 +690,15 @@ export default function CourseDetailPage({
                         ? (course.currency === "USD" ? t("Buy") + ` $${course.price}` : `${course.price} ${course.currency || ""}`)
                         : t("Start Training")}
                     </Button>
+                    </>
                   )}
 
-                  <div className="mt-6 pt-4 border-t border-white/10 space-y-3">
-                    <h4 className="font-semibold text-sm text-white"><T>This course includes:</T></h4>
-                    <ul className="space-y-2.5 text-sm text-slate-200">
+                  <div className="mt-6 space-y-3 border-t border-[#0B1A44]/[0.06] pt-5">
+                    <h4 className="text-sm font-semibold text-[#0B1A44] [font-family:inherit]"><T>This course includes</T></h4>
+                    <ul className="space-y-2.5 text-sm text-[#3D4A68] [&>li]:gap-3 [&>li>svg]:box-content [&>li>svg]:rounded-lg [&>li>svg]:bg-[#F1F5FB] [&>li>svg]:p-1.5">
                       {hasVideoLessons ? (
                         <li className="flex items-center gap-2">
-                          <Video className="h-4 w-4 shrink-0 text-slate-300" />
+                          <Video className="h-4 w-4 shrink-0 text-[#0052CC]" />
                           <span>
                             {totalVideoMinutes > 0 ? (
                               <>{totalVideoMinutes} <T>min of video</T></>
@@ -696,58 +707,62 @@ export default function CourseDetailPage({
                             )}
                           </span>
                         </li>
-                      ) : totalLessons > 0 ? (
-                        <li className="flex items-center gap-2">
-                          <ScrollText className="h-4 w-4 shrink-0 text-slate-300" />
-                          <span><T>Written lessons</T></span>
-                        </li>
                       ) : null}
                       <li className="flex items-center gap-2">
-                        <BookOpen className="h-4 w-4 shrink-0 text-slate-300" />
-                        <span>{totalLessons} <T>lessons</T></span>
+                        {hasVideoLessons ? <BookOpen className="h-4 w-4 shrink-0 text-[#0052CC]" /> : <ScrollText className="h-4 w-4 shrink-0 text-[#0052CC]" />}
+                        <span>
+                          {totalLessons}{" "}
+                          {hasVideoLessons
+                            ? (totalLessons === 1 ? <T>lesson</T> : <T>lessons</T>)
+                            : (totalLessons === 1 ? <T>written lesson</T> : <T>written lessons</T>)}
+                        </span>
                       </li>
                       {hasDownloadableResources && (
                         <li className="flex items-center gap-2">
-                          <FileText className="h-4 w-4 shrink-0 text-slate-300" />
+                          <FileText className="h-4 w-4 shrink-0 text-[#0052CC]" />
                           <span><T>Downloadable resources</T></span>
                         </li>
                       )}
                       <li className="flex items-center gap-2">
-                        <Award className="h-4 w-4 shrink-0 text-slate-300" />
+                        <Award className="h-4 w-4 shrink-0 text-[#0052CC]" />
                         <span><T>Digital badge and certificate</T></span>
                       </li>
                       <li className="flex items-center gap-2">
-                        <Clock className="h-4 w-4 shrink-0 text-slate-300" />
+                        <Clock className="h-4 w-4 shrink-0 text-[#0052CC]" />
                         <span><T>Full lifetime access</T></span>
                       </li>
                     </ul>
                   </div>
                 </CardContent>
               </Card>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
       {/* Course Content */}
-      <div className="container max-w-6xl py-6 sm:py-8 px-4 sm:px-6 bg-background">
+      <div className="site-wrap py-8 lg:py-16">
         <div className="grid lg:grid-cols-3 gap-6 lg:gap-8">
           <div className="lg:col-span-2">
             <Tabs defaultValue="curriculum" className="w-full">
-              <TabsList className="mb-4 sm:mb-6 w-full justify-start overflow-x-auto flex-nowrap gap-1 sm:gap-2 h-auto p-1 rounded-lg bg-gray-100 border border-gray-200">
-                <TabsTrigger value="curriculum" className="shrink-0 text-xs sm:text-sm px-2 sm:px-3"><T>Curriculum</T></TabsTrigger>
-                <TabsTrigger value="overview" className="shrink-0 text-xs sm:text-sm px-2 sm:px-3"><T>Overview</T></TabsTrigger>
-                <TabsTrigger value="reviews" className="shrink-0 text-xs sm:text-sm px-2 sm:px-3"><T>Reviews</T></TabsTrigger>
-                <TabsTrigger value="discussions" className="shrink-0 text-xs sm:text-sm px-2 sm:px-3"><T>Discussions</T></TabsTrigger>
+              <TabsList className="tabs-underline mb-6 w-full justify-start overflow-x-auto flex-nowrap">
+                <TabsTrigger value="curriculum"><T>Curriculum</T></TabsTrigger>
+                <TabsTrigger value="overview"><T>Overview</T></TabsTrigger>
+                <TabsTrigger value="reviews"><T>Reviews</T></TabsTrigger>
+                <TabsTrigger value="discussions"><T>Discussions</T></TabsTrigger>
               </TabsList>
 
               <TabsContent value="curriculum" className="mt-0">
                 <Card>
                   <CardHeader className="pb-4 px-4 sm:px-6">
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                      <CardTitle className="text-base sm:text-lg"><T>Course Content</T></CardTitle>
-                      <p className="text-xs sm:text-sm text-gray-600">
-                        {visibleModules.length} <T>modules</T> &bull; {totalLessons} <T>lessons</T>{totalDuration > 0 ? ` • ${totalDuration} min` : ""}
+                    <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
+                      <CardTitle className="text-lg"><T>Course content</T></CardTitle>
+                      <p className="text-sm text-[#5A6780]">
+                        {visibleModules.length} {visibleModules.length === 1 ? <T>module</T> : <T>modules</T>}
+                        <span className="mx-2 text-[#0B1A44]/25" aria-hidden="true">/</span>
+                        {totalLessons} {totalLessons === 1 ? <T>lesson</T> : <T>lessons</T>}
+                        {totalDuration > 0 && <><span className="mx-2 text-[#0B1A44]/25" aria-hidden="true">/</span>{totalDuration} min</>}
                       </p>
                     </div>
                   </CardHeader>
@@ -764,7 +779,7 @@ export default function CourseDetailPage({
                         ))}
                       </Accordion>
                     ) : (
-                      <p className="text-center py-8 text-gray-600">
+                      <p className="text-center py-8 text-[#3D4A68]">
                         <T>Curriculum coming soon.</T>
                       </p>
                     )}
@@ -804,7 +819,7 @@ export default function CourseDetailPage({
                         ))}
                       </ul>
                     ) : (
-                      <p className="text-gray-600"><T>No course outcomes specified.</T></p>
+                      <p className="text-[#3D4A68]"><T>No course outcomes specified.</T></p>
                     )}
 
                     {course.skills && course.skills.length > 0 && (
@@ -817,16 +832,16 @@ export default function CourseDetailPage({
                     )}
 
                     {course.ministryApplication && (
-                      <div className="mt-8 rounded-xl border border-blue-100 bg-blue-50/70 p-5">
-                        <h3 className="mb-2 font-semibold text-slate-900"><T>How this applies to your ministry</T></h3>
-                        <p className="text-sm leading-6 text-slate-700">{t(course.ministryApplication)}</p>
+                      <div className="mt-8 rounded-2xl bg-white p-6">
+                        <h3 className="mb-2 font-semibold text-[#0B1A44]"><T>How this applies to your ministry</T></h3>
+                        <p className="text-sm leading-6 text-[#3D4A68]">{t(course.ministryApplication)}</p>
                       </div>
                     )}
 
                     {(course.badgeName || course.badgeImage) && (
-                      <div className="mt-8 flex items-center gap-4 rounded-xl border border-amber-200 bg-amber-50/70 p-4">
+                      <div className="mt-8 flex items-center gap-4 rounded-2xl bg-white p-6">
                         {course.badgeImage ? <Image src={normalizeUploadUrl(course.badgeImage)!} alt="" width={64} height={64} className="h-16 w-16 rounded-full object-cover" /> : <div className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 text-amber-700"><Award className="h-8 w-8" /></div>}
-                        <div><p className="text-xs font-semibold uppercase tracking-wide text-amber-700"><T>Completion badge</T></p><h3 className="font-bold text-slate-900">{course.badgeName || `${course.title} Graduate`}</h3>{course.badgeDescription && <p className="mt-1 text-sm text-slate-600">{t(course.badgeDescription)}</p>}</div>
+                        <div><p className="text-[13px] font-medium text-[#0052CC]"><T>Completion badge</T></p><h3 className="font-bold text-[#0B1A44]">{course.badgeName || `${course.title} Graduate`}</h3>{course.badgeDescription && <p className="mt-1 text-sm text-[#3D4A68]">{t(course.badgeDescription)}</p>}</div>
                       </div>
                     )}
 
@@ -836,7 +851,7 @@ export default function CourseDetailPage({
                         <ul className="space-y-2">
                           {course.requirements.map((req: string, index: number) => (
                             <li key={index} className="flex items-start gap-2">
-                              <ChevronRight className="h-5 w-5 text-gray-500 shrink-0" />
+                              <ChevronRight className="h-5 w-5 text-[#5A6780] shrink-0" />
                               <span className="text-sm">{t(req)}</span>
                             </li>
                           ))}
@@ -865,12 +880,12 @@ export default function CourseDetailPage({
                               key={i}
                               className={`h-5 w-5 ${i < Math.round(course.rating || 0)
                                 ? "fill-amber-500 text-amber-500"
-                                : "text-gray-300"
+                                : "text-[#5A6780]"
                                 }`}
                             />
                           ))}
                         </div>
-                        <p className="text-sm text-gray-600">
+                        <p className="text-sm text-[#3D4A68]">
                           <T>Based on</T> {course.ratingCount || 0} <T>reviews</T>
                         </p>
                       </div>
@@ -893,7 +908,7 @@ export default function CourseDetailPage({
                         />
                       ) : isAuthenticated ? (
                         <div className="bg-muted/50 rounded-lg p-4 text-center">
-                          <p className="text-gray-600 mb-3">
+                          <p className="text-[#3D4A68] mb-3">
                             <T>Enroll in this course to leave a review</T>
                           </p>
                           <Button onClick={handleEnroll}>
@@ -902,7 +917,7 @@ export default function CourseDetailPage({
                         </div>
                       ) : (
                         <div className="bg-muted/50 rounded-lg p-4 text-center">
-                          <p className="text-gray-600 mb-3">
+                          <p className="text-[#3D4A68] mb-3">
                             <T>Sign in to leave a review</T>
                           </p>
                           <Button asChild>
@@ -928,7 +943,7 @@ export default function CourseDetailPage({
                                 <div className="flex-1">
                                   <div className="flex items-center justify-between">
                                     <h4 className="font-medium">{rating.user?.name || t("Anonymous")}</h4>
-                                    <span className="text-sm text-gray-600">
+                                    <span className="text-sm text-[#3D4A68]">
                                       {new Date(rating.createdAt).toLocaleDateString()}
                                     </span>
                                   </div>
@@ -938,13 +953,13 @@ export default function CourseDetailPage({
                                         key={i}
                                         className={`h-4 w-4 ${i < rating.rating
                                           ? "fill-amber-500 text-amber-500"
-                                          : "text-gray-300"
+                                          : "text-[#5A6780]"
                                           }`}
                                       />
                                     ))}
                                   </div>
                                   {rating.review && (
-                                    <p className="text-sm text-gray-600 mt-2">
+                                    <p className="text-sm text-[#3D4A68] mt-2">
                                       {rating.review}
                                     </p>
                                   )}
@@ -954,7 +969,7 @@ export default function CourseDetailPage({
                           ))}
                       </div>
                     ) : !userReview ? (
-                      <p className="text-center py-8 text-gray-600 mt-6">
+                      <p className="text-center py-8 text-[#3D4A68] mt-6">
                         <T>No reviews yet. Be the first to review this course!</T>
                       </p>
                     ) : null}
@@ -975,35 +990,6 @@ export default function CourseDetailPage({
         categoryId={course.category && typeof course.category === "object" ? course.category._id : course.category || undefined}
         currentCourseId={course._id}
       />
-    </div>
-  );
-}
-
-function RelatedCourseThumbnail({ course }: { course: Course }) {
-  const { t } = useT();
-  const src = normalizeUploadUrl(course.thumbnail);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    setFailed(false);
-  }, [src]);
-
-  return (
-    <div
-      className={cn(
-        "aspect-video rounded-t-xl relative overflow-hidden",
-        coursePlaceholderGradientClass(course._id)
-      )}
-    >
-      {src && !failed && (
-        <Image
-          src={src}
-          alt={t(course.title)}
-          fill
-          className="object-cover"
-          sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-          onError={() => setFailed(true)}
-        />
-      )}
     </div>
   );
 }
@@ -1041,37 +1027,19 @@ function RelatedCourses({
   }
 
   return (
-    <div className="border-t border-border bg-muted/30">
-      <div className="container max-w-6xl py-8 sm:py-12 px-4 sm:px-6">
-        <h2 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6"><T>Related Courses</T></h2>
+    <div>
+      <div className="site-wrap pb-12 lg:pb-20">
+        <h2 className="display mb-6 text-[clamp(24px,2.4vw,32px)] text-[#0B1A44]"><T>Related courses</T></h2>
         {isLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3, 4].map((i) => (
               <CourseCardPublicSkeleton key={i} />
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {relatedCourses.map((course: Course) => (
-              <Link key={course._id} href={`/courses/${course.slug}`}>
-                <Card className="overflow-hidden rounded-xl hover:shadow-lg transition-shadow h-full">
-                  <RelatedCourseThumbnail course={course} />
-                  <CardContent className="p-3 sm:p-4">
-                    <h3 className="font-semibold line-clamp-2 mb-2 text-sm sm:text-base">{t(course.title)}</h3>
-                    <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-600 mb-2">
-                      <div className="flex items-center gap-1">
-                        <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
-                        <span>{course.rating?.toFixed(1) || "N/A"}</span>
-                      </div>
-                      <span>•</span>
-                      <span>{course.enrollmentCount || 0} <T>students</T></span>
-                    </div>
-                    <Badge variant="secondary" className="text-xs">
-                      <T>Training Material</T>
-                    </Badge>
-                  </CardContent>
-                </Card>
-              </Link>
+              <CourseCardPublic key={course._id} course={course} languages={[]} onLight />
             ))}
           </div>
         )}

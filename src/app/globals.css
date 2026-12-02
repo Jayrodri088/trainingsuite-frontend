@@ -299,3 +299,406 @@
 .phone-field .PhoneInputCountrySelectArrow {
   opacity: 0.6;
 }
+
+/* One content width for the header, home sections and footer, so every edge lines up. */
+.site-wrap {
+  --gut: 24px;
+  width: min(100% - 2 * var(--gut), 1280px);
+  margin-inline: auto;
+}
+@media (min-width: 640px) { .site-wrap { --gut: 48px; } }
+@media (min-width: 1280px) { .site-wrap { --gut: 80px; } }
+
+.display {
+  font-family: var(--site-display), system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+/* Header nav: a soft pill fades in behind the word. No underline. */
+.site-nav-link {
+  display: inline-flex;
+  height: 40px;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: 8px;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.65);
+  transition: color 140ms cubic-bezier(0.2, 0.8, 0.2, 1), scale 90ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.site-nav-link[aria-current="page"] { color: #fff; }
+.site-nav-link:active { scale: 0.97; }
+.site-nav-link:focus-visible { outline: 2px solid #ffc42e; outline-offset: 2px; color: #fff; }
+@media (hover: hover) and (pointer: fine) {
+  .site-nav-link:hover { color: #fff; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-nav-link { transition: none; }
+  .site-nav-link:active { scale: 1; }
+}
+
+/* Live Sessions tabs: the blue pill slides between labels; the panel fades, nothing shifts. */
+.tabs-pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: 0;
+  border-radius: 6px;
+  background: #0052cc;
+  transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1), width 250ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.tabs-panel { animation: tabs-panel-in 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes tabs-panel-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .tabs-pill { transition: none; }
+  .tabs-panel { animation: none; }
+}
+
+/* Auth pages: one form look, applied here so every auth page stays in step. */
+.auth-form h1 {
+  font-family: var(--site-display), system-ui, sans-serif;
+  font-size: clamp(32px, 3vw, 44px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  color: #0b1a44;
+}
+.auth-form [data-slot="form-label"] { font-size: 14px; font-weight: 500; color: #0b1a44; }
+.auth-form input:not([type="checkbox"], [type="radio"], .PhoneInputInput),
+.auth-form button[role="combobox"],
+.auth-form .phone-field {
+  height: 48px;
+  border-radius: 8px;
+  border-color: transparent;
+  background-color: #f1f5fb;
+  box-shadow: none;
+  font-size: 16px;
+  color: #0b1a44;
+  transition: background-color 140ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.auth-form input::placeholder { color: #5a6780; }
+.auth-form input:not([type="checkbox"], [type="radio"], .PhoneInputInput):focus-visible,
+.auth-form button[role="combobox"]:focus-visible,
+.auth-form .phone-field:focus-within {
+  background-color: #fff;
+  border-color: transparent;
+  box-shadow: 0 0 0 2px #0052cc;
+}
+.auth-form input:not([type="checkbox"], [type="radio"], .PhoneInputInput)[aria-invalid="true"],
+.auth-form button[role="combobox"][aria-invalid="true"] { background-color: #fff; box-shadow: 0 0 0 2px #dc2626; }
+.auth-form .phone-field input { height: 100%; background: transparent; border: 0; box-shadow: none; outline: 0; font-size: 16px; }
+.auth-form :not(h1).font-sans { font-family: inherit; }
+.auth-form button[type="submit"] {
+  height: 52px;
+  border-radius: 8px;
+  background-color: #ffc42e;
+  color: #0b1a44;
+  font-size: 17px;
+  font-weight: 600;
+  transition: background-color 140ms cubic-bezier(0.2, 0.8, 0.2, 1), scale 90ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.auth-form button[type="submit"]:hover:not(:disabled) { background-color: #ffd35c; }
+.auth-form button[type="submit"]:active:not(:disabled) { scale: 0.98; }
+@media (prefers-reduced-motion: reduce) {
+  .auth-form button[type="submit"]:active:not(:disabled) { scale: 1; }
+}
+
+/* Header dropdowns: grow from the trigger, leave faster and softer (transitions-dev 05). */
+.site-menu {
+  transform-origin: var(--radix-dropdown-menu-content-transform-origin);
+  border: 0;
+  border-radius: 16px;
+  background: #fff;
+  color: #0b1a44;
+  padding: 8px;
+  box-shadow: 0 0 0 1px rgb(11 26 68 / 0.06), 0 24px 48px rgb(0 50 156 / 0.16);
+}
+.site-menu[data-state="open"] { animation: site-menu-in 250ms cubic-bezier(0.22, 1, 0.36, 1); }
+.site-menu[data-state="closed"] { animation: site-menu-out 150ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+@keyframes site-menu-in { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+@keyframes site-menu-out { to { opacity: 0; transform: scale(0.99); } }
+.site-menu-item[data-slot="dropdown-menu-item"] {
+  min-height: 44px;
+  gap: 12px;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #0b1a44;
+  cursor: pointer;
+  transition: background-color 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.site-menu-item[data-slot="dropdown-menu-item"] svg { width: 18px; height: 18px; color: #3d4a68; }
+.site-menu-item[data-slot="dropdown-menu-item"]:focus,
+.site-menu-item[data-slot="dropdown-menu-item"]:hover { background-color: #f1f5fb; color: #0b1a44; }
+.site-menu-item[data-variant="destructive"],
+.site-menu-item[data-variant="destructive"] svg,
+.site-menu-item[data-variant="destructive"]:focus,
+.site-menu-item[data-variant="destructive"]:hover { color: #c81e1e !important; }
+.site-menu-item[data-variant="destructive"]:focus,
+.site-menu-item[data-variant="destructive"]:hover { background-color: #fdecec; }
+@media (prefers-reduced-motion: reduce) {
+  .site-menu[data-state] { animation: none; }
+  .site-menu-item[data-slot="dropdown-menu-item"] { transition: none; }
+}
+
+/* Dashboard theme. On <body> so dialogs, selects and menus in portals get it too. */
+body:has(.dash) {
+  --font-roboto: var(--site-text);
+  --font-display: var(--site-display);
+  --background: #f1f5fb;
+  --foreground: #0b1a44;
+  --card: #fff;
+  --card-foreground: #0b1a44;
+  --popover: #fff;
+  --popover-foreground: #0b1a44;
+  --primary: #0052cc;
+  --primary-foreground: #fff;
+  --secondary: #e3eaf5;
+  --secondary-foreground: #0b1a44;
+  --muted: #f1f5fb;
+  --muted-foreground: #3d4a68;
+  --accent: #f1f5fb;
+  --accent-foreground: #0b1a44;
+  --border: rgb(11 26 68 / 0.1);
+  --input: rgb(11 26 68 / 0.16);
+  --ring: #0052cc;
+  font-family: var(--site-text), system-ui, sans-serif;
+}
+.dash h1, .dash h2,
+body:has(.dash) [data-slot$="dialog-title"] {
+  font-family: var(--site-display), system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+.dash h3, .dash h4 { font-family: var(--site-text), system-ui, sans-serif; letter-spacing: -0.005em; }
+.dash main h1:not(.display), main .dash h1:not(.display) {
+  font-size: clamp(32px, 3.2vw, 44px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  color: #0b1a44;
+}
+.dash main h1:not(.display) ~ p, .dash main div:has(> h1:not(.display)) > p { font-size: 16px; line-height: 1.5; color: #3d4a68; }
+.dash [data-slot="card"] { border: 0; border-radius: 16px; box-shadow: none; padding-block: 0; gap: 0; overflow: hidden; }
+/* In a layer so a page's own p-* utility still wins. */
+@layer base {
+  .dash [data-slot="card-header"] { padding-top: 24px; }
+  .dash [data-slot="card-content"] { padding-block: 24px; }
+  .dash [data-slot="card-footer"] { padding-bottom: 24px; }
+}
+.dash [class*="uppercase"] { text-transform: none; letter-spacing: 0; }
+.dash [data-slot="tabs-list"] { height: auto; border: 0; border-radius: 12px; background: #e3eaf5; padding: 4px; }
+.dash [data-slot="tabs-trigger"] {
+  min-height: 40px;
+  border: 0;
+  border-radius: 8px;
+  color: #3d4a68;
+  box-shadow: none;
+  transition: color 140ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.dash [data-slot="tabs-trigger"] { position: relative; z-index: 1; }
+[data-slot="tabs-list"] > .tabs-pill { display: none; }
+.dash [data-slot="tabs-list"] > .tabs-pill { display: block; }
+.dash [data-slot="tabs-trigger"][data-state="active"] { background: transparent; color: #fff; box-shadow: none; }
+.dash [data-slot="tabs-trigger"][data-state="active"] * { color: inherit; }
+.dash [data-slot="tabs-trigger"][data-state="active"] [data-slot="badge"], .dash [data-slot="tabs-trigger"][data-state="active"] span { background-color: transparent; }
+@media (hover: hover) and (pointer: fine) {
+  .dash [data-slot="tabs-trigger"]:not([data-state="active"]):hover { color: #0b1a44; background: rgb(255 255 255 / 0.6); }
+}
+.dash [data-slot="button"] { box-shadow: none; }
+.dash [data-slot="button"][data-variant="outline"] { border-color: transparent; background: #e3eaf5; color: #0b1a44; }
+@media (hover: hover) and (pointer: fine) {
+  .dash [data-slot="button"][data-variant="outline"]:hover { background: #d4deee; }
+}
+:is(.dash main, main .dash) [data-slot="button"]:not([data-size^="icon"], [data-variant="ghost"], [data-variant="link"]) { min-height: 40px; padding-inline: 16px; }
+.dash [data-slot="button"], body:has(.dash) [data-slot="dialog-content"] [data-slot="button"] {
+  transition: color 140ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 140ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 140ms cubic-bezier(0.2, 0.8, 0.2, 1), scale 90ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.dash [data-slot="button"]:active:not(:disabled) { scale: 0.97; }
+:is(.dash main, main .dash) :is([data-slot="input"], textarea, [data-slot="select-trigger"]) {
+  border-color: transparent;
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: none;
+  font-family: inherit;
+}
+:is(.dash main, main .dash) :is([data-slot="card"], .dash-panel) :is([data-slot="input"], textarea, [data-slot="select-trigger"]) { background-color: #f1f5fb; }
+:is(.dash main, main .dash) :is([data-slot="input"], textarea, [data-slot="select-trigger"]):focus-visible { box-shadow: 0 0 0 2px #0052cc; }
+
+body:has(.dash) [data-slot$="dialog-content"] { border: 0; border-radius: 16px; background: #fff; }
+body:has(.dash) [data-slot$="dialog-content"] :is([data-slot="input"], textarea, [data-slot="select-trigger"]) {
+  border-color: transparent;
+  background-color: #f1f5fb;
+  box-shadow: none;
+  font-family: inherit;
+}
+body:has(.dash) [data-slot$="dialog-content"] :is([data-slot="input"], textarea, [data-slot="select-trigger"]):focus-visible { box-shadow: 0 0 0 2px #0052cc; }
+body:has(.dash) [data-slot$="dialog-content"] [data-slot="button"][data-variant="outline"] { border-color: transparent; background: #e3eaf5; box-shadow: none; }
+
+.dash [data-slot="accordion-item"] { border: 0; border-radius: 16px; background: #fff; padding-inline: 24px; }
+.dash [data-slot="table-header"] { background: #f1f5fb; }
+.dash [data-slot="table-head"] { color: #3d4a68; font-weight: 500; }
+.dash .font-mono { font-family: inherit; font-variant-numeric: tabular-nums; }
+.dash .font-light { font-weight: 600; }
+.legal { max-width: 75ch; color: #3d4a68; font-size: 16px; line-height: 1.6; }
+.legal h2 { margin: 48px 0 12px; color: #0b1a44; font-size: 24px; font-weight: 700; line-height: 1.2; }
+.legal p { margin: 0; }
+
+.dash-nav-link {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 12px;
+  border-radius: 8px;
+  padding: 0 12px;
+  font-size: 15px;
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.88);
+  transition: color 140ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.dash-nav-link[aria-current="page"] { background-color: #ffc42e; color: #0b1a44; font-weight: 600; }
+.dash-nav-link:focus-visible { outline: 2px solid #ffc42e; outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .dash-nav-link:not([aria-current="page"]):hover { background-color: rgb(255 255 255 / 0.12); color: #fff; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dash-nav-link, .dash [data-slot="button"] { transition: none; }
+  .dash [data-slot="button"]:active:not(:disabled) { scale: 1; }
+}
+
+/* Phone menus: a 44px close button that clears the logo, and bigger rows. */
+.site-sheet > button:last-of-type {
+  top: 14px;
+  right: 8px;
+  z-index: 50;
+  display: flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  color: #fff;
+  opacity: 1;
+  transition: background-color 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.site-sheet > button:last-of-type svg { width: 20px; height: 20px; }
+.site-sheet > button:last-of-type:focus-visible { outline: 2px solid #ffc42e; outline-offset: -2px; box-shadow: none; }
+@media (hover: hover) and (pointer: fine) {
+  .site-sheet > button:last-of-type:hover { background-color: rgb(255 255 255 / 0.12); }
+}
+.site-sheet .dash-nav-link { min-height: 48px; font-size: 16px; }
+@media (max-width: 359px) {
+  .site-sheet a:has(> img) > span { display: none; }
+}
+
+/* Motion. Colour-only hover; things enter and leave, nothing lifts or scales on hover.
+   Shared UI ships tw-animate classes that were never imported, so these drive them. */
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes modal-in { from { opacity: 0; scale: 0.96; } }
+@keyframes modal-out { to { opacity: 0; scale: 0.96; } }
+@keyframes pop-in { from { opacity: 0; scale: 0.97; } }
+@keyframes pop-out { to { opacity: 0; scale: 0.99; } }
+@keyframes sheet-left-in { from { translate: -100% 0; } }
+@keyframes sheet-left-out { to { translate: -100% 0; } }
+@keyframes sheet-right-in { from { translate: 100% 0; } }
+@keyframes sheet-right-out { to { translate: 100% 0; } }
+@keyframes acc-open { from { height: 0; } to { height: var(--radix-accordion-content-height); } }
+@keyframes acc-close { from { height: var(--radix-accordion-content-height); } to { height: 0; } }
+
+:is([data-slot$="dialog-overlay"], [data-slot="sheet-overlay"])[data-state="open"] { animation: fade-in 200ms ease-out; }
+:is([data-slot$="dialog-overlay"], [data-slot="sheet-overlay"])[data-state="closed"] { animation: fade-out 150ms ease-out forwards; }
+[data-slot$="dialog-content"][data-state="open"] { animation: modal-in 250ms cubic-bezier(0.22, 1, 0.36, 1); }
+[data-slot$="dialog-content"][data-state="closed"] { animation: modal-out 150ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+:is([data-slot="select-content"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"]:not(.site-menu)) {
+  transform-origin: var(--radix-select-content-transform-origin, var(--radix-popover-content-transform-origin, var(--radix-dropdown-menu-content-transform-origin, center)));
+}
+:is([data-slot="select-content"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"]:not(.site-menu))[data-state="open"] { animation: pop-in 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+:is([data-slot="select-content"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"]:not(.site-menu))[data-state="closed"] { animation: pop-out 120ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+[data-slot="sheet-content"][class*="left-0"][data-state="open"] { animation: sheet-left-in 250ms cubic-bezier(0.22, 1, 0.36, 1); }
+[data-slot="sheet-content"][class*="left-0"][data-state="closed"] { animation: sheet-left-out 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+[data-slot="sheet-content"][class*="right-0"][data-state="open"] { animation: sheet-right-in 250ms cubic-bezier(0.22, 1, 0.36, 1); }
+[data-slot="sheet-content"][class*="right-0"][data-state="closed"] { animation: sheet-right-out 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+[data-slot="accordion-content"][data-state="open"] { animation: acc-open 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+[data-slot="accordion-content"][data-state="closed"] { animation: acc-close 150ms cubic-bezier(0.22, 1, 0.36, 1); }
+[data-slot="progress-indicator"] { transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+[data-slot="checkbox-indicator"] svg { transition: opacity 120ms ease-out, scale 120ms cubic-bezier(0.22, 1, 0.36, 1); }
+.dot-pop { transition: opacity 200ms ease-out, scale 250ms cubic-bezier(0.34, 1.36, 0.64, 1); }
+
+/* Loaded content and new pages fade in; skeletons appear at once so they never flash late. */
+:is(.dash main > *, main > .dash, .dash [data-slot="tabs-content"] > *):not([aria-busy]) { transition: opacity 200ms ease-out; }
+.dash [data-slot="tabs-content"] { animation: tabs-panel-in 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+@starting-style {
+  :is(.dash main > *, main > .dash, .dash [data-slot="tabs-content"] > *):not([aria-busy]) { opacity: 0; }
+  [data-slot="progress-indicator"] { transform: translateX(-100%) !important; }
+  [data-slot="checkbox-indicator"] svg { opacity: 0; scale: 0.7; }
+  .dot-pop { opacity: 0; scale: 0.4; }
+}
+
+.dash a:not([class*="transition"]) { transition: color 140ms ease-out, background-color 140ms ease-out; }
+.dash button svg { transition: color 140ms ease-out, fill 140ms ease-out; }
+.dash a svg.lucide-arrow-right:not(.arrow-chip > svg), .dash a svg.lucide-chevron-right { transition: color 140ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.dash-nav-link:active { scale: 0.98; }
+.dash-nav-link { transition: color 140ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 140ms cubic-bezier(0.2, 0.8, 0.2, 1), scale 90ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+:is(.dash main, main .dash) :is(a, button, [role="tab"]):focus-visible { outline: 2px solid #0052cc; outline-offset: 2px; }
+:is(.dash main, main .dash) .bg-\[\#00329C\] :is(a, button):focus-visible,
+:is(.dash main, main .dash) .bg-\[\#0052CC\] :is(a, button):focus-visible { outline-color: #ffc42e; }
+@media (hover: hover) and (pointer: fine) {
+  .dash a:hover svg.lucide-arrow-right:not(.arrow-chip > svg), .dash a:hover svg.lucide-chevron-right { color: #0052cc; }
+  .dash a:has(> [data-slot="card"]):hover [data-slot="card"], .dash a[data-slot="card"]:hover { background-color: #e3eaf5; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot$="dialog-overlay"], [data-slot$="dialog-content"], [data-slot="sheet-overlay"], [data-slot="sheet-content"],
+  [data-slot="select-content"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"]:not(.site-menu),
+  [data-slot="accordion-content"], .dash [data-slot="tabs-content"] { animation: none !important; }
+  [data-slot="progress-indicator"], [data-slot="checkbox-indicator"] svg, .dot-pop, .dash main > *, main > .dash,
+  .dash a svg, .dash-nav-link { transition: none !important; }
+  .dash a:hover svg { translate: none !important; }
+  .dash-nav-link:active { scale: 1; }
+}
+
+/* Arrow CTA: the arrow never travels forward. On hover its chip fills and the arrow turns to point up-right. */
+.arrow-chip {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background-color: rgb(0 82 204 / 0.1);
+  color: #0052cc;
+  transition: background-color 180ms cubic-bezier(0.2, 0.8, 0.2, 1), color 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.arrow-chip svg { width: 14px; height: 14px; transition: rotate 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .arrow-chip { background-color: #0052cc; color: #fff; }
+  .group:hover .arrow-chip svg { rotate: -45deg; }
+}
+.group:focus-visible .arrow-chip { background-color: #0052cc; color: #fff; }
+@media (prefers-reduced-motion: reduce) {
+  .arrow-chip svg { transition: none; }
+}
+
+/* Scrolling menus keep the scrollbar inside the rounded panel: thin thumb, clear track, inset from the corners. */
+@supports not selector(::-webkit-scrollbar) {
+  .site-menu { scrollbar-width: thin; scrollbar-color: rgb(11 26 68 / 0.18) transparent; }
+}
+.site-menu::-webkit-scrollbar { width: 10px; }
+.site-menu::-webkit-scrollbar-track { background: transparent; margin-block: 14px; }
+.site-menu::-webkit-scrollbar-thumb { background-color: rgb(11 26 68 / 0.18); border: 3px solid transparent; border-radius: 9999px; background-clip: padding-box; }
+.site-menu::-webkit-scrollbar-thumb:hover { background-color: rgb(11 26 68 / 0.3); }
+
+/* Underline tabs: same sliding indicator, drawn as a 2px rule under the active label. */
+.dash [data-slot="tabs-list"].tabs-underline { gap: 28px; padding: 0; border-radius: 0; background: transparent; box-shadow: inset 0 -1px 0 rgb(11 26 68 / 0.1); }
+.dash .tabs-underline > .tabs-pill { top: auto; bottom: 0; height: 2px; border-radius: 2px; }
+.dash .tabs-underline [data-slot="tabs-trigger"] { flex: 0 0 auto; min-height: 44px; padding: 0; border-radius: 0; font-size: 15px; font-weight: 500; color: #5a6780; }
+.dash .tabs-underline [data-slot="tabs-trigger"][data-state="active"] { color: #0b1a44; }
+@media (hover: hover) and (pointer: fine) {
+  .dash .tabs-underline [data-slot="tabs-trigger"]:not([data-state="active"]):hover { color: #0b1a44; background: transparent; }
+}

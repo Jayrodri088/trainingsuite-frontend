@@ -7,6 +7,7 @@ import { DashboardHeader } from "@/components/layout/dashboard-header";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks";
+import { siteFonts } from "@/lib/fonts";
 
 export default function DashboardLayout({
   children,
@@ -36,7 +37,7 @@ export default function DashboardLayout({
   }
 
   return (
-    <div className="min-h-screen bg-[#f5f5f5] text-foreground">
+    <div className={cn(siteFonts, "dash min-h-screen bg-[#F1F5FB] text-[#0B1A44]")}>
       {/* Desktop Sidebar */}
       <div className="hidden lg:block">
         <DashboardSidebar
@@ -47,21 +48,24 @@ export default function DashboardLayout({
 
       {/* Mobile Sidebar */}
       <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-        <SheetContent side="left" className="p-0 w-[260px] border-r border-border">
+        <SheetContent side="left" className={cn(siteFonts, "site-sheet w-[320px] max-w-[85vw] border-0 bg-[#00329C] p-0 text-white")} onOpenAutoFocus={(e) => e.preventDefault()}>
           <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
-          <DashboardSidebar />
+          {/* Close the sheet when a nav link is tapped. */}
+          <div onClick={(e) => (e.target as HTMLElement).closest("a") && setMobileMenuOpen(false)}>
+            <DashboardSidebar className="w-[320px] max-w-[85vw]" />
+          </div>
         </SheetContent>
       </Sheet>
 
       {/* Main Content */}
       <div
         className={cn(
-          "transition-all duration-300 min-h-screen flex flex-col",
-          sidebarCollapsed ? "lg:pl-[70px]" : "lg:pl-[260px]"
+          "flex min-h-screen flex-col transition-[padding] duration-200",
+          sidebarCollapsed ? "lg:pl-[72px]" : "lg:pl-[280px]"
         )}
       >
         <DashboardHeader onMenuClick={() => setMobileMenuOpen(true)} />
-        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 md:py-8 max-w-7xl mx-auto w-full animate-in fade-in duration-500">
+        <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-8 sm:px-8 lg:px-12 lg:py-12">
           {children}
         </main>
       </div>

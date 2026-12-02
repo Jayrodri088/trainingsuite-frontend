@@ -1,5 +1,6 @@
 "use client";
 
+import { QueryError } from "@/components/ui/query-error";
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -36,10 +37,10 @@ function CourseCard({ enrollment }: { enrollment: Enrollment }) {
 
   return (
     <Link href={`/courses/${course.slug || course._id}/learn`}>
-      <Card className="rounded-xl border-gray-200 group cursor-pointer h-full hover:border-gray-300 transition-colors bg-white shadow-sm overflow-hidden">
+      <Card className="rounded-xl border-[#0B1A44]/10 group cursor-pointer h-full hover:border-[#0B1A44]/20 transition-colors bg-white shadow-sm overflow-hidden">
         <div
           className={cn(
-            "h-32 border-b border-gray-200 relative flex items-center justify-center overflow-hidden rounded-t-[12px]",
+            "h-32 border-b border-[#0B1A44]/10 relative flex items-center justify-center overflow-hidden rounded-t-[12px]",
             thumb.gradientClass
           )}
         >
@@ -56,7 +57,7 @@ function CourseCard({ enrollment }: { enrollment: Enrollment }) {
             <PlayCircle className="h-10 w-10 text-white/80 opacity-90 group-hover:scale-110 transition-all relative z-0" />
           )}
           <div className="absolute top-3 left-3">
-            <Badge variant="secondary" className="rounded-lg text-[10px] font-semibold border-0 bg-white/90 text-gray-800 backdrop-blur-sm">
+            <Badge variant="secondary" className="rounded-lg text-[10px] font-semibold border-0 bg-white/90 text-[#0B1A44] backdrop-blur-sm">
               {t(course.level || "beginner")}
             </Badge>
           </div>
@@ -70,19 +71,19 @@ function CourseCard({ enrollment }: { enrollment: Enrollment }) {
           )}
         </div>
         <CardContent className="p-5">
-          <h3 className="font-sans font-bold text-black text-sm line-clamp-2 min-h-[40px] group-hover:text-[#0052CC] transition-colors">
+          <h3 className="font-sans font-bold text-[#0B1A44] text-sm line-clamp-2 min-h-[40px] group-hover:text-[#0052CC] transition-colors">
             {t(course.title)}
           </h3>
 
           <div className="mt-4">
             <div className="flex items-center justify-between text-xs mb-2">
-              <span className="font-sans text-gray-600 font-medium"><T>Progress</T></span>
-              <span className="font-sans text-gray-600">{progress}%</span>
+              <span className="font-sans text-[#3D4A68] font-medium"><T>Progress</T></span>
+              <span className="font-sans text-[#3D4A68]">{progress}%</span>
             </div>
-            <Progress value={progress} className="h-1.5 rounded-full bg-gray-200 [&>div]:bg-[#0052CC]" />
+            <Progress value={progress} className="h-1.5 rounded-full bg-[#E3EAF5] [&>div]:bg-[#0052CC]" />
           </div>
 
-          <div className="mt-4 flex items-center justify-between pt-4 border-t border-gray-200">
+          <div className="mt-4 flex items-center justify-between pt-4 border-t border-[#0B1A44]/10">
             {course.rating && course.rating > 0 ? (
               <div className="flex items-center gap-1 text-amber-500">
                 <Star className="h-3.5 w-3.5 fill-current" />
@@ -91,7 +92,7 @@ function CourseCard({ enrollment }: { enrollment: Enrollment }) {
             ) : (
               <div />
             )}
-            <Button size="sm" className="h-8 rounded-lg text-xs font-semibold border border-gray-300 bg-gray-50 text-gray-800 hover:bg-gray-100">
+            <Button size="sm" className="h-8 rounded-lg text-xs font-semibold border border-[#0B1A44]/20 bg-[#F1F5FB] text-[#0B1A44] hover:bg-[#F1F5FB]">
               {isCompleted ? <T>Review</T> : <T>Continue</T>}
             </Button>
           </div>
@@ -112,12 +113,12 @@ function CourseListItem({ enrollment }: { enrollment: Enrollment }) {
 
   return (
     <Link href={`/courses/${course.slug || course._id}/learn`}>
-      <Card className="rounded-xl border-gray-200 group hover:border-gray-300 transition-colors bg-white shadow-sm">
+      <Card className="rounded-xl border-[#0B1A44]/10 group hover:border-[#0B1A44]/20 transition-colors bg-white shadow-sm">
         <CardContent className="p-4">
           <div className="flex flex-col sm:flex-row gap-4 sm:gap-5">
             <div
               className={cn(
-                "h-32 sm:h-24 w-full sm:w-36 border border-gray-200 relative shrink-0 flex items-center justify-center overflow-hidden rounded-lg",
+                "h-32 sm:h-24 w-full sm:w-36 border border-[#0B1A44]/10 relative shrink-0 flex items-center justify-center overflow-hidden rounded-lg",
                 thumb.gradientClass
               )}
             >
@@ -147,17 +148,17 @@ function CourseListItem({ enrollment }: { enrollment: Enrollment }) {
                       <Badge className="rounded-lg bg-green-100 text-green-800 text-[10px] font-semibold border-0"><T>Completed</T></Badge>
                     )}
                   </div>
-                  <h3 className="font-sans font-bold text-black text-base line-clamp-1 group-hover:text-[#0052CC] transition-colors">{t(course.title)}</h3>
+                  <h3 className="font-sans font-bold text-[#0B1A44] text-base line-clamp-1 group-hover:text-[#0052CC] transition-colors">{t(course.title)}</h3>
                 </div>
-                <Button size="sm" className="rounded-lg text-xs font-semibold h-8 w-full sm:w-auto border border-gray-300 bg-gray-50 text-gray-800 hover:bg-gray-100">
+                <Button size="sm" className="rounded-lg text-xs font-semibold h-8 w-full sm:w-auto border border-[#0B1A44]/20 bg-[#F1F5FB] text-[#0B1A44] hover:bg-[#F1F5FB]">
                   {isCompleted ? <T>Review</T> : <T>Continue</T>}
                 </Button>
               </div>
               <div className="mt-4 flex items-center gap-4">
                 <div className="flex-1">
-                  <Progress value={progress} className="h-1.5 rounded-full bg-gray-200 [&>div]:bg-[#0052CC]" />
+                  <Progress value={progress} className="h-1.5 rounded-full bg-[#E3EAF5] [&>div]:bg-[#0052CC]" />
                 </div>
-                <span className="text-xs font-sans text-gray-600">{progress}%</span>
+                <span className="text-xs font-sans text-[#3D4A68]">{progress}%</span>
               </div>
             </div>
           </div>
@@ -169,13 +170,13 @@ function CourseListItem({ enrollment }: { enrollment: Enrollment }) {
 
 function CourseCardSkeleton() {
   return (
-    <Card className="rounded-xl border-gray-200 overflow-hidden bg-white">
+    <Card className="rounded-xl border-[#0B1A44]/10 overflow-hidden bg-white">
       <Skeleton className="h-32 w-full rounded-t-[12px]" />
       <CardContent className="p-5 space-y-4">
         <Skeleton className="h-5 w-full rounded-lg" />
         <Skeleton className="h-4 w-3/4 rounded-lg" />
         <Skeleton className="h-2 w-full mt-2 rounded-full" />
-        <div className="flex justify-between pt-4 border-t border-gray-200">
+        <div className="flex justify-between pt-4 border-t border-[#0B1A44]/10">
           <Skeleton className="h-4 w-12 rounded-lg" />
           <Skeleton className="h-8 w-20 rounded-lg" />
         </div>
@@ -188,7 +189,7 @@ export default function MyCoursesPage() {
   const { t } = useT();
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [searchQuery, setSearchQuery] = useState("");
-  const { data: enrollmentsResponse, isLoading } = useEnrollments();
+  const { data: enrollmentsResponse, isLoading, isError, refetch } = useEnrollments();
 
   const enrollments = (enrollmentsResponse?.data || []) as Enrollment[];
 
@@ -206,12 +207,14 @@ export default function MyCoursesPage() {
     (e: Enrollment) => (e.progress || 0) >= 100
   );
 
+  if (isError) return <QueryError onRetry={() => refetch()} />;
+
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-8">
       {/* Header */}
       <div>
-        <h1 className="text-2xl sm:text-3xl font-sans font-bold text-black tracking-tight"><T>My Courses</T></h1>
-        <p className="font-sans text-gray-600 mt-1">
+        <h1 className="text-2xl sm:text-3xl font-sans font-bold text-[#0B1A44] tracking-tight"><T>My Courses</T></h1>
+        <p className="font-sans text-[#3D4A68] mt-1">
           <T>Track your enrolled courses and continue learning</T>
         </p>
       </div>
@@ -219,19 +222,19 @@ export default function MyCoursesPage() {
       {/* Search & Controls */}
       <div className="flex flex-col sm:flex-row gap-4">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#5A6780]" />
           <Input
             placeholder={t("Search your courses...")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9 rounded-lg border-gray-200 bg-white focus:ring-2 focus:ring-[#0052CC]/30"
+            className="pl-9 rounded-lg border-[#0B1A44]/10 bg-white focus:ring-2 focus:ring-[#0052CC]/30"
           />
         </div>
-        <div className="flex border border-gray-200 bg-white rounded-lg overflow-hidden">
+        <div className="flex border border-[#0B1A44]/10 bg-white rounded-lg overflow-hidden">
           <Button
             variant={viewMode === "grid" ? "secondary" : "ghost"}
             size="icon"
-            className="rounded-none border-r border-gray-200 h-10 w-10 hover:bg-gray-100 data-[state=active]:bg-[#0052CC]/10 data-[state=active]:text-[#0052CC]"
+            className="rounded-none border-r border-[#0B1A44]/10 h-10 w-10 hover:bg-[#F1F5FB] data-[state=active]:bg-[#0052CC]/10 data-[state=active]:text-[#0052CC]"
             onClick={() => setViewMode("grid")}
             data-state={viewMode === "grid" ? "active" : ""}
           >
@@ -240,7 +243,7 @@ export default function MyCoursesPage() {
           <Button
             variant={viewMode === "list" ? "secondary" : "ghost"}
             size="icon"
-            className="rounded-none h-10 w-10 hover:bg-gray-100 data-[state=active]:bg-[#0052CC]/10 data-[state=active]:text-[#0052CC]"
+            className="rounded-none h-10 w-10 hover:bg-[#F1F5FB] data-[state=active]:bg-[#0052CC]/10 data-[state=active]:text-[#0052CC]"
             onClick={() => setViewMode("list")}
             data-state={viewMode === "list" ? "active" : ""}
           >
@@ -251,24 +254,24 @@ export default function MyCoursesPage() {
 
       {/* Tabs */}
       <Tabs defaultValue="all" className="w-full">
-        <TabsList className="bg-gray-100 border border-gray-200 w-full justify-start rounded-lg h-auto p-1 gap-1 overflow-x-auto flex-nowrap">
+        <TabsList className="bg-[#F1F5FB] border border-[#0B1A44]/10 w-full justify-start rounded-lg h-auto p-1 gap-1 overflow-x-auto flex-nowrap">
           <TabsTrigger
             value="all"
-            className="rounded-lg border-0 data-[state=active]:bg-white data-[state=active]:text-gray-900 data-[state=active]:shadow-sm px-4 py-2.5 font-sans font-semibold text-sm text-gray-600 transition-none shrink-0"
+            className="rounded-lg border-0 data-[state=active]:bg-white data-[state=active]:text-[#0B1A44] data-[state=active]:shadow-sm px-4 py-2.5 font-sans font-semibold text-sm text-[#3D4A68] transition-none shrink-0"
           >
-            <T>All</T> <Badge className="ml-2 rounded-md bg-gray-200 text-gray-700 border-0 text-[10px]">{filteredEnrollments.length}</Badge>
+            <T>All</T> <Badge className="ml-2 rounded-md bg-[#E3EAF5] text-[#3D4A68] border-0 text-[10px]">{filteredEnrollments.length}</Badge>
           </TabsTrigger>
           <TabsTrigger
             value="in-progress"
-            className="rounded-lg border-0 data-[state=active]:bg-white data-[state=active]:text-gray-900 data-[state=active]:shadow-sm px-4 py-2.5 font-sans font-semibold text-sm text-gray-600 transition-none shrink-0"
+            className="rounded-lg border-0 data-[state=active]:bg-white data-[state=active]:text-[#0B1A44] data-[state=active]:shadow-sm px-4 py-2.5 font-sans font-semibold text-sm text-[#3D4A68] transition-none shrink-0"
           >
-            <T>In Progress</T> <Badge className="ml-2 rounded-md bg-gray-200 text-gray-700 border-0 text-[10px]">{activeEnrollments.length}</Badge>
+            <T>In Progress</T> <Badge className="ml-2 rounded-md bg-[#E3EAF5] text-[#3D4A68] border-0 text-[10px]">{activeEnrollments.length}</Badge>
           </TabsTrigger>
           <TabsTrigger
             value="completed"
-            className="rounded-lg border-0 data-[state=active]:bg-white data-[state=active]:text-gray-900 data-[state=active]:shadow-sm px-4 py-2.5 font-sans font-semibold text-sm text-gray-600 transition-none shrink-0"
+            className="rounded-lg border-0 data-[state=active]:bg-white data-[state=active]:text-[#0B1A44] data-[state=active]:shadow-sm px-4 py-2.5 font-sans font-semibold text-sm text-[#3D4A68] transition-none shrink-0"
           >
-            <T>Completed</T> <Badge className="ml-2 rounded-md bg-gray-200 text-gray-700 border-0 text-[10px]">{completedEnrollments.length}</Badge>
+            <T>Completed</T> <Badge className="ml-2 rounded-md bg-[#E3EAF5] text-[#3D4A68] border-0 text-[10px]">{completedEnrollments.length}</Badge>
           </TabsTrigger>
         </TabsList>
 
@@ -294,15 +297,15 @@ export default function MyCoursesPage() {
               </div>
             )
           ) : (
-            <div className="text-center py-20 rounded-xl border border-dashed border-gray-200 bg-white">
-              <BookOpen className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-sans font-bold text-black"><T>No courses found</T></h3>
-              <p className="font-sans text-gray-600 mt-2 text-sm">
+            <div className="text-center py-20 rounded-xl border border-dashed border-[#0B1A44]/10 bg-white">
+              <BookOpen className="h-12 w-12 text-[#5A6780] mx-auto mb-4" />
+              <h3 className="text-lg font-sans font-bold text-[#0B1A44]"><T>No courses found</T></h3>
+              <p className="font-sans text-[#3D4A68] mt-2 text-sm">
                 {searchQuery
                   ? <T>Try a different search term</T>
                   : <T>You haven&apos;t enrolled in any courses yet</T>}
               </p>
-              <Button className="mt-6 rounded-lg bg-[#0052CC] hover:bg-[#003d99] text-white font-bold" asChild>
+              <Button className="mt-6 rounded-lg bg-[#0052CC] hover:bg-[#003D99] text-white font-bold" asChild>
                 <Link href="/courses"><T>Browse Courses</T></Link>
               </Button>
             </div>
@@ -331,13 +334,13 @@ export default function MyCoursesPage() {
               </div>
             )
           ) : (
-            <div className="text-center py-20 rounded-xl border border-dashed border-gray-200 bg-white">
-              <Clock className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-sans font-bold text-black"><T>No courses in progress</T></h3>
-              <p className="font-sans text-gray-600 mt-2 text-sm">
+            <div className="text-center py-20 rounded-xl border border-dashed border-[#0B1A44]/10 bg-white">
+              <Clock className="h-12 w-12 text-[#5A6780] mx-auto mb-4" />
+              <h3 className="text-lg font-sans font-bold text-[#0B1A44]"><T>No courses in progress</T></h3>
+              <p className="font-sans text-[#3D4A68] mt-2 text-sm">
                 <T>Start a new course or resume a completed one</T>
               </p>
-              <Button className="mt-6 rounded-lg bg-[#0052CC] hover:bg-[#003d99] text-white font-bold" asChild>
+              <Button className="mt-6 rounded-lg bg-[#0052CC] hover:bg-[#003D99] text-white font-bold" asChild>
                 <Link href="/courses"><T>Browse Courses</T></Link>
               </Button>
             </div>
@@ -366,10 +369,10 @@ export default function MyCoursesPage() {
               </div>
             )
           ) : (
-            <div className="text-center py-20 rounded-xl border border-dashed border-gray-200 bg-white">
-              <CheckCircle className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-sans font-bold text-black"><T>No completed courses</T></h3>
-              <p className="font-sans text-gray-600 mt-2 text-sm">
+            <div className="text-center py-20 rounded-xl border border-dashed border-[#0B1A44]/10 bg-white">
+              <CheckCircle className="h-12 w-12 text-[#5A6780] mx-auto mb-4" />
+              <h3 className="text-lg font-sans font-bold text-[#0B1A44]"><T>No completed courses</T></h3>
+              <p className="font-sans text-[#3D4A68] mt-2 text-sm">
                 <T>Keep learning and complete your first course!</T>
               </p>
             </div>

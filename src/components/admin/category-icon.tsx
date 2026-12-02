@@ -123,10 +123,10 @@ export function CategoryIconGlyph({
   icon?: string | null;
   className?: string;
 }) {
-  const box = "h-5 w-5 shrink-0 text-gray-700";
+  const box = "h-5 w-5 shrink-0 text-[#3D4A68]";
 
   if (!icon?.trim()) {
-    return <FolderTree className={cn(box, "text-gray-600", className)} aria-hidden />;
+    return <FolderTree className={cn(box, "text-[#3D4A68]", className)} aria-hidden />;
   }
 
   const raw = icon.trim();
@@ -149,7 +149,7 @@ export function CategoryIconGlyph({
   // Unknown name — fallback icon; tooltip on wrapper (Lucide SVG typings omit title)
   return (
     <span className="inline-flex items-center justify-center" title={raw}>
-      <FolderTree className={cn(box, "text-gray-600 opacity-90", className)} aria-hidden />
+      <FolderTree className={cn(box, "text-[#3D4A68] opacity-90", className)} aria-hidden />
     </span>
   );
 }

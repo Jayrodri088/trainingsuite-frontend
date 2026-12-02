@@ -41,15 +41,15 @@ export function CurriculumSidebar({
     <div className="h-full flex flex-col overflow-hidden">
       <div
         className={cn(
-          "p-3 sm:p-4 pt-14 lg:pt-4 border-b border-gray-200 shrink-0",
+          "p-3 sm:p-4 pt-14 lg:pt-4 border-b border-[#0B1A44]/10 shrink-0",
           sheetLayout && "pr-12 sm:pr-14"
         )}
       >
         <div className="flex items-center justify-between gap-3 mb-2 min-w-0">
-          <span className="text-sm font-sans font-medium text-black min-w-0 truncate">
+          <span className="text-sm font-sans font-medium text-[#0B1A44] min-w-0 truncate">
             <T>Course Progress</T>
           </span>
-          <span className="text-sm text-gray-500 shrink-0 tabular-nums">{courseProgress}%</span>
+          <span className="text-sm text-[#5A6780] shrink-0 tabular-nums">{courseProgress}%</span>
         </div>
         <Progress value={courseProgress} className="h-2" />
       </div>
@@ -65,7 +65,7 @@ export function CurriculumSidebar({
                 <AccordionItem
                   key={module._id}
                   value={module._id}
-                  className="border border-gray-200 rounded-[12px] overflow-hidden bg-white"
+                  className="border border-[#0B1A44]/10 rounded-[12px] overflow-hidden bg-white"
                 >
                   <AccordionTrigger className="px-3 sm:px-4 py-3 hover:no-underline">
                     <div className="flex items-center gap-2 sm:gap-3 text-left min-w-0">
@@ -73,8 +73,8 @@ export function CurriculumSidebar({
                         {moduleIndex + 1}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="font-sans font-medium text-sm text-black truncate">{t(module.title)}</p>
-                        <p className="text-xs text-gray-500">
+                        <p className="font-sans font-medium text-sm text-[#0B1A44] truncate">{t(module.title)}</p>
+                        <p className="text-xs text-[#5A6780]">
                           {completedLessonsCount}/{lessons.length} <T>lessons</T>
                         </p>
                       </div>

@@ -6,20 +6,19 @@ import { coursesApi } from "@/lib/api/courses";
 import { liveSessionsApi } from "@/lib/api/live-sessions";
 import { isScheduledWindowOver } from "@/lib/live-session-utils";
 import type { Course, Enrollment } from "@/types";
-import { usePageTranslation, useT } from "@/components/t";
+import { usePageTranslation } from "@/components/t";
+import { siteFonts } from "@/lib/fonts";
 import {
   HeroSection,
   DollarCampaignBanner,
-  InfoGrid,
+  InfoSection,
   CourseListSection,
-  TestimoniesSection,
   LiveSessionsSection,
   StatementSection,
 } from "@/components/home";
 
 export default function HomePage() {
   const { isAuthenticated } = useAuth();
-  const { t } = useT();
 
   const { data: coursesResponse, isLoading } = useQuery({
     queryKey: ["home-public-courses", isAuthenticated],
@@ -78,7 +77,6 @@ export default function HomePage() {
     .sort((a, b) => new Date(b.scheduledAt).getTime() - new Date(a.scheduledAt).getTime())
     .slice(0, 4);
 
-  const hasLiveSessions = sortedLiveSessions.length > 0 || sortedEndedLiveSessions.length > 0;
 
   const enrollmentMap = new Map<string, Enrollment>();
   if (enrollments) {
@@ -98,40 +96,28 @@ export default function HomePage() {
     "Participate in Ministry Programs with Pastor Chris",
     "Upload Field Work Reports, Testimonies & Footages",
   ];
-  const statementItems = statementItemKeys.map((item) => t(item));
   const courseTexts = coursesToShow.flatMap((course) =>
     [course.title, course.description].filter(Boolean) as string[]
   );
 
   usePageTranslation([
     "Ready to answer the call to service?",
-    "Join the Rhapsody Omega Force — the specially trained workforce of the Rhapsody Global Network — as we intensify the search for the last lost soul and advance the gospel with precision.",
     ...statementItemKeys,
     ...courseTexts,
   ]);
 
   return (
-    <div className="flex flex-col min-h-screen bg-background text-foreground selection:bg-foreground selection:text-background">
+    <div className={siteFonts}>
       <HeroSection isAuthenticated={!!isAuthenticated} />
       <DollarCampaignBanner />
-      <InfoGrid variant="homepage" />
-      <CourseListSection
-        courses={coursesToShow}
-        enrollmentMap={enrollmentMap}
-        isLoading={isLoading}
+      <InfoSection />
+      <CourseListSection courses={coursesToShow} enrollmentMap={enrollmentMap} isLoading={isLoading} />
+      <LiveSessionsSection
+        sessions={sortedLiveSessions}
+        endedSessions={sortedEndedLiveSessions}
+        isLoading={isLoadingLiveSessions || isLoadingEndedLiveSessions}
       />
-      <TestimoniesSection />
-      {(hasLiveSessions || isLoadingLiveSessions || isLoadingEndedLiveSessions) && (
-        <LiveSessionsSection
-          sessions={sortedLiveSessions}
-          endedSessions={sortedEndedLiveSessions}
-          isLoading={isLoadingLiveSessions || isLoadingEndedLiveSessions}
-        />
-      )}
-      <StatementSection
-        isAuthenticated={!!isAuthenticated}
-        statementItems={statementItems}
-      />
+      <StatementSection isAuthenticated={!!isAuthenticated} />
     </div>
   );
 }

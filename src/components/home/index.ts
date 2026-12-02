@@ -8,3 +8,4 @@ export { CourseListSection } from "./course-list-section";
 export { LiveSessionsSection } from "./live-sessions-section";
 export { StatementSection } from "./statement-section";
 export { TestimoniesSection, type TestimonialItem } from "./testimonies-section";
+export { InfoSection } from "./info-section";

@@ -2,12 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Star, Globe } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { ArrowRight, Star } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { coursePlaceholderGradientClass, normalizeUploadUrl } from "@/lib/utils";
+import { normalizeUploadUrl } from "@/lib/utils";
 import type { Course, Enrollment } from "@/types";
 import { T, useT } from "@/components/t";
 
@@ -17,6 +14,23 @@ function useOptionalThumbnail(src: string | undefined) {
     setFailed(false);
   }, [src]);
   return { show: Boolean(src) && !failed, onError: () => setFailed(true) };
+}
+
+// Courses without a thumbnail get a cover cut from the night-side earth photo; the crop is picked from the
+// course id so neighbouring cards show different stretches of the planet instead of one repeated placeholder.
+const COVER_CROPS = ["10% 100%", "40% 90%", "75% 100%", "25% 80%", "95% 95%", "60% 85%"];
+export function CourseCoverFallback({ seed }: { seed: string }) {
+  let h = 0;
+  for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/Images/bg-world-clean.webp" alt="" className="absolute inset-0 h-full w-full scale-[1.9] object-cover object-bottom" style={{ transformOrigin: COVER_CROPS[h % COVER_CROPS.length] }} />
+      <span className="absolute inset-0 bg-[linear-gradient(160deg,rgb(0_50_156/0.85),rgb(0_50_156/0.25)_55%,rgb(0_20_70/0.35))]" aria-hidden="true" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/logo.webp" alt="" className="absolute bottom-4 right-4 h-9 w-9" />
+    </>
+  );
 }
 
 export function getLanguageNamePublic(code: string, languages: { code: string; name: string }[]): string {
@@ -29,189 +43,87 @@ export function CourseCardPublic({
   enrollment,
   viewMode = "grid",
   languages,
+  onLight = false,
 }: {
   course: Course;
   enrollment?: Enrollment;
   viewMode?: "grid" | "list";
   languages: { code: string; name: string }[];
+  /** Card sits on the light-grey page canvas: use a white surface so it doesn't disappear. */
+  onLight?: boolean;
 }) {
   const { t } = useT();
   const thumbSrc = normalizeUploadUrl(course.thumbnail);
   const thumb = useOptionalThumbnail(thumbSrc);
-  const gradient = coursePlaceholderGradientClass(course._id);
   const isEnrolled = !!enrollment;
   const progress = enrollment?.progress || 0;
   const isCompleted = enrollment?.status === "completed" || progress >= 100;
   const isInProgress = isEnrolled && progress > 0 && !isCompleted;
   const isPaidCourse = (course.price || 0) > 0;
+  const href = `/courses/${course.slug || course._id}`;
 
-  const getEnrollmentBadge = () => {
-    if (isCompleted) return <Badge className="bg-green-600 hover:bg-green-600 text-xs rounded-lg"><T>Completed</T></Badge>;
-    if (isInProgress) return <Badge className="bg-[#0052CC] hover:bg-[#003d99] text-xs rounded-lg"><T>In Progress</T></Badge>;
-    if (isEnrolled) return <Badge className="bg-gray-600 hover:bg-gray-600 text-xs rounded-lg"><T>Enrolled</T></Badge>;
-    return null;
-  };
+  const status = isCompleted ? t("Completed") : isInProgress ? t("In Progress") : isEnrolled ? t("Enrolled") : null;
+  const action = isEnrolled ? (isCompleted ? t("Review Course") : t("Continue")) : isPaidCourse ? t("Buy Course") : t("Start Training");
+  const price = isPaidCourse ? `${(course.currency || "USD").toUpperCase()} ${Number(course.price || 0).toFixed(2)}` : t("Free");
+  const language = course.language ? getLanguageNamePublic(course.language, languages) : null;
+  const rating = course.rating && course.rating > 0 ? course.rating.toFixed(1) : null;
 
-  const cardClass = "overflow-hidden group cursor-pointer rounded-xl border-gray-200 bg-white shadow-sm hover:shadow-md transition-shadow";
-  const titleClass = "font-sans font-semibold text-black group-hover:text-[#0052CC] transition-colors";
-  const btnPrimary = "rounded-lg bg-[#0052CC] hover:bg-[#003d99] text-white font-sans font-medium";
+  const picture = thumb.show && thumbSrc ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={thumbSrc} alt="" className="absolute inset-0 h-full w-full object-cover" onError={thumb.onError} />
+  ) : (
+    <CourseCoverFallback seed={course._id || course.title} />
+  );
+  const progressBar = isEnrolled && (
+    <span className="block h-1 w-full overflow-hidden rounded-full bg-[#0052CC]/15">
+      <span className="block h-full rounded-full bg-[#0052CC]" style={{ width: `${Math.min(progress, 100)}%` }} />
+    </span>
+  );
 
   if (viewMode === "list") {
     return (
-      <Link href={`/courses/${course.slug || course._id}`}>
-        <Card className={cardClass + " flex flex-col sm:flex-row"}>
-          <div className={`h-40 sm:h-auto sm:w-48 md:w-56 ${gradient} relative overflow-hidden shrink-0`}>
-            {thumb.show && thumbSrc && (
-              <img
-                src={thumbSrc}
-                alt={t(course.title)}
-                className="absolute inset-0 w-full h-full object-cover"
-                onError={thumb.onError}
-              />
-            )}
-            <div className="absolute inset-0 bg-black/10 group-hover:bg-black/20 transition-colors" />
-            <div className="absolute top-3 left-3 flex gap-2 flex-wrap sm:hidden">
-              {getEnrollmentBadge()}
-            </div>
-          </div>
-          <CardContent className="p-4 flex-1 flex flex-col">
-            <div className="flex-1">
-              <div className="hidden sm:flex gap-2 flex-wrap mb-2">
-                {course.language && (
-                  <Badge variant="outline" className="text-xs rounded-lg border-gray-200">
-                    <Globe className="h-3 w-3 mr-1" />{getLanguageNamePublic(course.language, languages)}
-                  </Badge>
-                )}
-                {getEnrollmentBadge()}
-              </div>
-              <h3 className={titleClass + " text-base line-clamp-2"}>{t(course.title)}</h3>
-              <p className="text-sm text-gray-600 mt-1 line-clamp-2 hidden sm:block">{course.description ? t(course.description.substring(0, 150)) : ""}</p>
-              <div className="flex items-center gap-3 mt-2">
-                {course.rating && course.rating > 0 ? (
-                  <div className="flex items-center gap-1 text-amber-500">
-                    <Star className="h-3.5 w-3.5 fill-current" /><span className="text-xs font-medium">{course.rating.toFixed(1)}</span>
-                  </div>
-                ) : null}
-                <span className="text-xs text-gray-500">{(course.enrollmentCount || 0).toLocaleString()} <T>enrolled</T></span>
-                {isPaidCourse && (
-                  <span className="text-xs font-medium text-emerald-700">
-                    {(course.currency || "USD").toUpperCase()} {Number(course.price || 0).toFixed(2)}
-                  </span>
-                )}
-                {!isPaidCourse && (
-                  <span className="text-xs font-medium text-blue-700">
-                    <T>Free</T>
-                  </span>
-                )}
-              </div>
-            </div>
-            <div className="mt-3 flex flex-col sm:flex-row sm:items-center gap-3">
-              {isEnrolled ? (
-                <>
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs text-gray-500">{isCompleted ? <T>Completed</T> : <>{progress}% <T>complete</T></>}</span>
-                    </div>
-                    <div className="w-full bg-gray-200 rounded-full h-1.5">
-                      <div className={`h-1.5 rounded-full transition-all ${isCompleted ? "bg-green-500" : "bg-[#0052CC]"}`} style={{ width: `${Math.min(progress, 100)}%` }} />
-                    </div>
-                  </div>
-                  <Button size="sm" className={`h-8 text-xs rounded-lg ${isCompleted ? "bg-green-600 hover:bg-green-700" : btnPrimary}`}>
-                    {isCompleted ? <T>Review Course</T> : <T>Continue</T>}
-                  </Button>
-                </>
-              ) : (
-                <Button size="sm" className={"h-8 text-xs w-full sm:w-auto " + btnPrimary}>
-                  {isPaidCourse ? <T>Buy Course</T> : <T>Start Training</T>}
-                </Button>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+      <Link href={href} className="group flex flex-col overflow-hidden rounded-2xl bg-[#F1F5FB] transition-colors duration-150 hover:bg-[#E9EFF9] sm:flex-row">
+        <span className="relative block h-48 shrink-0 bg-[#0052CC] sm:h-auto sm:w-72">{picture}</span>
+        <span className="flex min-w-0 flex-1 flex-col gap-2 p-6">
+          <span className="text-xl font-semibold leading-tight tracking-[-0.02em] text-[#0B1A44]">{t(course.title)}</span>
+          {course.description && <span className="line-clamp-2 max-w-[70ch] text-base leading-relaxed text-[#3D4A68]">{t(course.description.substring(0, 150))}</span>}
+          <span className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-2 text-[15px] text-[#3D4A68]">
+            <span>{price}</span>
+            <span>{(course.enrollmentCount || 0).toLocaleString()} <T>enrolled</T></span>
+            {language && <span>{language}</span>}
+            {rating && <span className="inline-flex items-center gap-1"><Star className="h-4 w-4 fill-[#FFC42E] text-[#FFC42E]" aria-hidden="true" />{rating}</span>}
+            {status && <span className="font-semibold text-[#0B1A44]">{status}{isInProgress ? ` ${progress}%` : ""}</span>}
+            <span className="ml-auto inline-flex items-center gap-2 font-semibold text-[#0052CC]">{action}<span className="arrow-chip" aria-hidden="true"><ArrowRight /></span></span>
+          </span>
+        </span>
       </Link>
     );
   }
 
   return (
-    <Link href={`/courses/${course.slug || course._id}`}>
-      <Card className={cardClass + " h-full"}>
-        <div className={`h-36 ${gradient} relative overflow-hidden`}>
-          {thumb.show && thumbSrc && (
-            <img
-              src={thumbSrc}
-              alt={t(course.title)}
-              className="absolute inset-0 w-full h-full object-cover"
-              onError={thumb.onError}
-            />
-          )}
-          <div className="absolute inset-0 bg-black/10 group-hover:bg-black/20 transition-colors" />
-          <div className="absolute top-3 left-3 flex gap-2 flex-wrap">
-            {course.language && (
-              <Badge variant="outline" className="text-xs rounded-lg bg-white/90 border-gray-200">
-                <Globe className="h-3 w-3 mr-1" />{getLanguageNamePublic(course.language, languages)}
-              </Badge>
-            )}
-            {getEnrollmentBadge()}
-          </div>
-        </div>
-        <CardContent className="p-4">
-          <h3 className={titleClass + " text-sm line-clamp-2 min-h-[40px]"}>{t(course.title)}</h3>
-          <div className="flex items-center gap-2 mt-2">
-            {course.rating && course.rating > 0 ? (
-              <div className="flex items-center gap-1 text-amber-500">
-                <Star className="h-3.5 w-3.5 fill-current" /><span className="text-xs font-medium">{course.rating.toFixed(1)}</span>
-              </div>
-            ) : null}
-            <span className="text-xs text-gray-500">{(course.enrollmentCount || 0).toLocaleString()} <T>enrolled</T></span>
-            {isPaidCourse && (
-              <span className="text-xs font-medium text-emerald-700">
-                {(course.currency || "USD").toUpperCase()} {Number(course.price || 0).toFixed(2)}
-              </span>
-            )}
-            {!isPaidCourse && (
-              <span className="text-xs font-medium text-blue-700">
-                <T>Free</T>
-              </span>
-            )}
-          </div>
-          {isEnrolled ? (
-            <div className="mt-3">
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="text-xs text-gray-500">{isCompleted ? <T>Completed</T> : <>{progress}% <T>complete</T></>}</span>
-              </div>
-              <div className="w-full bg-gray-200 rounded-full h-1.5">
-                <div className={`h-1.5 rounded-full transition-all ${isCompleted ? "bg-green-500" : "bg-[#0052CC]"}`} style={{ width: `${Math.min(progress, 100)}%` }} />
-              </div>
-              <Button size="sm" className={`h-7 text-xs w-full mt-2 rounded-lg font-sans font-medium ${isCompleted ? "bg-green-600 hover:bg-green-700" : btnPrimary}`}>
-                {isCompleted ? <T>Review Course</T> : <T>Continue</T>}
-              </Button>
-            </div>
-          ) : (
-            <div className="mt-3">
-              <Button size="sm" className={"h-7 text-xs w-full rounded-lg " + btnPrimary}>
-                {isPaidCourse ? <T>Buy Course</T> : <T>Start Training</T>}
-              </Button>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+    <Link href={href} className={`group flex flex-col overflow-hidden rounded-2xl transition-[background-color,box-shadow] duration-200 ease-out ${onLight ? "bg-white shadow-[0_0_0_1px_rgb(11_26_68/0.04)] hover:shadow-[0_0_0_1px_rgb(11_26_68/0.06),0_20px_40px_-16px_rgb(0_50_156/0.22)]" : "bg-[#F1F5FB] hover:bg-[#E9EFF9]"} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0052CC]`}>
+      <span className="relative block aspect-[16/9] overflow-hidden bg-[#0052CC]">
+        {picture}
+        {(status || language) && (
+          <span className="absolute left-4 top-4 flex flex-wrap gap-2">
+            {status && <span className="rounded-md bg-[#FFC42E] px-2 py-1 text-xs font-semibold text-[#0B1A44]">{status}</span>}
+            {language && <span className="rounded-md bg-white/90 px-2 py-1 text-xs font-medium text-[#0B1A44]">{language}</span>}
+          </span>
+        )}
+      </span>
+      <span className="flex flex-1 flex-col gap-3 p-6">
+        <span className="line-clamp-2 text-xl font-semibold leading-tight tracking-[-0.02em] text-[#0B1A44] transition-colors duration-150 group-hover:text-[#0052CC]">{t(course.title)}</span>
+        {course.description && <span className="line-clamp-2 text-[15px] leading-relaxed text-[#3D4A68]">{t(course.description.substring(0, 160))}</span>}
+        {progressBar}
+        <span className="mt-auto flex items-center justify-between gap-4 pt-2 text-[15px]">
+          <span className="text-[#3D4A68]">{isEnrolled ? (isCompleted ? t("Completed") : `${progress}% ${t("complete")}`) : price}</span>
+          <span className="inline-flex items-center gap-2 font-semibold text-[#0052CC]">{action}<span className="arrow-chip" aria-hidden="true"><ArrowRight /></span></span>
+        </span>
+      </span>
     </Link>
   );
 }
 
 export function CourseCardPublicSkeleton() {
-  return (
-    <Card className="overflow-hidden rounded-xl border-gray-200 bg-white shadow-sm">
-      <Skeleton className="h-36 w-full rounded-t-[12px] rounded-b-none" />
-      <CardContent className="p-4 space-y-3">
-        <Skeleton className="h-4 w-full rounded-lg" />
-        <Skeleton className="h-4 w-3/4 rounded-lg" />
-        <Skeleton className="h-3 w-1/2 rounded-lg" />
-        <div className="flex justify-between items-center pt-2">
-          <Skeleton className="h-5 w-16 rounded-lg" />
-          <Skeleton className="h-7 w-20 rounded-lg" />
-        </div>
-      </CardContent>
-    </Card>
-  );
+  return <Skeleton className="h-[340px] rounded-2xl" />;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { QueryError } from "@/components/ui/query-error";
 import { useQuery } from "@tanstack/react-query";
 import {
   Megaphone,
@@ -24,9 +25,9 @@ const priorityConfig: Record<AnnouncementPriority, { icon: typeof AlertCircle; c
   },
   medium: {
     icon: Bell,
-    color: "text-yellow-600",
-    bgColor: "bg-yellow-50",
-    borderColor: "border-yellow-200",
+    color: "text-[#0B1A44]",
+    bgColor: "bg-[#FFC42E]",
+    borderColor: "border-transparent",
   },
   low: {
     icon: Info,
@@ -49,8 +50,7 @@ function AnnouncementCard({ announcement }: { announcement: Announcement }) {
   };
 
   return (
-    <Card className="rounded-xl border-gray-200 overflow-hidden bg-white shadow-sm hover:border-gray-300 transition-colors">
-      <div className={`h-1 ${announcement.priority === "high" ? "bg-red-500" : announcement.priority === "medium" ? "bg-yellow-500" : "bg-blue-500"}`} />
+    <Card className="rounded-xl border-[#0B1A44]/10 overflow-hidden bg-white shadow-sm hover:border-[#0B1A44]/20 transition-colors">
       <CardContent className="p-6">
         <div className="flex gap-4">
           <div className={`h-12 w-12 rounded-xl ${config.borderColor} ${config.bgColor} flex items-center justify-center shrink-0`}>
@@ -58,21 +58,21 @@ function AnnouncementCard({ announcement }: { announcement: Announcement }) {
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-start justify-between gap-4 mb-3">
-              <h3 className="font-sans font-bold text-black text-lg"><T>{announcement.title}</T></h3>
+              <h3 className="font-sans font-bold text-[#0B1A44] text-lg"><T>{announcement.title}</T></h3>
               <Badge
                 variant="outline"
                 className={`rounded-lg border px-2 py-0.5 text-xs font-semibold ${announcement.priority === "high" ? "border-red-200 text-red-700 bg-red-50" :
-                    announcement.priority === "medium" ? "border-yellow-200 text-yellow-700 bg-yellow-50" :
+                    announcement.priority === "medium" ? "border-transparent text-[#0B1A44] bg-[#FFC42E]" :
                       "border-blue-200 text-blue-700 bg-blue-50"
                   }`}
               >
                 {priorityLabels[announcement.priority]}
               </Badge>
             </div>
-            <p className="font-sans text-gray-600 whitespace-pre-wrap text-sm leading-relaxed mb-4"><T>{announcement.content}</T></p>
+            <p className="font-sans text-[#3D4A68] whitespace-pre-wrap text-sm leading-relaxed mb-4"><T>{announcement.content}</T></p>
             <div className="flex items-center gap-2">
-              <div className="h-px bg-gray-200 flex-1"></div>
-              <p className="text-xs font-sans text-gray-500">
+              <div className="h-px bg-[#E3EAF5] flex-1"></div>
+              <p className="text-xs font-sans text-[#5A6780]">
                 {formatDistanceToNow(parseISO(announcement.createdAt), { addSuffix: true })}
               </p>
             </div>
@@ -85,7 +85,7 @@ function AnnouncementCard({ announcement }: { announcement: Announcement }) {
 
 function AnnouncementSkeleton() {
   return (
-    <Card className="rounded-xl border-gray-200">
+    <Card className="rounded-xl border-[#0B1A44]/10">
       <CardContent className="p-6">
         <div className="flex gap-4">
           <Skeleton className="h-12 w-12 rounded-xl shrink-0" />
@@ -108,19 +108,21 @@ function AnnouncementSkeleton() {
 }
 
 export default function AnnouncementsPage() {
-  const { data: announcementsData, isLoading } = useQuery({
+  const { data: announcementsData, isLoading, isError, refetch } = useQuery({
     queryKey: ["announcements"],
     queryFn: () => announcementsApi.getAll(1, 50),
   });
 
   const announcements = announcementsData?.data || [];
 
+  if (isError) return <QueryError onRetry={() => refetch()} />;
+
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-8">
       {/* Header */}
       <div>
-        <h1 className="text-2xl sm:text-3xl font-sans font-bold text-black tracking-tight"><T>Announcements</T></h1>
-        <p className="font-sans text-gray-600 mt-1">
+        <h1 className="text-2xl sm:text-3xl font-sans font-bold text-[#0B1A44] tracking-tight"><T>Announcements</T></h1>
+        <p className="font-sans text-[#3D4A68] mt-1">
           <T>Stay updated with the latest news and updates from the platform.</T>
         </p>
       </div>
@@ -139,13 +141,13 @@ export default function AnnouncementsPage() {
           ))}
         </div>
       ) : (
-        <Card className="rounded-xl border-gray-200 border-dashed bg-white shadow-sm">
+        <Card className="rounded-xl border-[#0B1A44]/10 border-dashed bg-white shadow-sm">
           <CardContent className="py-20 text-center">
-            <div className="h-16 w-16 mx-auto mb-6 rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-center text-gray-500">
+            <div className="h-16 w-16 mx-auto mb-6 rounded-xl border border-[#0B1A44]/10 bg-[#F1F5FB] flex items-center justify-center text-[#5A6780]">
               <Megaphone className="h-8 w-8" />
             </div>
-            <h3 className="text-xl font-sans font-bold text-black"><T>No announcements</T></h3>
-            <p className="font-sans text-gray-600 mt-2 text-sm">
+            <h3 className="text-xl font-sans font-bold text-[#0B1A44]"><T>No announcements</T></h3>
+            <p className="font-sans text-[#3D4A68] mt-2 text-sm">
               <T>There are no announcements at this time. Check back later!</T>
             </p>
           </CardContent>

@@ -6,17 +6,18 @@ import { useSearchParams } from "next/navigation";
 import { XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { siteFonts } from "@/lib/fonts";
 
 export default function CheckoutCancelPage() {
   const searchParams = useSearchParams();
   const courseRef = useMemo(() => searchParams.get("course"), [searchParams]);
 
   return (
-    <div className="container max-w-2xl py-12">
-      <Card>
+    <div className={`${siteFonts} dash min-h-[60vh] bg-[#F1F5FB] px-6 py-16 lg:py-24`}>
+      <Card className="mx-auto max-w-2xl">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <XCircle className="h-6 w-6 text-amber-600" />
+            <XCircle className="h-6 w-6 text-[#0052CC]" />
             Checkout canceled
           </CardTitle>
         </CardHeader>

@@ -1,23 +1,23 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import dynamic from "next/dynamic";
+import { WordmarkShader } from "@/components/layout/wordmark-shader";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Button } from "@/components/ui/button";
+import { ArrowRight } from "lucide-react";
 import { useAuth } from "@/hooks";
 import { T, usePageTranslation, useT } from "@/components/t";
-import { cn } from "@/lib/utils";
-import { InfoGrid } from "@/components/home";
+import { siteFonts } from "@/lib/fonts";
 
-gsap.registerPlugin(ScrollTrigger);
+const PARAGRAPH_ONE = "A specially trained workforce of the Rhapsody Global Network, equipped to propagate the gospel in this terminal generation till the last lost soul is brought in.";
+const PARAGRAPH_TWO = "This site will inspire, edify and equip you better as a Rhapsody Ambassador; you will improve personally, Excel as a Rhapsody Missionary and become a leading force in the organization of Rhapsody End-Time Teaching Crusades.";
 
-const InteractiveGlobe = dynamic<{ className?: string }>(
-  () => import("@/components/three/interactive-globe").then((m) => m.default),
-  { ssr: false }
-);
+const INFO_ITEMS = [
+  { title: "HD Video Lessons", body: "On-demand high-definition content from senior leadership.", image: "/Images/course-1.png", contain: false },
+  { title: "Live Mentorship", body: "Join weekly prayer sessions", image: "/Images/pastor-c.jpg", contain: false },
+  { title: "Official Certification", body: "Recognized validation of completed ministry training.", image: "/Images/certificate 1.png", contain: true },
+  { title: "Join in the $1 Race to The Last Man Campaign", body: "Partner with a minimum of $1 as we reach the ends of the earth with the gospel.", image: "/Images/race-last-man.png", contain: false, href: "https://rimpartnership.org" },
+];
 
 const leadership = [
   {
@@ -39,14 +39,19 @@ const ABOUT_PREFETCH_TEXTS: string[] = [
   `A specially trained workforce of the Rhapsody Global Network, equipped to propagate the gospel in this terminal generation till the last lost soul is brought in.
 
 This site will inspire, edify and equip you better as a Rhapsody Ambassador; you will improve personally, Excel as a Rhapsody Missionary and become a leading force in the organization of Rhapsody End-Time Teaching Crusades.`,
+  PARAGRAPH_ONE,
+  PARAGRAPH_TWO,
   "Explore Courses",
-  "View Curriculum",
+  "Join Mentorship",
   "What Rhapsody Omega Force Is About",
   "Rhapsody Omega Force is a specially trained workforce of the Rhapsody Global Network. These individuals are consistently trained to carry out specific missionary assignments with precision — using the Rhapsody of Realities — as we intensify our search for the last lost soul. At the core of the training is organizing Rhapsody End-Time Teaching Crusades in cities across the globe, alongside door-to-door evangelism, church planting, prevailing prayer, and strategic city transformation. The platform also offers weekly prayer sessions, field report uploads, ministry program participation, and the Ask Pastor Chris dashboard for direct mentorship.",
   "Our Mission",
   "The site offers a variety of mission-focused courses — including organizing Rhapsody End-Time Teaching Crusades in your city, door-to-door evangelism, church planting, winning through prevailing prayer, discipleship, and Christianizing your city using Rhapsody of Realities strategically.",
   "Beyond training, the platform enables ministers to participate in ministry programs with Pastor Chris, upload testimonies, field reports and footage from their countries, and access the exclusive Ask Pastor Chris dashboard for life and ministry guidance.",
   "Start Learning",
+  "Leadership",
+  "Read full bio",
+  "Show less",
   "Behind Rhapsody Omega Force is the excellent leadership of those committed to equipping ministers for global impact. Meet the people driving this vision.",
   "Continue Your Learning Journey",
   "Ready to Start Learning?",
@@ -64,226 +69,142 @@ This site will inspire, edify and equip you better as a Rhapsody Ambassador; you
   ...leadership.flatMap((p) => [p.titleKey, p.bioKey]),
 ];
 
+function LeaderCard({ person }: { person: (typeof leadership)[number] }) {
+  const { t } = useT();
+  const [open, setOpen] = useState(false);
+  const bioId = `bio-${person.image.replace(/\W/g, "")}`;
+  return (
+    <article className="flex flex-col rounded-2xl bg-[linear-gradient(180deg,rgb(255_255_255/0.08),rgb(255_255_255/0.02)_60%)] p-6 shadow-[inset_0_1px_0_rgb(255_255_255/0.14),inset_0_0_0_1px_rgb(255_255_255/0.06),0_24px_48px_rgb(0_12_48/0.25)] lg:p-8">
+      <div className="mb-6 flex items-center gap-5">
+        <div className="relative h-28 w-24 shrink-0 overflow-hidden rounded-xl lg:h-32 lg:w-28">
+          <Image src={person.image} alt={person.name} fill sizes="112px" className="object-cover object-top" />
+        </div>
+        <div className="min-w-0">
+          <h3 className="text-xl font-semibold leading-tight tracking-[-0.02em] text-white [font-family:inherit] lg:text-2xl">{person.name}</h3>
+          <p className="mt-2 text-sm font-medium leading-snug text-[#FFC42E]">{t(person.titleKey)}</p>
+        </div>
+      </div>
+      <p id={bioId} className={`text-base leading-relaxed text-white/80 ${open ? "" : "line-clamp-5"}`}>{t(person.bioKey)}</p>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={bioId}
+        onClick={() => setOpen((v) => !v)}
+        className="mt-4 inline-flex min-h-11 items-center self-start text-[15px] font-semibold text-white underline decoration-white/30 underline-offset-4 transition-colors duration-150 hover:decoration-[#FFC42E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFC42E]"
+      >
+        {open ? t("Show less") : t("Read full bio")}
+      </button>
+    </article>
+  );
+}
+
 export default function AboutPage() {
   const { isAuthenticated } = useAuth();
   const { t } = useT();
   usePageTranslation(ABOUT_PREFETCH_TEXTS);
-  const heroSectionRef = useRef<HTMLElement>(null);
-  const heroTitleRef = useRef<HTMLHeadingElement>(null);
-  const heroSubtitleRef = useRef<HTMLParagraphElement>(null);
-  const heroButtonsRef = useRef<HTMLDivElement>(null);
-  const missionSectionRef = useRef<HTMLElement>(null);
-  const missionGridRef = useRef<HTMLDivElement>(null);
-  const leadershipIntroRef = useRef<HTMLDivElement>(null);
-  const leadershipCardsRef = useRef<HTMLDivElement>(null);
-  const ctaRef = useRef<HTMLElement>(null);
-  const ctaInnerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      // Hero: staggered entrance on load
-      const heroTl = gsap.timeline({ defaults: { duration: 0.7, ease: "power2.out" } });
-      heroTl
-        .set([heroTitleRef.current, heroSubtitleRef.current, heroButtonsRef.current], { opacity: 0, y: 28 })
-        .to(heroTitleRef.current, { opacity: 1, y: 0 })
-        .to(heroSubtitleRef.current, { opacity: 1, y: 0 }, "-=0.5")
-        .to(heroButtonsRef.current, { opacity: 1, y: 0 }, "-=0.5");
-
-      // Hero section: fade out as you scroll down, fade in as you scroll up
-      if (heroSectionRef.current) {
-        gsap.fromTo(
-          heroSectionRef.current,
-          { opacity: 1 },
-          {
-            opacity: 0,
-            ease: "none",
-            scrollTrigger: {
-              trigger: heroSectionRef.current,
-              start: "top top",
-              end: "bottom top",
-              scrub: true,
-            },
-          }
-        );
-      }
-
-      // Mission section: scroll-triggered fade-up
-      gsap.set(missionGridRef.current, { opacity: 0, y: 40 });
-      gsap.to(missionGridRef.current, {
-        opacity: 1,
-        y: 0,
-        duration: 0.8,
-        ease: "power2.out",
-        scrollTrigger: { trigger: missionSectionRef.current, start: "top 70%", end: "top 45%", toggleActions: "play none none none" },
-      });
-
-      // Leadership intro + cards
-      gsap.set(leadershipIntroRef.current, { opacity: 0, y: 32 });
-      gsap.to(leadershipIntroRef.current, {
-        opacity: 1,
-        y: 0,
-        duration: 0.7,
-        ease: "power2.out",
-        scrollTrigger: { trigger: leadershipIntroRef.current, start: "top 82%", toggleActions: "play none none none" },
-      });
-      const cards = leadershipCardsRef.current?.children;
-      if (cards?.length) {
-        gsap.set(cards, { opacity: 0, y: 48 });
-        gsap.to(cards, {
-          opacity: 1,
-          y: 0,
-          duration: 0.75,
-          stagger: 0.2,
-          ease: "power2.out",
-          scrollTrigger: { trigger: leadershipCardsRef.current!, start: "top 78%", toggleActions: "play none none none" },
-        });
-      }
-
-      // CTA section
-      if (ctaInnerRef.current) {
-        gsap.set(ctaInnerRef.current, { opacity: 0, y: 36 });
-        gsap.to(ctaInnerRef.current, {
-          opacity: 1,
-          y: 0,
-          duration: 0.8,
-          ease: "power2.out",
-          scrollTrigger: { trigger: ctaRef.current!, start: "top 80%", toggleActions: "play none none none" },
-        });
-      }
-    });
-    return () => ctx.revert();
-  }, []);
 
   return (
-    <div className="min-h-screen bg-white w-full overflow-x-hidden">
-      {/* Who We Are – stacked through laptop sizes; side-by-side from xl upward */}
-      <section ref={heroSectionRef} className="relative overflow-hidden min-h-0 xl:min-h-[70vh] flex flex-col xl:flex-row xl:items-center bg-linear-to-br from-white via-blue-50/30 to-white py-12 sm:py-16 md:py-20 xl:py-28">
-        {/* Content – centered on smaller screens, left-aligned on wider desktop */}
-        <div className="container relative z-10 order-1 w-full max-w-6xl shrink-0 px-4 sm:px-6 lg:px-8 flex flex-col items-center xl:items-stretch">
-          <div className="max-w-xl xl:max-w-2xl w-full text-center xl:text-left">
-            <h1 ref={heroTitleRef} className="font-sans text-2xl sm:text-4xl md:text-5xl font-bold text-black mb-3 sm:mb-4 opacity-0">
-              <T>Rhapsody Omega Force</T>
-            </h1>
-            <p ref={heroSubtitleRef} className="font-sans text-sm sm:text-base md:text-lg text-gray-600 mb-4 sm:mb-6 opacity-0 leading-relaxed whitespace-pre-line">
-              <T>{`A specially trained workforce of the Rhapsody Global Network, equipped to propagate the gospel in this terminal generation till the last lost soul is brought in.
+    <div className={`${siteFonts} w-full overflow-x-clip bg-white`}>
+      <section className="bg-[#00329C] text-white">
+        <div className="site-wrap grid grid-cols-1 gap-10 pb-16 pt-16 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start lg:gap-16 lg:pb-24 lg:pt-24">
+          <WordmarkShader as="h1" text={t("Rhapsody Omega Force")} className="display text-[clamp(48px,6.6vw,104px)] !leading-[0.95] text-white" />
+          <div className="lg:pt-4">
+            <p className="text-lg leading-relaxed text-white lg:text-xl">{t(PARAGRAPH_ONE)}</p>
+            <p className="mt-4 text-base leading-relaxed text-white/75">{t(PARAGRAPH_TWO)}</p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Link href="/courses" className="inline-flex h-12 items-center justify-center rounded-lg bg-[#FFC42E] px-6 text-base font-semibold text-[#0B1A44] transition-[background-color,scale] duration-150 hover:bg-[#FFD35C] active:scale-[0.97]"><T>Explore Courses</T></Link>
+              <Link href="/live-sessions" className="inline-flex h-12 items-center justify-center rounded-lg bg-white/10 px-6 text-base font-semibold text-white transition-[background-color,scale] duration-150 hover:bg-white/20 active:scale-[0.97]"><T>Join Mentorship</T></Link>
+            </div>
+          </div>
+        </div>
+        <div className="relative aspect-[4/3] w-full sm:aspect-[21/9]">
+          <Image src="/Images/crusade-crowd.webp" alt="" fill priority sizes="100vw" className="object-cover object-[50%_80%]" />
+        </div>
+      </section>
 
-This site will inspire, edify and equip you better as a Rhapsody Ambassador; you will improve personally, Excel as a Rhapsody Missionary and become a leading force in the organization of Rhapsody End-Time Teaching Crusades.`}</T>
+      <section className="bg-white py-20 lg:py-28">
+        <div className="site-wrap grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)] lg:gap-16">
+          <h2 className="pt-2 text-base font-semibold tracking-normal text-[#0052CC] [font-family:inherit]"><T>Our Mission</T></h2>
+          <div className="min-w-0">
+            <p className="max-w-[26ch] text-[clamp(28px,3.4vw,48px)] font-medium leading-[1.15] tracking-[-0.025em] text-[#0B1A44]">
+              <T>To raise a workforce united in spirit, faith and purpose, trained and equipped to locate and save</T>{" "}
+              <span className="text-[#0052CC]"><T>the last lost soul</T></span>
+              <T>, thereby wrapping up the church age in glory and victory.</T>
             </p>
-            <div ref={heroButtonsRef} className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 opacity-0 justify-center xl:justify-start">
-              <Button asChild size="lg" className="rounded-lg h-11 px-6 sm:px-8 w-full sm:w-auto bg-[#0052CC] hover:bg-[#003d99] text-white font-bold">
-                <Link href="/courses"><T>Explore Courses</T></Link>
-              </Button>
-              <Button asChild size="lg" variant="outline" className="rounded-lg h-11 px-6 sm:px-8 w-full sm:w-auto border-gray-300 text-gray-800 hover:bg-gray-50 font-medium">
-                <Link href="/courses"><T>View Curriculum</T></Link>
-              </Button>
-            </div>
-          </div>
-        </div>
-        {/* 3D Globe – below content on mobile/tablet/laptop, right side on xl desktop */}
-        <div className="relative order-2 xl:absolute xl:right-[max(2rem,calc((100vw-80rem)/2))] xl:top-1/2 xl:-translate-y-1/2 xl:order-0 mt-8 sm:mt-10 xl:mt-0 w-full max-w-[min(88vw,340px)] sm:max-w-[360px] lg:max-w-[420px] mx-auto xl:mx-0 xl:w-[34%] xl:min-w-[340px] xl:max-w-[440px] aspect-square min-h-[220px] sm:min-h-[260px] xl:min-h-0 pointer-events-auto opacity-90 xl:opacity-95 flex items-center justify-center [&>div]:w-full [&>div]:h-full [&>div]:min-h-full z-0 xl:z-auto">
-          <InteractiveGlobe />
-        </div>
-      </section>
-
-      {/* Mission section */}
-      <section ref={missionSectionRef} className="py-10 sm:py-14 md:py-20 bg-[#f5f5f5] border-y border-gray-200">
-        <div className="container max-w-7xl w-full px-4 sm:px-6 lg:px-8">
-          {/* Image beside text – stacks on mobile */}
-          <div ref={missionGridRef} className="grid grid-cols-1 md:grid-cols-[min(100%,20rem)_1fr] gap-6 sm:gap-8 md:gap-12 items-center rounded-xl overflow-hidden opacity-0 w-full">
-            <div className="relative aspect-4/3 md:aspect-square w-full max-w-sm mx-auto md:mx-0 md:max-w-[20rem] rounded-xl overflow-hidden border border-gray-200 shadow-md bg-gray-100">
-              <Image
-                src="/Images/bg-world.png"
-                alt="Rhapsody Omega Force"
-                fill
-                className="object-cover"
-                sizes="(max-width: 768px) 100vw, 50vw"
-                priority
-              />
-            </div>
-            <div className="space-y-3 sm:space-y-4 text-center md:text-left">
-              <h3 className="font-sans text-lg sm:text-xl font-bold text-black">
-                <T>Our Mission</T>
-              </h3>
-              <p className="font-sans text-sm sm:text-base text-gray-600 leading-relaxed">
-                <T>To Raise a workforce united in spirit, faith and purpose, Trained and equipped to locate and safe the Last Lost Soul, thereby wrapping up the church age in glory and victory.</T>
-              </p>
-              <Button asChild className="rounded-lg bg-[#0052CC] hover:bg-[#003d99] text-white font-semibold mt-2 w-full sm:w-auto">
-                <Link href="/courses"><T>Start Learning</T></Link>
-              </Button>
-            </div>
+            <Link href="/courses" className="mt-10 inline-flex h-12 items-center justify-center rounded-lg bg-[#0052CC] px-6 text-base font-semibold text-white transition-[background-color,scale] duration-150 hover:bg-[#003D99] active:scale-[0.97]"><T>Start Learning</T></Link>
           </div>
         </div>
       </section>
 
-      <InfoGrid variant="homepage" />
+      <section className="bg-[#F1F5FB] py-16 lg:py-24">
+        <div className="site-wrap grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+          {INFO_ITEMS.map((item) => {
+            const content = (
+              <>
+                <span className={`relative block aspect-[4/3] overflow-hidden ${item.contain ? "bg-[#F1F5FB]" : ""}`}>
+                  <Image src={item.image} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 300px" className={item.contain ? "object-contain p-10" : "object-cover object-[50%_35%]"} />
+                </span>
+                <span className="flex flex-1 flex-col gap-2 p-5">
+                  <span className="flex items-start justify-between gap-3 text-lg font-semibold leading-snug tracking-[-0.015em] text-[#0B1A44]">
+                    {t(item.title)}
+                    {item.href && <span className="arrow-chip mt-0.5" aria-hidden="true"><ArrowRight /></span>}
+                  </span>
+                  <span className="block text-[15px] leading-relaxed text-[#3D4A68]">{t(item.body)}</span>
+                </span>
+              </>
+            );
+            const card = "flex flex-col overflow-hidden rounded-2xl bg-white";
+            return item.href ? (
+              <a key={item.title} href={item.href} target="_blank" rel="noopener noreferrer" className={`group ${card} transition-colors duration-150 hover:bg-[#FBFCFE] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0052CC]`}>{content}</a>
+            ) : (
+              <div key={item.title} className={card}>{content}</div>
+            );
+          })}
+        </div>
+      </section>
 
-      {/* Meet Our Leadership – Image beside text layout */}
-      <section className="py-10 sm:py-14 md:py-20 bg-white">
-        <div className="container max-w-7xl w-full px-4 sm:px-6 lg:px-8">
-          <div ref={leadershipIntroRef} className="max-w-3xl mx-auto mb-10 sm:mb-16 md:mb-20 text-center opacity-0">
-            <p className="font-sans text-base sm:text-lg md:text-xl text-gray-700 leading-relaxed">
+      <section className="bg-[#00329C] py-16 text-white lg:py-24">
+        <div className="site-wrap">
+          <div className="mb-12 grid grid-cols-1 gap-6 lg:mb-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-end lg:gap-16">
+            <h2 className="display text-[clamp(36px,4.4vw,64px)] text-white"><T>Leadership</T></h2>
+            <p className="max-w-[56ch] text-lg leading-relaxed text-white/80">
               <T>Behind Rhapsody Omega Force is the excellent leadership of those committed to equipping ministers for global impact. Meet the people driving this vision.</T>
             </p>
           </div>
-
-          <div ref={leadershipCardsRef} className="space-y-12 sm:space-y-16 md:space-y-20 [&>div]:opacity-0">
-            {leadership.map((person, index) => (
-              <div
-                key={person.name}
-                className={cn(
-                  "grid grid-cols-1 md:grid-cols-[min(100%,18rem)_1fr] gap-6 sm:gap-8 md:gap-12 items-center w-full",
-                  index % 2 === 1 ? "md:[direction:rtl]" : ""
-                )}
-              >
-                {/* Image */}
-                <div className={cn("relative aspect-4/5 w-full max-w-[16rem] sm:max-w-xs mx-auto md:mx-0 rounded-xl overflow-hidden border border-gray-200 shadow-lg bg-gray-100", index % 2 === 1 ? "md:[direction:ltr]" : "")}>
-                  <Image
-                    src={person.image}
-                    alt={person.name}
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 768px) 100vw, 50vw"
-                  />
-                </div>
-                {/* Text */}
-                <div className={cn("space-y-3 sm:space-y-4 text-center md:text-left", index % 2 === 1 ? "md:[direction:ltr]" : "")}>
-                  <h3 className="font-sans text-xl sm:text-2xl md:text-3xl font-bold text-black">{person.name}</h3>
-                  <p className="font-sans text-xs sm:text-sm md:text-base text-[#0052CC] font-medium">{t(person.titleKey)}</p>
-                  <p className="font-sans text-gray-600 leading-relaxed text-sm md:text-base">
-                    {t(person.bioKey)}
-                  </p>
-                </div>
-              </div>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:gap-6">
+            {leadership.map((person) => (
+              <LeaderCard key={person.name} person={person} />
             ))}
           </div>
         </div>
       </section>
 
-      {/* CTA */}
-      <section ref={ctaRef} className="py-10 sm:py-14 md:py-20 bg-[#0052CC] text-white">
-        <div ref={ctaInnerRef} className="container max-w-7xl w-full px-4 sm:px-6 lg:px-8 text-center opacity-0">
-          <h2 className="font-sans text-xl sm:text-2xl md:text-3xl font-bold mb-3 sm:mb-4">
-            {isAuthenticated ? <T>Continue Your Learning Journey</T> : <T>Ready to Start Learning?</T>}
-          </h2>
-          <p className="font-sans text-white/90 max-w-2xl mx-auto mb-6 sm:mb-8 text-sm sm:text-base md:text-lg">
-            {isAuthenticated
-              ? <T>Continue your missionary training and stay equipped for precision gospel work with Rhapsody Omega Force.</T>
-              : <T>Join the Rhapsody Omega Force workforce. Browse our courses and begin your missionary training today.</T>}
-          </p>
-          <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-3 sm:gap-4">
-            <Button asChild size="lg" className="rounded-lg h-11 px-6 sm:px-8 w-full sm:w-auto bg-white text-[#0052CC] hover:bg-white/90 font-bold">
-              <Link href="/courses"><T>Browse Courses</T></Link>
-            </Button>
-            {!isAuthenticated && (
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="rounded-lg h-11 px-6 sm:px-8 w-full sm:w-auto border-2 border-white bg-transparent text-white hover:bg-white/10 hover:text-white font-medium shadow-none"
+      <section className="bg-white py-16 lg:py-24">
+        <div className="site-wrap">
+          <div className="flex flex-col gap-8 rounded-3xl bg-[#FFC42E] p-8 text-[#0B1A44] sm:p-12 lg:flex-row lg:items-end lg:justify-between lg:gap-16 lg:p-16">
+            <div className="max-w-2xl">
+              <h2 className="display mb-4 text-[clamp(32px,3.8vw,56px)] text-[#0B1A44]">
+                {isAuthenticated ? <T>Continue Your Learning Journey</T> : <T>Ready to Start Learning?</T>}
+              </h2>
+              <p className="text-lg leading-relaxed text-[#0B1A44]/80">
+                {isAuthenticated
+                  ? <T>Continue your missionary training and stay equipped for precision gospel work with Rhapsody Omega Force.</T>
+                  : <T>Join the Rhapsody Omega Force workforce. Browse our courses and begin your missionary training today.</T>}
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-col gap-4 sm:flex-row sm:items-center">
+              <Link
+                href={isAuthenticated ? "/courses" : "/register"}
+                className="inline-flex h-12 items-center justify-center rounded-lg bg-[#0B1A44] px-6 text-base font-semibold text-white transition-[background-color,scale] duration-150 hover:bg-[#00329C] active:scale-[0.97]"
               >
-                <Link href="/register"><T>Register Now</T></Link>
-              </Button>
-            )}
+                {isAuthenticated ? <T>Browse Courses</T> : <T>Register Now</T>}
+              </Link>
+              {!isAuthenticated && (
+                <Link href="/courses" className="inline-flex min-h-11 items-center justify-center text-base font-semibold text-[#0B1A44] underline decoration-[#0B1A44]/30 underline-offset-4 transition-colors duration-150 hover:decoration-[#0B1A44]">
+                  <T>Browse Courses</T>
+                </Link>
+              )}
+            </div>
           </div>
         </div>
       </section>

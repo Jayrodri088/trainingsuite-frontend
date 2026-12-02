@@ -95,8 +95,8 @@ export function CourseCompletionDialog({
           <DialogHeader className="space-y-4">
             <div className="mx-auto">
               <div className="relative">
-                <div className="h-24 w-24 rounded-full bg-linear-to-br from-amber-400 to-amber-600 flex items-center justify-center mx-auto shadow-lg">
-                  <Award className="h-12 w-12 text-white" />
+                <div className="h-24 w-24 rounded-full bg-[#FFC42E] flex items-center justify-center mx-auto">
+                  <Award className="h-12 w-12 text-[#0B1A44]" />
                 </div>
                 <div className="absolute -top-2 -right-2 h-10 w-10 rounded-full bg-green-500 flex items-center justify-center border-4 border-white shadow-md">
                   <CheckCircle className="h-5 w-5 text-white" />
@@ -149,7 +149,7 @@ export function CourseCompletionDialog({
                 </div>
               </div>
             ) : (
-              <div className="p-4 bg-amber-50 dark:bg-amber-950/30 rounded-lg border border-amber-200 dark:border-amber-900">
+              <div className="p-4 bg-[#F1F5FB] dark:bg-amber-950/30 rounded-lg border border-amber-200 dark:border-amber-900">
                 <p className="text-sm text-amber-700 dark:text-amber-400 font-medium">
                   <T>Certificate is being generated...</T>
                 </p>
