@@ -1,6 +1,8 @@
 "use client";
 
 import { use, useEffect, useState, useMemo } from "react";
+import { Progress } from "@/components/ui/progress";
+import { LessonEndCard } from "@/components/learning/lesson-end-card";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, CheckCircle, Menu, BookOpen, MessageSquare, FileText, ListChecks } from "lucide-react";
@@ -27,6 +29,8 @@ function getLessonId(lesson: Lesson | null | undefined): string {
   return typeof rawId === "string" ? rawId : String(rawId ?? "");
 }
 
+const AUTO_ADVANCE_KEY = "learn:auto-advance";
+
 export default function CourseLearnPage({ params }: { params: Promise<{ slug: string }> }) {
   const resolvedParams = use(params);
   const router = useRouter();
@@ -37,6 +41,18 @@ export default function CourseLearnPage({ params }: { params: Promise<{ slug: st
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [completionDialogOpen, setCompletionDialogOpen] = useState(false);
   const [extraCompletedIds, setExtraCompletedIds] = useState<Set<string>>(new Set());
+  const [justCompletedId, setJustCompletedId] = useState<string | null>(null);
+  const [endCardLessonId, setEndCardLessonId] = useState<string | null>(null);
+  const [autoAdvance, setAutoAdvance] = useState(true);
+
+  useEffect(() => {
+    setAutoAdvance(window.localStorage.getItem(AUTO_ADVANCE_KEY) !== "off");
+  }, []);
+
+  const changeAutoAdvance = (on: boolean) => {
+    setAutoAdvance(on);
+    window.localStorage.setItem(AUTO_ADVANCE_KEY, on ? "on" : "off");
+  };
 
   const { data: courseResponse, isLoading: courseLoading } = useCourse(resolvedParams.slug);
   const { data: curriculumResponse, isLoading: curriculumLoading } = useCourseCurriculum(resolvedParams.slug);
@@ -53,24 +69,41 @@ export default function CourseLearnPage({ params }: { params: Promise<{ slug: st
     return set;
   }, [baseCompletedFromEnrollment, extraCompletedIds]);
 
+  // The checkmark shows before the server answers and reverts if it fails.
+  // The course-complete dialog waits for the server.
   const markCompleteMutation = useMutation({
     mutationFn: (lessonId: string) => lessonsApi.markComplete(lessonId),
-    onSuccess: (response, lessonId) => {
+    onMutate: (lessonId) => {
       setExtraCompletedIds((prev) => new Set([...prev, lessonId]));
-      queryClient.invalidateQueries({ queryKey: ["enrollment", resolvedParams.slug] });
-      toast({ title: "Lesson completed!" });
-      if (response?.data?.certificateIssued) {
+      setJustCompletedId(lessonId);
+    },
+    onSuccess: (response) => {
+      const wasAlreadyComplete = enrollmentResponse?.data?.status === "completed";
+      if (response?.data?.certificateIssued || (response?.data?.isCompleted && !wasAlreadyComplete)) {
         setCompletionDialogOpen(true);
       }
     },
-    onError: (error: Error & { response?: { data?: { message?: string }; status?: number } }) => {
+    onError: (error: Error & { response?: { data?: { message?: string }; status?: number } }, lessonId) => {
+      setExtraCompletedIds((prev) => {
+        const next = new Set(prev);
+        next.delete(lessonId);
+        return next;
+      });
+      setJustCompletedId(null);
       const status = error.response?.status;
-      const message = error.response?.data?.message || "Failed to mark lesson as complete";
       if (status === 403) {
-        toast({ title: "Not enrolled", description: "You must be enrolled in this course to track progress.", variant: "destructive" });
+        toast({ title: t("Not enrolled"), description: t("You must be enrolled in this course to track progress."), variant: "destructive" });
       } else {
-        toast({ title: message, variant: "destructive" });
+        toast({
+          title: t("Couldn't save your progress"),
+          description: error.response?.data?.message || t("The lesson wasn't marked complete. Watch it again or try later."),
+          variant: "destructive",
+        });
       }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["enrollment", resolvedParams.slug] });
+      queryClient.invalidateQueries({ queryKey: ["enrollments"] });
     },
   });
 
@@ -100,8 +133,14 @@ export default function CourseLearnPage({ params }: { params: Promise<{ slug: st
     }
   }, [currentLesson, firstLesson, modules]);
 
+  const allLessons = useMemo(() => modules.flatMap((m) => (m.lessons || []) as Lesson[]), [modules]);
+  const currentIndex = allLessons.findIndex((l) => getLessonId(l) === activeLessonId);
+  const prevLesson = currentIndex > 0 ? allLessons[currentIndex - 1] : null;
+  const nextLesson = currentIndex >= 0 && currentIndex < allLessons.length - 1 ? allLessons[currentIndex + 1] : null;
+
   function goToLesson(lesson: Lesson | null) {
     if (!lesson) return;
+    setEndCardLessonId(null);
     setCurrentLesson(lesson);
   }
 
@@ -111,18 +150,19 @@ export default function CourseLearnPage({ params }: { params: Promise<{ slug: st
     if (!completedLessonIds.has(activeLessonId) && !markCompleteMutation.isPending) {
       markCompleteMutation.mutate(activeLessonId);
     }
-
-    // Auto-advance to the next lesson when playback finishes.
-    if (nextLesson) {
-      goToLesson(nextLesson);
-    }
+    setEndCardLessonId(activeLessonId);
   }
 
   const isLoading = courseLoading || curriculumLoading;
   if (isLoading) return <PageLoader padded />;
 
   const course = courseResponse?.data as Course | undefined;
-  const courseProgress = enrollmentResponse?.data?.progress || 0;
+  const serverProgress = enrollmentResponse?.data?.progress || 0;
+  // Until the server re-counts, estimate from the lessons ticked on this page.
+  const localProgress = allLessons.length
+    ? Math.round((allLessons.filter((l) => completedLessonIds.has(getLessonId(l))).length / allLessons.length) * 100)
+    : 0;
+  const courseProgress = extraCompletedIds.size > 0 ? Math.max(serverProgress, localProgress) : serverProgress;
   const isEnrolled = !!enrollmentResponse?.data;
   const courseLearnBase = `/courses/${course?.slug || course?._id || resolvedParams.slug}`;
 
@@ -175,11 +215,6 @@ export default function CourseLearnPage({ params }: { params: Promise<{ slug: st
     );
   }
 
-  const allLessons = modules.flatMap((m) => (m.lessons || []) as Lesson[]);
-  const currentIndex = allLessons.findIndex((l) => getLessonId(l) === activeLessonId);
-  const prevLesson = currentIndex > 0 ? allLessons[currentIndex - 1] : null;
-  const nextLesson = currentIndex < allLessons.length - 1 ? allLessons[currentIndex + 1] : null;
-
   return (
     <div className="min-h-screen flex flex-col bg-[#F1F5FB]">
       <header className="h-14 border-b border-[#0B1A44]/10 bg-white flex items-center justify-between px-4 shrink-0 shadow-sm">
@@ -198,8 +233,12 @@ export default function CourseLearnPage({ params }: { params: Promise<{ slug: st
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <div className="hidden sm:flex items-center gap-2 text-sm text-[#5A6780] font-sans">
-            <span>{courseProgress}% <T>complete</T></span>
+          <div className="hidden sm:flex items-center gap-3 text-sm text-[#5A6780] font-sans tabular-nums">
+            {currentIndex >= 0 && (
+              <span>{t("Lesson")} {currentIndex + 1} {t("of")} {allLessons.length}</span>
+            )}
+            <Progress value={courseProgress} className="progress-settle h-1.5 w-28 bg-[#E3EAF5]" aria-label={t("Course Progress")} />
+            <span className="w-24">{courseProgress}% <T>complete</T></span>
           </div>
           <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
             <SheetTrigger asChild>
@@ -219,6 +258,7 @@ export default function CourseLearnPage({ params }: { params: Promise<{ slug: st
                 }}
                 courseProgress={courseProgress}
                 completedLessonIds={completedLessonIds}
+                justCompletedId={justCompletedId}
               />
             </SheetContent>
           </Sheet>
@@ -228,13 +268,25 @@ export default function CourseLearnPage({ params }: { params: Promise<{ slug: st
       <div className="flex-1 flex">
         <div className="flex-1 flex flex-col">
           <div className="bg-white border-b border-[#0B1A44]/10">
-            <div className="p-3 sm:p-4 lg:p-5">
+            <div className="relative p-3 sm:p-4 lg:p-5">
               <LearningVideoPlayer
                 key={activeLessonId}
                 lesson={activeLesson}
                 onVideoEnd={handleVideoEnd}
                 lessonId={activeLessonId}
               />
+              {endCardLessonId === activeLessonId && (
+                <LessonEndCard
+                  key={activeLessonId}
+                  nextLesson={nextLesson}
+                  autoAdvance={autoAdvance}
+                  onAutoAdvanceChange={changeAutoAdvance}
+                  onPlayNext={() => goToLesson(nextLesson)}
+                  onClose={() => setEndCardLessonId(null)}
+                  finishHref={isEnrolled && course.hasQuiz ? `${courseLearnBase}/quiz` : `/courses/${course.slug || course._id}`}
+                  finishLabel={isEnrolled && course.hasQuiz ? <T>Take the course test</T> : <T>Back to Course</T>}
+                />
+              )}
             </div>
             {isEnrolled && course.hasQuiz && (
               <div className="flex items-center justify-end gap-2 px-3 sm:px-4 lg:px-5 py-2.5 border-t border-[#0B1A44]/10">
@@ -249,17 +301,21 @@ export default function CourseLearnPage({ params }: { params: Promise<{ slug: st
           </div>
 
           <div className="flex items-center justify-between gap-2 px-3 sm:px-4 lg:px-5 py-3 border-b border-[#0B1A44]/10 bg-white">
-            <Button variant="ghost" size="sm" disabled={!prevLesson} className="rounded-[10px] font-sans min-w-[92px]" onClick={() => goToLesson(prevLesson)}>
+            <Button variant="ghost" disabled={!prevLesson} className="min-h-11 rounded-[10px] font-sans min-w-[104px]" onClick={() => goToLesson(prevLesson)}>
               <ChevronLeft className="h-4 w-4 mr-1" />
               <T>Previous</T>
             </Button>
             {completedLessonIds.has(activeLessonId) && (
-              <div className="hidden sm:flex items-center text-sm text-green-600 font-sans">
-                <CheckCircle className="h-4 w-4 mr-2" />
+              <div className="hidden sm:flex items-center text-sm text-green-700 font-sans">
+                <CheckCircle
+                  key={justCompletedId === activeLessonId ? "just" : "done"}
+                  className={"h-4 w-4 mr-2" + (justCompletedId === activeLessonId ? " squash-pop" : "")}
+                  aria-hidden="true"
+                />
                 <T>Completed</T>
               </div>
             )}
-            <Button variant="ghost" size="sm" disabled={!nextLesson} className="rounded-[10px] font-sans min-w-[92px]" onClick={() => goToLesson(nextLesson)}>
+            <Button variant="ghost" disabled={!nextLesson} className="min-h-11 rounded-[10px] font-sans min-w-[104px]" onClick={() => goToLesson(nextLesson)}>
               <T>Next</T>
               <ChevronRight className="h-4 w-4 ml-1" />
             </Button>
@@ -306,6 +362,7 @@ export default function CourseLearnPage({ params }: { params: Promise<{ slug: st
             onSelectLesson={goToLesson}
             courseProgress={courseProgress}
             completedLessonIds={completedLessonIds}
+            justCompletedId={justCompletedId}
           />
         </aside>
       </div>

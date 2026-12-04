@@ -12,6 +12,73 @@ import type { Enrollment, Course, Notification, Certificate } from "@/types";
 import { cn, normalizeUploadUrl } from "@/lib/utils";
 import { T, useT } from "@/components/t";
 
+function pickResumeEnrollment(enrollments: Enrollment[]): Enrollment | null {
+  const inProgress = enrollments.filter(
+    (e) => e.status === "active" && (e.progress || 0) < 100
+  );
+  if (inProgress.length === 0) return null;
+
+  return [...inProgress].sort((a, b) => {
+    const aTime = new Date(a.updatedAt || a.startedAt || a.createdAt).getTime();
+    const bTime = new Date(b.updatedAt || b.startedAt || b.createdAt).getTime();
+    if (bTime !== aTime) return bTime - aTime;
+    return (b.progress || 0) - (a.progress || 0);
+  })[0];
+}
+
+function ContinueWhereYouLeftOffCard({ enrollment }: { enrollment: Enrollment }) {
+  const { t } = useT();
+  const course = typeof enrollment.course === "object" ? enrollment.course : null;
+  const thumb = useCourseThumbnail(course);
+  const progress = enrollment.progress || 0;
+
+  if (!course) return null;
+
+  const learnHref = `/courses/${course.slug || course._id}/learn`;
+
+  return (
+    <section className="rounded-2xl border border-[#0B1A44]/10 bg-white p-6 shadow-sm sm:p-8">
+      <p className="text-sm font-semibold uppercase tracking-wide text-[#0052CC]">
+        <T>Continue where you left off</T>
+      </p>
+      <h2 className="mt-2 text-xl font-semibold text-[#0B1A44] sm:text-2xl">{t(course.title)}</h2>
+      <div className="mt-5 flex flex-col gap-6 sm:flex-row sm:items-center">
+        <div
+          className={cn(
+            "relative flex h-24 w-full shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#00329C] sm:h-20 sm:w-32",
+            thumb.gradientClass
+          )}
+        >
+          {thumb.showImage && thumb.thumbSrc ? (
+            <Image
+              src={thumb.thumbSrc}
+              alt={t(course.title)}
+              fill
+              className="object-cover"
+              sizes="128px"
+              onError={thumb.onImageError}
+            />
+          ) : (
+            <PlayCircle className="h-8 w-8 text-white" aria-hidden="true" />
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-3">
+            <Progress value={progress} className="h-2 flex-1 rounded-full bg-[#E3EAF5] [&>div]:bg-[#0052CC]" />
+            <span className="whitespace-nowrap text-sm font-medium tabular-nums text-[#3D4A68]">{progress}%</span>
+          </div>
+        </div>
+        <Link
+          href={learnHref}
+          className="inline-flex h-12 w-full shrink-0 items-center justify-center rounded-lg bg-[#0052CC] px-6 text-[15px] font-semibold text-white transition-[background-color,scale] duration-150 hover:bg-[#003D99] active:scale-[0.97] sm:w-auto"
+        >
+          <T>Continue learning</T>
+        </Link>
+      </div>
+    </section>
+  );
+}
+
 function CourseProgressRow({ enrollment }: { enrollment: Enrollment }) {
   const { t } = useT();
   const course = typeof enrollment.course === "object" ? enrollment.course : null;
@@ -124,14 +191,14 @@ export default function DashboardPage() {
     { label: t("Avg. Progress"), value: `${avgProgress}%`, icon: TrendingUp },
   ];
 
-  const nextCourse = activeEnrollments
-    .map((e) => (typeof e.course === "object" ? e.course : null))
-    .find(Boolean) as Course | undefined;
+  const resumeEnrollment = pickResumeEnrollment(enrollments);
 
   if (isError) return <QueryError onRetry={() => refetch()} />;
 
   return (
     <div className="space-y-12">
+      {resumeEnrollment && <ContinueWhereYouLeftOffCard enrollment={resumeEnrollment} />}
+
       {/* Welcome band */}
       <section className="relative isolate overflow-hidden rounded-2xl bg-[#00329C] text-white">
         <Image
@@ -152,12 +219,14 @@ export default function DashboardPage() {
               ? <T>Continue your learning journey. You&apos;re making great progress!</T>
               : <T>Start your learning journey today by enrolling in a course.</T>}
           </p>
-          <Link
-            href={nextCourse ? `/courses/${nextCourse.slug || nextCourse._id}/learn` : "/courses"}
-            className="mt-8 inline-flex h-14 w-full items-center justify-center rounded-lg bg-[#FFC42E] px-8 text-lg font-semibold text-[#0B1A44] transition-[background-color,scale] duration-150 hover:bg-[#FFD35C] active:scale-[0.97] sm:w-auto"
-          >
-            {nextCourse ? <T>Continue Learning</T> : <T>Browse Courses</T>}
-          </Link>
+          {activeEnrollments.length === 0 && (
+            <Link
+              href="/courses"
+              className="mt-8 inline-flex h-14 w-full items-center justify-center rounded-lg bg-[#FFC42E] px-8 text-lg font-semibold text-[#0B1A44] transition-[background-color,scale] duration-150 hover:bg-[#FFD35C] active:scale-[0.97] sm:w-auto"
+            >
+              <T>Browse Courses</T>
+            </Link>
+          )}
           <dl className="mt-12 grid grid-cols-2 gap-x-8 gap-y-6 lg:grid-cols-4">
             {stats.map((stat) => (
               <div key={stat.label}>

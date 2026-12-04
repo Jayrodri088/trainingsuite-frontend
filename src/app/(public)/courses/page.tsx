@@ -23,6 +23,7 @@ import { CourseCardPublic, CourseCardPublicSkeleton } from "@/components/courses
 import { COURSE_LANGUAGES } from "@/components/courses/courses-filter-sidebar";
 import { siteFonts } from "@/lib/fonts";
 import { CoursesLoading } from "@/components/courses/courses-loading";
+import { normalizeSearchQuery } from "@/lib/normalize";
 
 const COURSES_VIEW_MODE_STORAGE_KEY = "trainingsuite:courses-view-mode";
 
@@ -49,6 +50,10 @@ function CoursesContent() {
     }
   };
   const [searchQuery, setSearchQuery] = useState(searchParams.get("search") || "");
+  const normalizedSearch = useMemo(
+    () => (searchQuery.trim() ? normalizeSearchQuery(searchQuery) : ""),
+    [searchQuery]
+  );
   const [filters, setFilters] = useState<CourseFilters>({
     status: "published",
     sort: "createdAt",
@@ -64,9 +69,9 @@ function CoursesContent() {
   ];
 
   const { data: coursesResponse, isLoading, isError, refetch } = useQuery({
-    queryKey: ["public-courses", filters, searchQuery],
+    queryKey: ["public-courses", filters, normalizedSearch],
     queryFn: () =>
-      coursesApi.getAllPublic({ ...filters, search: searchQuery || undefined }),
+      coursesApi.getAllPublic({ ...filters, search: normalizedSearch || undefined }),
   });
 
   const { data: categoriesResponse } = useCategories();
@@ -215,6 +220,13 @@ function CoursesContent() {
             <>
               <T>Showing</T> <span className="font-semibold text-[#0B1A44]">{courses.length}</span>
               {coursesResponse?.pagination?.total ? <> {t("of")} {coursesResponse.pagination.total}</> : null} <T>courses</T>
+              {normalizedSearch ? (
+                <>
+                  {" "}
+                  <T>for</T>{" "}
+                  <span className="font-semibold text-[#0B1A44]">&ldquo;{normalizedSearch}&rdquo;</span>
+                </>
+              ) : null}
             </>
           )}
         </p>

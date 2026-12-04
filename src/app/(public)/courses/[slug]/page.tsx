@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useEffect, useState } from "react";
+import { use, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -369,6 +369,21 @@ export default function CourseDetailPage({
     setHeroThumbFailed(false);
   }, [heroThumbnailSrc, coursePreview?._id]);
 
+  const enrolCardRef = useRef<HTMLDivElement>(null);
+  const [enrolCardInView, setEnrolCardInView] = useState(false);
+  const [freeEnrollSucceeded, setFreeEnrollSucceeded] = useState(false);
+
+  useEffect(() => {
+    const el = enrolCardRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setEnrolCardInView(entry.isIntersecting),
+      { threshold: 0.12 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [courseResponse?.data?._id]);
+
   // Enrollment mutation
   const enrollMutation = useMutation({
     mutationFn: (courseId: string) => coursesApi.enroll(courseId),
@@ -378,7 +393,10 @@ export default function CourseDetailPage({
       queryClient.invalidateQueries({ queryKey: ["enrollment-check"] });
       const course = courseResponse?.data;
       if (course) {
-        router.push(`/courses/${course.slug}/learn`);
+        setFreeEnrollSucceeded(true);
+        window.setTimeout(() => {
+          router.push(`/courses/${course.slug}/learn`);
+        }, 300);
       }
     },
     onError: (error: Error & { response?: { data?: { error?: string; message?: string }; status?: number } }) => {
@@ -425,6 +443,8 @@ export default function CourseDetailPage({
       toast({ title: message, variant: "destructive" });
     },
   });
+
+  const enrollPending = enrollMutation.isPending || initializePaymentMutation.isPending;
 
   const handleEnroll = () => {
     const course = courseResponse?.data;
@@ -553,8 +573,29 @@ export default function CourseDetailPage({
   const hasVideoLessons = videoLessons.length > 0;
   const totalVideoMinutes = videoLessons.reduce((acc, lesson) => acc + (lesson.duration || 0), 0);
 
+  const isPaidCourse =
+    (course.price != null && course.price > 0 && !course.isFree);
+  const purchaseLabel = isPaidCourse
+    ? (course.currency === "USD" ? `${t("Buy")} $${course.price}` : `${course.price} ${course.currency || ""}`)
+    : t("Start Training");
+  const priceDisplay = isPaidCourse
+    ? (course.currency === "USD" ? `$${course.price}` : `${course.price} ${course.currency || ""}`)
+    : t("Free");
+
+  const enrolButtonIcon =
+    freeEnrollSucceeded ? (
+      <CheckCircle className="mr-2 h-4 w-4 shrink-0 text-green-600" aria-hidden="true" />
+    ) : enrollPending ? (
+      <Loader2 className="mr-2 h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
+    ) : null;
+
   return (
-    <div className={`${siteFonts} dash min-h-screen bg-[#F1F5FB]`}>
+    <div
+      className={cn(
+        `${siteFonts} dash min-h-screen bg-[#F1F5FB]`,
+        !enrolCardInView && "pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0"
+      )}
+    >
       {/* Hero */}
       <div className="bg-[#00329C] text-white">
         <div className="site-wrap py-8 lg:py-16">
@@ -578,7 +619,7 @@ export default function CourseDetailPage({
                 )}
               </nav>
 
-              <h1 className="display text-[clamp(36px,4.4vw,64px)] text-white">
+              <h1 className="display text-[clamp(36px,4.4vw,64px)] text-white [overflow-wrap:anywhere]">
                 {t(course.title)}
               </h1>
 
@@ -621,7 +662,7 @@ export default function CourseDetailPage({
             {/* Enrollment Card – rounded corners, clear border */}
             <div className="lg:row-span-2 order-2 lg:order-2">
               {/* Stacked deck: two offset sheets fan up and to the right behind the card, each lit a step dimmer. */}
-              <div className="relative isolate mr-4 mt-4 lg:sticky lg:top-24">
+              <div ref={enrolCardRef} className="relative isolate mr-4 mt-4 lg:sticky lg:top-24">
                 <div className="absolute inset-0 -z-20 translate-x-4 -translate-y-4 rounded-2xl bg-[#3B6BD6]/45 shadow-[0_18px_40px_rgb(0_14_60/0.25)]" aria-hidden="true" />
                 <div className="absolute inset-0 -z-10 translate-x-2 -translate-y-2 rounded-2xl bg-[#6F95E6]/70 shadow-[0_18px_40px_rgb(0_14_60/0.25)]" aria-hidden="true" />
               <Card className="gap-0 overflow-hidden rounded-2xl border-0 bg-white py-0 text-[#0B1A44] shadow-[0_1px_2px_rgb(0_14_60/0.2),0_12px_24px_-6px_rgb(0_14_60/0.35),0_40px_80px_-20px_rgb(0_14_60/0.55)]">
@@ -683,12 +724,10 @@ export default function CourseDetailPage({
                       size="lg"
                       className="h-12 w-full rounded-lg bg-[#FFC42E] text-base font-semibold text-[#0B1A44] hover:bg-[#FFD35C]"
                       onClick={handleEnroll}
-                      disabled={enrollMutation.isPending || initializePaymentMutation.isPending}
+                      disabled={enrollPending || freeEnrollSucceeded}
                     >
-                      {(enrollMutation.isPending || initializePaymentMutation.isPending) && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                      {(course.price != null && course.price > 0 && !course.isFree)
-                        ? (course.currency === "USD" ? t("Buy") + ` $${course.price}` : `${course.price} ${course.currency || ""}`)
-                        : t("Start Training")}
+                      {enrolButtonIcon}
+                      {purchaseLabel}
                     </Button>
                     </>
                   )}
@@ -744,7 +783,7 @@ export default function CourseDetailPage({
       {/* Course Content */}
       <div className="site-wrap py-8 lg:py-16">
         <div className="grid lg:grid-cols-3 gap-6 lg:gap-8">
-          <div className="lg:col-span-2">
+          <div className="min-w-0 lg:col-span-2">
             <Tabs defaultValue="curriculum" className="w-full">
               <TabsList className="tabs-underline mb-6 w-full justify-start overflow-x-auto flex-nowrap">
                 <TabsTrigger value="curriculum"><T>Curriculum</T></TabsTrigger>
@@ -911,7 +950,8 @@ export default function CourseDetailPage({
                           <p className="text-[#3D4A68] mb-3">
                             <T>Enroll in this course to leave a review</T>
                           </p>
-                          <Button onClick={handleEnroll}>
+                          <Button variant="outline" onClick={handleEnroll} disabled={enrollPending || freeEnrollSucceeded}>
+                            {enrolButtonIcon}
                             <T>Start Training</T>
                           </Button>
                         </div>
@@ -990,6 +1030,41 @@ export default function CourseDetailPage({
         categoryId={course.category && typeof course.category === "object" ? course.category._id : course.category || undefined}
         currentCourseId={course._id}
       />
+
+      {!enrolCardInView && (
+        <div
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-[#0B1A44]/10 bg-white/95 px-4 pt-3 backdrop-blur-sm motion-reduce:backdrop-blur-0 lg:hidden"
+          style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+        >
+          <div className="flex min-h-12 items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="display text-xl text-[#0B1A44]">{priceDisplay}</p>
+              <p className="text-xs text-[#5A6780]">
+                {isPaidCourse ? <T>One-time payment</T> : <T>No payment needed</T>}
+              </p>
+            </div>
+            {isEnrolled ? (
+              <Button
+                size="lg"
+                className="h-12 shrink-0 rounded-lg bg-[#FFC42E] px-6 text-base font-semibold text-[#0B1A44] hover:bg-[#FFD35C]"
+                onClick={handleGoToLearning}
+              >
+                {isCompleted ? <T>Review Course</T> : <T>Continue Learning</T>}
+              </Button>
+            ) : (
+              <Button
+                size="lg"
+                className="h-12 shrink-0 rounded-lg bg-[#FFC42E] px-6 text-base font-semibold text-[#0B1A44] hover:bg-[#FFD35C]"
+                onClick={handleEnroll}
+                disabled={enrollPending || freeEnrollSucceeded}
+              >
+                {enrolButtonIcon}
+                {purchaseLabel}
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -1002,7 +1077,6 @@ function RelatedCourses({
   categoryId?: string;
   currentCourseId: string;
 }) {
-  const { t } = useT();
   const { isAuthenticated } = useAuth();
   const { data: relatedResponse, isLoading } = useQuery({
     queryKey: ["related-courses", categoryId, isAuthenticated],

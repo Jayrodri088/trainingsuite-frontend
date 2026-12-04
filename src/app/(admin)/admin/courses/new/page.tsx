@@ -11,6 +11,7 @@ import {
   Plus,
   Upload,
   ImageIcon,
+  ChevronDown,
 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -38,6 +39,12 @@ import { adminApi } from "@/lib/api/admin";
 import { categoriesApi } from "@/lib/api/categories";
 import { uploadApi } from "@/lib/api/upload";
 import { invalidateCourseCollections } from "@/lib/query-keys";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import { cn } from "@/lib/utils";
 export default function AdminCreateCoursePage() {
   const router = useRouter();
   const { toast } = useToast();
@@ -72,6 +79,7 @@ export default function AdminCreateCoursePage() {
   const [newRequirement, setNewRequirement] = useState("");
   const [newObjective, setNewObjective] = useState("");
   const [newTag, setNewTag] = useState("");
+  const [advancedOpen, setAdvancedOpen] = useState(false);
 
   const { data: categoriesData } = useQuery({
     queryKey: ["categories"],
@@ -134,6 +142,8 @@ export default function AdminCreateCoursePage() {
     }
     if (formData.isFree === false && Number(formData.price || 0) <= 0) {
       toast({ title: "Paid courses must have a price greater than 0", variant: "destructive" });
+      setAdvancedOpen(true);
+      requestAnimationFrame(() => document.getElementById("price")?.focus());
       return;
     }
 
@@ -231,7 +241,7 @@ export default function AdminCreateCoursePage() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center gap-4">
-        <Button variant="ghost" size="icon" asChild>
+        <Button variant="ghost" size="icon" className="hit-area" asChild>
           <Link href="/admin/courses">
             <ArrowLeft className="h-5 w-5" />
           </Link>
@@ -284,108 +294,132 @@ export default function AdminCreateCoursePage() {
                     Minimum 20 characters ({formData.description.length}/20)
                   </p>
                 </div>
-                <div className="grid gap-4 md:grid-cols-2">
-                  <div className="space-y-2">
-                    <Label htmlFor="category">Category *</Label>
-                    <Select
-                      value={formData.category}
-                      onValueChange={(value) => setFormData({ ...formData, category: value })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select category" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {categories.map((cat) => (
-                          <SelectItem key={cat._id} value={cat._id}>
-                            {cat.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="network">Network</Label>
-                    <Select
-                      value={formData.network ?? ""}
-                      onValueChange={(value) => setFormData({ ...formData, network: value || undefined })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select network (optional)" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {networks.map((net) => (
-                          <SelectItem key={net} value={net}>
-                            {net}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                <div className="space-y-4 rounded-lg border p-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <Label htmlFor="isFree">Free Course</Label>
-                      <p className="text-xs text-[#3D4A68]">
-                        Turn off for paid courses.
-                      </p>
-                    </div>
-                    <input
-                      id="isFree"
-                      type="checkbox"
-                      checked={formData.isFree ?? true}
-                      onChange={(e) => {
-                        const nextIsFree = e.target.checked;
-                        setFormData({
-                          ...formData,
-                          isFree: nextIsFree,
-                          price: nextIsFree ? 0 : formData.price || 0,
-                        });
-                      }}
-                    />
-                  </div>
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <div className="space-y-2">
-                      <Label htmlFor="price">Price</Label>
-                      <Input
-                        id="price"
-                        type="number"
-                        min={0}
-                        step="0.01"
-                        disabled={formData.isFree}
-                        value={formData.price ?? 0}
-                        onChange={(e) =>
-                          setFormData({ ...formData, price: Number(e.target.value || 0) })
-                        }
-                        placeholder="0.00"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="currency">Currency</Label>
-                      <Select
-                        value={formData.currency || "USD"}
-                        onValueChange={(value) => setFormData({ ...formData, currency: value })}
-                      >
-                        <SelectTrigger id="currency">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="USD">USD</SelectItem>
-                          <SelectItem value="EUR">EUR</SelectItem>
-                          <SelectItem value="GBP">GBP</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                </div>
                 <div className="space-y-2">
-                  <Label>Course Duration</Label>
-                  <p className="text-sm text-[#3D4A68]">
-                    Duration is automatically calculated from the video lengths of all lessons in the course.
-                  </p>
+                  <Label htmlFor="category">Category *</Label>
+                  <Select
+                    value={formData.category}
+                    onValueChange={(value) => setFormData({ ...formData, category: value })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {categories.map((cat) => (
+                        <SelectItem key={cat._id} value={cat._id}>
+                          {cat.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               </CardContent>
             </Card>
+
+            <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen} className="space-y-6">
+              <CollapsibleTrigger asChild>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="flex w-full items-center justify-between rounded-lg border-[#0B1A44]/15 px-4 py-6 font-semibold"
+                >
+                  Advanced settings
+                  <ChevronDown
+                    className={cn(
+                      "h-4 w-4 shrink-0 transition-transform duration-150 ease-press",
+                      advancedOpen && "rotate-180"
+                    )}
+                  />
+                </Button>
+              </CollapsibleTrigger>
+              <CollapsibleContent className="space-y-6 data-[state=closed]:animate-none data-[state=open]:animate-none">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Pricing &amp; visibility</CardTitle>
+                    <CardDescription>Optional network, pricing, and duration details.</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="network">Network</Label>
+                      <Select
+                        value={formData.network ?? ""}
+                        onValueChange={(value) => setFormData({ ...formData, network: value || undefined })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select network (optional)" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {networks.map((net) => (
+                            <SelectItem key={net} value={net}>
+                              {net}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-4 rounded-lg border p-4">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <Label htmlFor="isFree">Free Course</Label>
+                          <p className="text-xs text-[#3D4A68]">
+                            Turn off for paid courses.
+                          </p>
+                        </div>
+                        <input
+                          id="isFree"
+                          type="checkbox"
+                          checked={formData.isFree ?? true}
+                          onChange={(e) => {
+                            const nextIsFree = e.target.checked;
+                            setFormData({
+                              ...formData,
+                              isFree: nextIsFree,
+                              price: nextIsFree ? 0 : formData.price || 0,
+                            });
+                          }}
+                        />
+                      </div>
+                      <div className="grid gap-4 md:grid-cols-2">
+                        <div className="space-y-2">
+                          <Label htmlFor="price">Price</Label>
+                          <Input
+                            id="price"
+                            type="number"
+                            min={0}
+                            step="0.01"
+                            disabled={formData.isFree}
+                            value={formData.price ?? 0}
+                            onChange={(e) =>
+                              setFormData({ ...formData, price: Number(e.target.value || 0) })
+                            }
+                            placeholder="0.00"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="currency">Currency</Label>
+                          <Select
+                            value={formData.currency || "USD"}
+                            onValueChange={(value) => setFormData({ ...formData, currency: value })}
+                          >
+                            <SelectTrigger id="currency">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="USD">USD</SelectItem>
+                              <SelectItem value="EUR">EUR</SelectItem>
+                              <SelectItem value="GBP">GBP</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Course Duration</Label>
+                      <p className="text-sm text-[#3D4A68]">
+                        Duration is automatically calculated from the video lengths of all lessons in the course.
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
 
             <Card>
               <CardHeader>
@@ -439,26 +473,27 @@ export default function AdminCreateCoursePage() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="flex gap-2">
+                <div className="flex gap-3">
                   <Input
                     value={newRequirement}
                     onChange={(e) => setNewRequirement(e.target.value)}
                     placeholder="Add a requirement..."
                     onKeyPress={(e) => e.key === "Enter" && (e.preventDefault(), addRequirement())}
                   />
-                  <Button type="button" onClick={addRequirement}>
+                  <Button type="button" className="h-10 w-10 shrink-0" onClick={addRequirement}>
                     <Plus className="h-4 w-4" />
                   </Button>
                 </div>
                 {(formData.requirements || []).length > 0 && (
                   <ul className="space-y-2">
                     {formData.requirements?.map((req, index) => (
-                      <li key={index} className="flex items-center justify-between p-2 border rounded-lg">
+                      <li key={index} className="flex items-center justify-between gap-3 rounded-lg border p-2">
                         <span className="text-sm">{req}</span>
                         <Button
                           type="button"
                           variant="ghost"
                           size="icon"
+                          className="hit-area h-10 w-10"
                           onClick={() => removeRequirement(index)}
                         >
                           <X className="h-4 w-4" />
@@ -479,26 +514,27 @@ export default function AdminCreateCoursePage() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="flex gap-2">
+                <div className="flex gap-3">
                   <Input
                     value={newObjective}
                     onChange={(e) => setNewObjective(e.target.value)}
                     placeholder="Add an outcome (e.g., 'Understand the basics of...')"
                     onKeyPress={(e) => e.key === "Enter" && (e.preventDefault(), addObjective())}
                   />
-                  <Button type="button" onClick={addObjective}>
+                  <Button type="button" className="h-10 w-10 shrink-0" onClick={addObjective}>
                     <Plus className="h-4 w-4" />
                   </Button>
                 </div>
                 {(formData.objectives || []).length > 0 && (
                   <ul className="space-y-2">
                     {formData.objectives?.map((obj, index) => (
-                      <li key={index} className="flex items-center justify-between p-2 border rounded-lg">
+                      <li key={index} className="flex items-center justify-between gap-3 rounded-lg border p-2">
                         <span className="text-sm">{obj}</span>
                         <Button
                           type="button"
                           variant="ghost"
                           size="icon"
+                          className="hit-area h-10 w-10"
                           onClick={() => removeObjective(index)}
                         >
                           <X className="h-4 w-4" />
@@ -509,6 +545,8 @@ export default function AdminCreateCoursePage() {
                 )}
               </CardContent>
             </Card>
+              </CollapsibleContent>
+            </Collapsible>
           </div>
 
           {/* Sidebar */}
@@ -587,14 +625,14 @@ export default function AdminCreateCoursePage() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="flex gap-2">
+                <div className="flex gap-3">
                   <Input
                     value={newTag}
                     onChange={(e) => setNewTag(e.target.value)}
                     placeholder="Add a tag..."
                     onKeyPress={(e) => e.key === "Enter" && (e.preventDefault(), addTag())}
                   />
-                  <Button type="button" onClick={addTag} size="icon">
+                  <Button type="button" onClick={addTag} size="icon" className="h-10 w-10 shrink-0">
                     <Plus className="h-4 w-4" />
                   </Button>
                 </div>
@@ -607,7 +645,7 @@ export default function AdminCreateCoursePage() {
                           type="button"
                           variant="ghost"
                           size="icon"
-                          className="h-4 w-4 ml-1 hover:bg-transparent"
+                          className="hit-area ml-2 h-8 w-8 hover:bg-transparent"
                           onClick={() => removeTag(tag)}
                         >
                           <X className="h-3 w-3" />

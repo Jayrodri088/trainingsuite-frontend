@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Award, Share2, ArrowRight, PartyPopper, CheckCircle, Loader2 } from "lucide-react";
@@ -12,7 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Confetti } from "@/components/ui/confetti";
+import { burstConfetti } from "@/components/ui/confetti";
 import { useToast } from "@/hooks/use-toast";
 import { certificatesApi } from "@/lib/api/certificates";
 import type { Course, Certificate, CertificateWithDetails } from "@/types";
@@ -34,6 +34,16 @@ export function CourseCompletionDialog({
   const { toast } = useToast();
   const { t } = useT();
   const queryClient = useQueryClient();
+  const badgeRef = useRef<HTMLDivElement>(null);
+
+  // One burst from the badge as it lands (60% into its 450ms drop).
+  useEffect(() => {
+    if (!open) return;
+    const id = window.setTimeout(() => {
+      void burstConfetti({ from: badgeRef.current, durationMs: 1400, particleCount: 80 });
+    }, 270);
+    return () => window.clearTimeout(id);
+  }, [open]);
 
   // Fetch certificates when dialog opens to find the one for this course
   const { data: certificatesResponse, isLoading: isLoadingCertificates } = useQuery({
@@ -88,18 +98,16 @@ export function CourseCompletionDialog({
 
   return (
     <>
-      <Confetti active={open} duration={4000} />
-
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="sm:max-w-md text-center">
           <DialogHeader className="space-y-4">
             <div className="mx-auto">
-              <div className="relative">
-                <div className="h-24 w-24 rounded-full bg-[#FFC42E] flex items-center justify-center mx-auto">
-                  <Award className="h-12 w-12 text-[#0B1A44]" />
+              <div ref={badgeRef} className="badge-drop relative">
+                <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-[radial-gradient(circle_at_32%_26%,#FFE7A3,#FFC42E_46%,#D99A00)] shadow-[inset_0_1px_0_rgb(255_255_255/0.7),inset_0_-4px_8px_rgb(146_112_12/0.35),0_12px_20px_-8px_rgb(11_26_68/0.45)]">
+                  <Award className="h-12 w-12 text-[#0B1A44] drop-shadow-[0_1px_0_rgb(255_255_255/0.45)]" aria-hidden="true" />
                 </div>
-                <div className="absolute -top-2 -right-2 h-10 w-10 rounded-full bg-green-500 flex items-center justify-center border-4 border-white shadow-md">
-                  <CheckCircle className="h-5 w-5 text-white" />
+                <div className="chip-wobble absolute -top-2 -right-2 flex h-10 w-10 items-center justify-center rounded-full border-4 border-white bg-green-600 shadow-md">
+                  <CheckCircle className="h-5 w-5 text-white" aria-hidden="true" />
                 </div>
               </div>
             </div>
@@ -119,7 +127,7 @@ export function CourseCompletionDialog({
             </div>
           </DialogHeader>
 
-          <div className="space-y-3 mt-4">
+          <div className="rise-in space-y-3 mt-4" style={{ "--delay": "150ms" } as CSSProperties}>
             {isLoadingCertificates ? (
               <div className="flex items-center justify-center gap-2 py-8 text-muted-foreground">
                 <Loader2 className="h-6 w-6 animate-spin" />
@@ -142,7 +150,7 @@ export function CourseCompletionDialog({
                   </Link>
                 </Button>
                 <div className="flex gap-2">
-                  <Button variant="outline" size="sm" className="flex-1" onClick={handleShare}>
+                  <Button variant="outline" className="min-h-11 flex-1" onClick={handleShare}>
                     <Share2 className="h-4 w-4 mr-1" />
                     <T>Share</T>
                   </Button>
@@ -160,7 +168,7 @@ export function CourseCompletionDialog({
             )}
 
             <div className="pt-4 border-t">
-              <Button variant="ghost" size="sm" asChild className="w-full">
+              <Button variant="ghost" asChild className="min-h-11 w-full">
                 <Link href="/courses">
                   <T>Continue Learning</T>
                   <ArrowRight className="h-4 w-4 ml-2" />

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Loader2, MessageSquare, Send } from "lucide-react";
+import { MessageSquare, Send } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,7 @@ export function LiveSessionChat({ session, currentUser }: LiveSessionChatProps) 
   const { t } = useT();
   const { toast } = useToast();
   const [message, setMessage] = useState("");
+  const [failedMessages, setFailedMessages] = useState<{ id: string; message: string }[]>([]);
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const courseIdOrSlug = session.course?._id || session.course?.slug;
   const { messagesQuery, sendMessageMutation } = useLiveSessionChat(courseIdOrSlug, !!courseIdOrSlug);
@@ -35,7 +36,7 @@ export function LiveSessionChat({ session, currentUser }: LiveSessionChatProps) 
     const viewport = viewportRef.current;
     if (!viewport) return;
     viewport.scrollTop = viewport.scrollHeight;
-  }, [messages.length]);
+  }, [messages.length, failedMessages.length]);
 
   const canChat = Boolean(currentUser);
 
@@ -49,20 +50,32 @@ export function LiveSessionChat({ session, currentUser }: LiveSessionChatProps) 
     [messages, currentUser?._id]
   );
 
+  const send = (text: string) => {
+    if (!currentUser) return;
+    sendMessageMutation.mutate(
+      { message: text, user: currentUser },
+      {
+        onError: (error) => {
+          setFailedMessages((prev) => [...prev, { id: `${Date.now()}-${prev.length}`, message: text }]);
+          toast({
+            title: getErrorMessage(error) || t("Failed to send message"),
+            variant: "destructive",
+          });
+        },
+      }
+    );
+  };
+
   const handleSubmit = () => {
     const trimmed = message.trim();
     if (!trimmed) return;
-    sendMessageMutation.mutate(trimmed, {
-      onSuccess: () => {
-        setMessage("");
-      },
-      onError: (error) => {
-        toast({
-          title: getErrorMessage(error) || t("Failed to send message"),
-          variant: "destructive",
-        });
-      },
-    });
+    setMessage("");
+    send(trimmed);
+  };
+
+  const retry = (failed: { id: string; message: string }) => {
+    setFailedMessages((prev) => prev.filter((m) => m.id !== failed.id));
+    send(failed.message);
   };
 
   return (
@@ -97,13 +110,18 @@ export function LiveSessionChat({ session, currentUser }: LiveSessionChatProps) 
               <Skeleton className="h-12 w-[62%]" />
               <Skeleton className="h-12 w-[84%]" />
             </div>
-          ) : normalizedMessages.length > 0 ? (
+          ) : normalizedMessages.length > 0 || failedMessages.length > 0 ? (
             <div className="space-y-4">
               {normalizedMessages.map((chatMessage) => {
                 const user = chatMessage.user;
+                const isPending = chatMessage._id.startsWith("pending-");
 
                 return (
-                  <div key={chatMessage._id} className="flex items-start gap-3">
+                  <div
+                    key={chatMessage._id}
+                    className={`flex items-start gap-3 transition-opacity duration-140 ease-press ${isPending ? "opacity-60" : ""}`}
+                    aria-busy={isPending || undefined}
+                  >
                     <Avatar className="h-9 w-9">
                       <AvatarImage src={user?.avatar} />
                       <AvatarFallback className="bg-primary/10 text-primary">
@@ -114,7 +132,7 @@ export function LiveSessionChat({ session, currentUser }: LiveSessionChatProps) 
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-medium">{user?.name || "User"}</span>
                         <span className="text-xs text-muted-foreground">
-                          {formatDistanceToNow(new Date(chatMessage.createdAt), { addSuffix: true })}
+                          {isPending ? <T>Sending...</T> : formatDistanceToNow(new Date(chatMessage.createdAt), { addSuffix: true })}
                         </span>
                       </div>
                       <p className="mt-1 whitespace-pre-wrap break-words text-sm text-foreground">
@@ -124,6 +142,26 @@ export function LiveSessionChat({ session, currentUser }: LiveSessionChatProps) 
                   </div>
                 );
               })}
+              {failedMessages.map((failed) => (
+                <div key={failed.id} className="flex items-start gap-3">
+                  <Avatar className="h-9 w-9">
+                    <AvatarImage src={currentUser?.avatar} />
+                    <AvatarFallback className="bg-primary/10 text-primary">
+                      {getInitials(currentUser?.name || "?")}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium">{currentUser?.name || "User"}</span>
+                      <span className="text-xs font-medium text-red-700"><T>Not sent</T></span>
+                    </div>
+                    <p className="mt-1 whitespace-pre-wrap break-words text-sm text-foreground/70">{failed.message}</p>
+                    <Button type="button" variant="link" size="sm" className="h-9 px-0 text-sm" onClick={() => retry(failed)}>
+                      <T>Retry</T>
+                    </Button>
+                  </div>
+                </div>
+              ))}
             </div>
           ) : (
             <div className="flex h-full flex-col items-center justify-center text-center text-muted-foreground">
@@ -144,18 +182,18 @@ export function LiveSessionChat({ session, currentUser }: LiveSessionChatProps) 
               }
             }}
             placeholder={canChat ? t("Type a message...") : t("Sign in to chat")}
-            disabled={!canChat || sendMessageMutation.isPending}
+            aria-label={t("Message")}
+            disabled={!canChat}
+            className="h-11"
           />
           <Button
             type="button"
             onClick={handleSubmit}
-            disabled={!canChat || !message.trim() || sendMessageMutation.isPending}
+            disabled={!canChat || !message.trim()}
+            aria-label={t("Send message")}
+            className="size-11 shrink-0"
           >
-            {sendMessageMutation.isPending ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Send className="h-4 w-4" />
-            )}
+            <Send className="h-4 w-4" />
           </Button>
         </div>
           </>

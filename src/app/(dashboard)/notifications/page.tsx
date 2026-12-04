@@ -85,7 +85,7 @@ function NotificationCard({
 
   return (
     <Card
-      className={`rounded-xl border-[#0B1A44]/10 transition-all cursor-pointer hover:border-[#0B1A44]/20 group shadow-sm ${!notification.isRead ? "bg-[#0052CC]/5 border-l-4 border-l-[#0052CC]" : "bg-white"}`}
+      className={`rounded-xl border-[#0B1A44]/10 transition-[border-color,background-color,box-shadow] duration-140 ease-press cursor-pointer hover:border-[#0B1A44]/20 group shadow-sm ${!notification.isRead ? "bg-[#0052CC]/5 border-l-4 border-l-[#0052CC]" : "bg-white"}`}
       onClick={handleClick}
     >
       <CardContent className="p-5">

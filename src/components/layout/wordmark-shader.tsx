@@ -156,7 +156,11 @@ export function WordmarkShader({ text, className, as = "p" }: { text: string; cl
     const io = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       cancelAnimationFrame(raf);
-      if (visible) loop();
+      if (visible) {
+        loop();
+      } else if (!reduced) {
+        render();
+      }
     });
     document.fonts.ready.then(() => {
       if (disposed) return;
@@ -164,6 +168,7 @@ export function WordmarkShader({ text, className, as = "p" }: { text: string; cl
       setLive(true);
       ro.observe(canvas);
       io.observe(canvas);
+      if (!visible && !reduced) render();
     });
 
     return () => {

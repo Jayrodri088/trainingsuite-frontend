@@ -573,7 +573,7 @@ export default function AdminCourseEditorPage({
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" asChild>
+          <Button variant="ghost" size="icon" className="hit-area" asChild>
             <Link href="/admin/courses">
               <ArrowLeft className="h-5 w-5" />
             </Link>
@@ -672,12 +672,13 @@ export default function AdminCourseEditorPage({
                                   </p>
                                 </div>
                               </div>
-                              <div className="flex items-center gap-2">
+                              <div className="flex items-center gap-4">
                                 <DropdownMenu>
                                   <DropdownMenuTrigger asChild>
                                     <Button
                                       variant="ghost"
                                       size="icon"
+                                      className="hit-area h-10 w-10"
                                       onClick={(e) => e.stopPropagation()}
                                     >
                                       <MoreVertical className="h-4 w-4" />
@@ -781,7 +782,7 @@ export default function AdminCourseEditorPage({
                                       </div>
                                       <DropdownMenu>
                                         <DropdownMenuTrigger asChild>
-                                          <Button variant="ghost" size="icon">
+                                          <Button variant="ghost" size="icon" className="hit-area h-10 w-10">
                                             <MoreVertical className="h-4 w-4" />
                                           </Button>
                                         </DropdownMenuTrigger>

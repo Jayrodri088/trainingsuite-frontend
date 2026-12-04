@@ -1,16 +1,30 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Star } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Course, Enrollment } from "@/types";
 import { formatDuration, normalizeUploadUrl } from "@/lib/utils";
+import { coursesApi } from "@/lib/api/courses";
+import { useAuth } from "@/hooks";
 import { T, useT } from "@/components/t";
 
 export function CourseCard({ course, enrollment }: { course: Course; enrollment?: Enrollment }) {
   const { t } = useT();
+  const queryClient = useQueryClient();
+  const { isAuthenticated } = useAuth();
+  const slug = course.slug || course._id;
+  const prefetchCourseDetail = useCallback(() => {
+    if (!slug) return;
+    void queryClient.prefetchQuery({
+      queryKey: ["public-course", slug, isAuthenticated],
+      queryFn: () =>
+        isAuthenticated ? coursesApi.getBySlug(slug) : coursesApi.getBySlugPublic(slug),
+    });
+  }, [queryClient, slug, isAuthenticated]);
   const isEnrolled = !!enrollment;
   const progress = enrollment?.progress || 0;
   const isCompleted = enrollment?.status === "completed" || progress >= 100;
@@ -23,7 +37,11 @@ export function CourseCard({ course, enrollment }: { course: Course; enrollment?
   }, [thumbnailSrc]);
 
   return (
-    <Link href={`/courses/${course.slug || course._id}`} className="block h-full group">
+    <Link
+      href={`/courses/${course.slug || course._id}`}
+      onPointerDown={prefetchCourseDetail}
+      className="block h-full group"
+    >
       <div className="flex h-full flex-col">
         <div
           className="relative aspect-video overflow-hidden rounded-xl bg-[#ECEEF1] outline-1 -outline-offset-1 outline-black/10"
@@ -38,7 +56,7 @@ export function CourseCard({ course, enrollment }: { course: Course; enrollment?
               src={thumbnailSrc}
               alt={t(course.title)}
               fill
-              className="object-cover transition-transform duration-200 ease-out group-hover:scale-[1.02]"
+              className="object-cover"
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
               onError={() => setThumbFailed(true)}
             />

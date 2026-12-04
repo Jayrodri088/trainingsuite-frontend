@@ -28,6 +28,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { registerSchema, type RegisterFormData } from "@/lib/validations/auth";
+import { normalizeEmail, normalizeName } from "@/lib/normalize";
 import { adminApi, authApi } from "@/lib/api";
 import { useAuthStore } from "@/stores/auth-store";
 import { toast } from "sonner";
@@ -56,7 +57,7 @@ export default function RegisterPage() {
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [customNetwork, setCustomNetwork] = useState("");
-  const { data: configData } = useQuery({
+  const { data: configData, isPending: networksLoading } = useQuery({
     queryKey: ["site-config"],
     queryFn: adminApi.getConfig,
   });
@@ -102,9 +103,11 @@ export default function RegisterPage() {
 
     setIsLoading(true);
     try {
+      const firstName = normalizeName(data.firstName);
+      const lastName = normalizeName(data.lastName);
       const response = await authApi.register({
-        name: `${data.firstName.trim()} ${data.lastName.trim()}`,
-        email: data.email,
+        name: `${firstName} ${lastName}`,
+        email: normalizeEmail(data.email),
         phone: data.phone,
         network: resolvedNetwork,
         gender: data.gender,
@@ -163,7 +166,7 @@ export default function RegisterPage() {
       </div>
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
           {serverError && (
             <Alert variant="destructive">
               <AlertCircle className="h-4 w-4" />
@@ -171,186 +174,202 @@ export default function RegisterPage() {
             </Alert>
           )}
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField
-              control={form.control}
-              name="firstName"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel><T>First name</T></FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder={t("Daniel")}
-                      autoComplete="given-name"
-                      disabled={isLoading}
-                      className="rounded-lg h-11 border-gray-200"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="lastName"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel><T>Last name</T></FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder={t("Moreau")}
-                      autoComplete="family-name"
-                      disabled={isLoading}
-                      className="rounded-lg h-11 border-gray-200"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-
-          <FormField
-            control={form.control}
-            name="email"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel><T>Email</T></FormLabel>
-                <FormControl>
-                  <Input
-                    type="email"
-                    placeholder="name@example.com"
-                    autoComplete="email"
-                    disabled={isLoading}
-                    className="rounded-lg h-11 border-gray-200"
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="phone"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel><T>Phone number</T></FormLabel>
-                <FormControl>
-                  <PhoneInput
-                    international
-                    countryCallingCodeEditable={false}
-                    defaultCountry="NG"
-                    inputComponent={Input}
-                    placeholder={t("Phone number")}
-                    autoComplete="tel"
-                    disabled={isLoading}
-                    className="phone-field flex h-11 items-center gap-2 rounded-lg border border-gray-200 bg-transparent pl-3 shadow-xs focus-within:border-[#0052CC] focus-within:ring-2 focus-within:ring-[#0052CC]/20"
-                    value={field.value || undefined}
-                    onChange={(v) => field.onChange(v ?? "")}
-                    onBlur={field.onBlur}
-                    name={field.name}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <FormField
-            control={form.control}
-            name="gender"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel><T>Gender</T></FormLabel>
-                <Select
-                  onValueChange={field.onChange}
-                  value={field.value}
-                  disabled={isLoading}
-                >
-                  <FormControl>
-                    <SelectTrigger className="rounded-lg h-11 border-gray-200 w-full">
-                      <SelectValue placeholder={t("Select your gender")} />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem value="male">{t("Male")}</SelectItem>
-                    <SelectItem value="female">{t("Female")}</SelectItem>
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="network"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel><T>Network</T></FormLabel>
-                <Select
-                  onValueChange={field.onChange}
-                  value={field.value}
-                  disabled={isLoading}
-                >
-                  <FormControl>
-                    <SelectTrigger className="rounded-lg h-11 border-gray-200 w-full">
-                      <SelectValue placeholder={t("Select your network")} />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {networks.map((network) => (
-                      <SelectItem key={network} value={network}>
-                        {network}
-                      </SelectItem>
-                    ))}
-                    <SelectItem value="__other__"><T>Other / Not listed</T></SelectItem>
-                  </SelectContent>
-                </Select>
-                {field.value.toLowerCase() === "global" && (
-                  <p className="text-xs leading-5 text-gray-500">
-                    <T>Global is for participants serving across multiple regions or without a specific regional network.</T>
-                  </p>
+          <fieldset className="m-0 min-w-0 space-y-5 border-0 p-0">
+            <legend className="mb-1 block w-full text-sm font-semibold text-[#0B1A44]">
+              <T>About you</T>
+            </legend>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField
+                control={form.control}
+                name="firstName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel><T>First name</T></FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder={t("Daniel")}
+                        autoComplete="given-name"
+                        disabled={isLoading}
+                        className="rounded-lg h-11 border-gray-200"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
                 )}
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          </div>
-          {selectedNetwork === "__other__" && (
-            <div className="space-y-2">
-              <FormLabel htmlFor="custom-network"><T>Your network or designation</T></FormLabel>
-              <Input
-                id="custom-network"
-                value={customNetwork}
-                onChange={(event) => setCustomNetwork(event.target.value)}
-                placeholder={t("Enter your network, ministry, or designation")}
-                className="rounded-lg h-11 border-gray-200"
-                disabled={isLoading}
+              />
+
+              <FormField
+                control={form.control}
+                name="lastName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel><T>Last name</T></FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder={t("Moreau")}
+                        autoComplete="family-name"
+                        disabled={isLoading}
+                        className="rounded-lg h-11 border-gray-200"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
             </div>
-          )}
-          {networks.length === 0 && (
-            <Alert>
-              <AlertCircle className="h-4 w-4" />
-              <AlertDescription>{t("No listed networks are available. Choose Other and enter your network or designation.")}</AlertDescription>
-            </Alert>
-          )}
 
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <FormField
+              control={form.control}
+              name="gender"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel><T>Gender</T></FormLabel>
+                  <Select
+                    onValueChange={field.onChange}
+                    value={field.value}
+                    disabled={isLoading}
+                  >
+                    <FormControl>
+                      <SelectTrigger className="rounded-lg h-11 border-gray-200 w-full">
+                        <SelectValue placeholder={t("Select your gender")} />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="male">{t("Male")}</SelectItem>
+                      <SelectItem value="female">{t("Female")}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </fieldset>
+
+          <fieldset className="m-0 min-w-0 space-y-5 border-0 p-0">
+            <legend className="mb-1 block w-full text-sm font-semibold text-[#0B1A44]">
+              <T>How to reach you</T>
+            </legend>
+
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel><T>Email</T></FormLabel>
+                  <FormControl>
+                    <Input
+                      type="email"
+                      inputMode="email"
+                      placeholder="name@example.com"
+                      autoComplete="email"
+                      disabled={isLoading}
+                      className="rounded-lg h-11 border-gray-200"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="phone"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel><T>Phone number</T></FormLabel>
+                  <FormControl>
+                    <PhoneInput
+                      international
+                      countryCallingCodeEditable={false}
+                      defaultCountry="NG"
+                      inputComponent={Input}
+                      placeholder={t("Phone number")}
+                      autoComplete="tel"
+                      inputMode="tel"
+                      disabled={isLoading}
+                      className="phone-field flex h-11 items-center gap-2 rounded-lg border border-gray-200 bg-transparent pl-3 shadow-xs focus-within:border-[#0052CC] focus-within:ring-2 focus-within:ring-[#0052CC]/20"
+                      value={field.value || undefined}
+                      onChange={(v) => field.onChange(v ?? "")}
+                      onBlur={field.onBlur}
+                      name={field.name}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="network"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel><T>Network</T></FormLabel>
+                  <Select
+                    onValueChange={field.onChange}
+                    value={field.value}
+                    disabled={isLoading}
+                  >
+                    <FormControl>
+                      <SelectTrigger className="rounded-lg h-11 border-gray-200 w-full">
+                        <SelectValue placeholder={t("Select your network")} />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {networks.map((network) => (
+                        <SelectItem key={network} value={network}>
+                          {network}
+                        </SelectItem>
+                      ))}
+                      <SelectItem value="__other__"><T>Other / Not listed</T></SelectItem>
+                    </SelectContent>
+                  </Select>
+                  {field.value.toLowerCase() === "global" && (
+                    <p className="text-xs leading-5 text-gray-500">
+                      <T>Global is for participants serving across multiple regions or without a specific regional network.</T>
+                    </p>
+                  )}
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            {selectedNetwork === "__other__" && (
+              <div className="space-y-2">
+                <FormLabel htmlFor="custom-network"><T>Your network or designation</T></FormLabel>
+                <Input
+                  id="custom-network"
+                  value={customNetwork}
+                  onChange={(event) => setCustomNetwork(event.target.value)}
+                  placeholder={t("Enter your network, ministry, or designation")}
+                  className="rounded-lg h-11 border-gray-200"
+                  disabled={isLoading}
+                />
+              </div>
+            )}
+            {!networksLoading && networks.length === 0 && (
+              <Alert>
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription>{t("No listed networks are available. Choose Other and enter your network or designation.")}</AlertDescription>
+              </Alert>
+            )}
+          </fieldset>
+
+          <fieldset className="m-0 min-w-0 space-y-5 border-0 p-0">
+            <legend className="mb-1 block w-full text-sm font-semibold text-[#0B1A44]">
+              <T>Secure your account</T>
+            </legend>
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <FormField
             control={form.control}
             name="password"
             render={({ field }) => (
               <FormItem>
                 <FormLabel><T>Password</T></FormLabel>
-                <FormControl>
-                  <div className="relative">
+                <div className="relative">
+                  <FormControl>
                     <Input
                       type={showPassword ? "text" : "password"}
                       placeholder={t("Create a password")}
@@ -359,22 +378,24 @@ export default function RegisterPage() {
                       className="rounded-lg h-11 pr-10 border-gray-200"
                       {...field}
                     />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                      onClick={() => setShowPassword(!showPassword)}
-                      disabled={isLoading}
-                    >
-                      {showPassword ? (
-                        <EyeOff className="h-4 w-4 text-muted-foreground" />
-                      ) : (
-                        <Eye className="h-4 w-4 text-muted-foreground" />
-                      )}
-                    </Button>
-                  </div>
-                </FormControl>
+                  </FormControl>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                    onClick={() => setShowPassword(!showPassword)}
+                    disabled={isLoading}
+                    aria-label={showPassword ? t("Hide password") : t("Show password")}
+                    aria-pressed={showPassword}
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4 text-muted-foreground" />
+                    ) : (
+                      <Eye className="h-4 w-4 text-muted-foreground" />
+                    )}
+                  </Button>
+                </div>
                 {password && (
                   <div className="mt-2 space-y-1">
                     {passwordRequirements.map((req) => {
@@ -409,8 +430,8 @@ export default function RegisterPage() {
             render={({ field }) => (
               <FormItem>
                 <FormLabel><T>Confirm password</T></FormLabel>
-                <FormControl>
-                  <div className="relative">
+                <div className="relative">
+                  <FormControl>
                     <Input
                       type={showConfirmPassword ? "text" : "password"}
                       placeholder={t("Repeat password")}
@@ -419,28 +440,30 @@ export default function RegisterPage() {
                       className="rounded-lg h-11 pr-10 border-gray-200"
                       {...field}
                     />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      disabled={isLoading}
-                    >
-                      {showConfirmPassword ? (
-                        <EyeOff className="h-4 w-4 text-muted-foreground" />
-                      ) : (
-                        <Eye className="h-4 w-4 text-muted-foreground" />
-                      )}
-                    </Button>
-                  </div>
-                </FormControl>
+                  </FormControl>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    disabled={isLoading}
+                    aria-label={showConfirmPassword ? t("Hide password") : t("Show password")}
+                    aria-pressed={showConfirmPassword}
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOff className="h-4 w-4 text-muted-foreground" />
+                    ) : (
+                      <Eye className="h-4 w-4 text-muted-foreground" />
+                    )}
+                  </Button>
+                </div>
                 <FormMessage />
               </FormItem>
             )}
           />
-          </div>
-
+            </div>
+          </fieldset>
 
           <div className="rounded-xl bg-[#F2F6FD] p-4">
             <p className="mb-3 text-sm font-semibold text-gray-900"><T>Your one-time $1 access includes</T></p>

@@ -221,19 +221,19 @@ export default function AnalyticsPage() {
         <TabsList className="w-full justify-start rounded-lg bg-transparent p-0 h-auto border-b border-gray-200 gap-4 sm:gap-6 overflow-x-auto flex-nowrap">
           <TabsTrigger
             value="revenue"
-            className="shrink-0 rounded-lg border-b-2 border-transparent data-[state=active]:border-[#0052CC] data-[state=active]:bg-transparent data-[state=active]:shadow-none px-4 py-3 font-sans font-semibold text-sm text-muted-foreground data-[state=active]:text-foreground transition-all hover:text-foreground"
+            className="shrink-0 rounded-lg border-b-2 border-transparent data-[state=active]:border-[#0052CC] data-[state=active]:bg-transparent data-[state=active]:shadow-none px-4 py-3 font-sans font-semibold text-sm text-muted-foreground data-[state=active]:text-foreground transition-[color,border-color] duration-140 ease-press hover:text-foreground"
           >
             Revenue
           </TabsTrigger>
           <TabsTrigger
             value="enrollments"
-            className="shrink-0 rounded-lg border-b-2 border-transparent data-[state=active]:border-[#0052CC] data-[state=active]:bg-transparent data-[state=active]:shadow-none px-4 py-3 font-sans font-semibold text-sm text-muted-foreground data-[state=active]:text-foreground transition-all hover:text-foreground"
+            className="shrink-0 rounded-lg border-b-2 border-transparent data-[state=active]:border-[#0052CC] data-[state=active]:bg-transparent data-[state=active]:shadow-none px-4 py-3 font-sans font-semibold text-sm text-muted-foreground data-[state=active]:text-foreground transition-[color,border-color] duration-140 ease-press hover:text-foreground"
           >
             Enrollments
           </TabsTrigger>
           <TabsTrigger
             value="courses"
-            className="shrink-0 rounded-lg border-b-2 border-transparent data-[state=active]:border-[#0052CC] data-[state=active]:bg-transparent data-[state=active]:shadow-none px-4 py-3 font-sans font-semibold text-sm text-muted-foreground data-[state=active]:text-foreground transition-all hover:text-foreground"
+            className="shrink-0 rounded-lg border-b-2 border-transparent data-[state=active]:border-[#0052CC] data-[state=active]:bg-transparent data-[state=active]:shadow-none px-4 py-3 font-sans font-semibold text-sm text-muted-foreground data-[state=active]:text-foreground transition-[color,border-color] duration-140 ease-press hover:text-foreground"
           >
             Course Performance
           </TabsTrigger>

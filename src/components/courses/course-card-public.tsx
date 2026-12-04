@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Star } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { normalizeUploadUrl } from "@/lib/utils";
+import { coursesApi } from "@/lib/api/courses";
+import { useAuth } from "@/hooks";
 import type { Course, Enrollment } from "@/types";
 import { T, useT } from "@/components/t";
 
@@ -53,6 +56,17 @@ export function CourseCardPublic({
   onLight?: boolean;
 }) {
   const { t } = useT();
+  const queryClient = useQueryClient();
+  const { isAuthenticated } = useAuth();
+  const slug = course.slug || course._id;
+  const prefetchCourseDetail = useCallback(() => {
+    if (!slug) return;
+    void queryClient.prefetchQuery({
+      queryKey: ["public-course", slug, isAuthenticated],
+      queryFn: () =>
+        isAuthenticated ? coursesApi.getBySlug(slug) : coursesApi.getBySlugPublic(slug),
+    });
+  }, [queryClient, slug, isAuthenticated]);
   const thumbSrc = normalizeUploadUrl(course.thumbnail);
   const thumb = useOptionalThumbnail(thumbSrc);
   const isEnrolled = !!enrollment;
@@ -82,7 +96,11 @@ export function CourseCardPublic({
 
   if (viewMode === "list") {
     return (
-      <Link href={href} className="group flex flex-col overflow-hidden rounded-2xl bg-[#F1F5FB] transition-colors duration-150 hover:bg-[#E9EFF9] sm:flex-row">
+      <Link
+        href={href}
+        onPointerDown={prefetchCourseDetail}
+        className="group flex flex-col overflow-hidden rounded-2xl bg-[#F1F5FB] transition-colors duration-150 hover:bg-[#E9EFF9] sm:flex-row"
+      >
         <span className="relative block h-48 shrink-0 bg-[#0052CC] sm:h-auto sm:w-72">{picture}</span>
         <span className="flex min-w-0 flex-1 flex-col gap-2 p-6">
           <span className="text-xl font-semibold leading-tight tracking-[-0.02em] text-[#0B1A44]">{t(course.title)}</span>
@@ -101,7 +119,11 @@ export function CourseCardPublic({
   }
 
   return (
-    <Link href={href} className={`group flex flex-col overflow-hidden rounded-2xl transition-[background-color,box-shadow] duration-200 ease-out ${onLight ? "bg-white shadow-[0_0_0_1px_rgb(11_26_68/0.04)] hover:shadow-[0_0_0_1px_rgb(11_26_68/0.06),0_20px_40px_-16px_rgb(0_50_156/0.22)]" : "bg-[#F1F5FB] hover:bg-[#E9EFF9]"} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0052CC]`}>
+    <Link
+      href={href}
+      onPointerDown={prefetchCourseDetail}
+      className={`group flex flex-col overflow-hidden rounded-2xl transition-[background-color,box-shadow] duration-200 ease-out motion-reduce:transition-none ${onLight ? "bg-white shadow-[0_0_0_1px_rgb(11_26_68/0.04)] hover:shadow-[0_0_0_1px_rgb(11_26_68/0.06),0_20px_40px_-16px_rgb(0_50_156/0.22)]" : "bg-[#F1F5FB] hover:bg-[#E9EFF9]"} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0052CC]`}
+    >
       <span className="relative block aspect-[16/9] overflow-hidden bg-[#0052CC]">
         {picture}
         {(status || language) && (

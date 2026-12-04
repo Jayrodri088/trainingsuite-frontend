@@ -294,7 +294,7 @@ export default function AdminDashboardPage() {
                         {course.rating?.toFixed(1) || "N/A"}
                       </TableCell>
                       <TableCell className="pr-6">
-                        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg hover:bg-[#0052CC]/10 hover:text-[#0052CC]" asChild>
+                        <Button variant="ghost" size="icon" className="hit-area h-8 w-8 rounded-lg hover:bg-[#0052CC]/10 hover:text-[#0052CC]" asChild>
                           <Link href={`/courses/${course.slug}`}>
                             <Eye className="h-4 w-4" />
                           </Link>

@@ -20,12 +20,18 @@ export function HeroSection({ isAuthenticated }: { isAuthenticated: boolean }) {
         <h1 className="display mb-6 max-w-5xl text-[clamp(48px,8vw,120px)] text-white">
           <T>Rhapsody Omega Force</T>
         </h1>
-        <p className="mb-8 max-w-[62ch] whitespace-pre-line text-base leading-relaxed text-white sm:text-lg">
+        <p
+          className="rise-in mb-8 max-w-[62ch] whitespace-pre-line text-base leading-relaxed text-white sm:text-lg"
+          style={{ "--i": 1 } as React.CSSProperties}
+        >
           <T>{`A specially trained workforce of the Rhapsody Global Network, equipped to propagate the gospel in this terminal generation till the last lost soul is brought in.
 
 This site will inspire, edify and equip you better as a Rhapsody Ambassador; you will improve personally, Excel as a Rhapsody Missionary and become a leading force in the organization of Rhapsody End-Time Teaching Crusades.`}</T>
         </p>
-        <div className="flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
+        <div
+          className="rise-in flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row"
+          style={{ "--i": 2 } as React.CSSProperties}
+        >
           <Link
             href={isAuthenticated ? "/dashboard" : "/register"}
             className="inline-flex h-14 items-center justify-center rounded-lg bg-[#FFC42E] px-8 text-lg font-semibold text-[#0B1A44] transition-[background-color,scale] duration-150 hover:bg-[#FFD35C] active:scale-[0.97]"

@@ -23,6 +23,7 @@ export function CurriculumSidebar({
   onSelectLesson,
   courseProgress,
   completedLessonIds,
+  justCompletedId = null,
   sheetLayout = false,
 }: {
   modules: Module[];
@@ -30,6 +31,7 @@ export function CurriculumSidebar({
   onSelectLesson: (lesson: Lesson) => void;
   courseProgress: number;
   completedLessonIds: Set<string>;
+  justCompletedId?: string | null;
   /** When true, reserves space for the sheet close control so the progress % does not overlap it */
   sheetLayout?: boolean;
 }) {
@@ -51,7 +53,7 @@ export function CurriculumSidebar({
           </span>
           <span className="text-sm text-[#5A6780] shrink-0 tabular-nums">{courseProgress}%</span>
         </div>
-        <Progress value={courseProgress} className="h-2" />
+        <Progress value={courseProgress} className="progress-settle h-2" aria-label={t("Course Progress")} />
       </div>
 
       <div className="flex-1 overflow-y-auto">
@@ -88,6 +90,7 @@ export function CurriculumSidebar({
                           lesson={lesson}
                           isActive={currentLessonId === getLessonId(lesson)}
                           isCompleted={completedLessonIds.has(getLessonId(lesson))}
+                          justCompleted={justCompletedId === getLessonId(lesson)}
                           isLocked={false}
                           onClick={() => onSelectLesson(lesson)}
                         />

@@ -22,6 +22,33 @@ declare global {
   }
 }
 
+interface YouTubePlayer {
+  playVideo(): void;
+  pauseVideo(): void;
+  getPlayerState(): number;
+  getCurrentTime(): number;
+  seekTo(seconds: number, allowSeekAhead: boolean): void;
+  mute(): void;
+  unMute(): void;
+  isMuted(): boolean;
+}
+
+const YT_PLAYING = 1;
+const SEEK_SECONDS = 10;
+
+/** Keys should reach the player unless the learner is typing or has focus on another control. */
+function shouldIgnoreKey(e: KeyboardEvent) {
+  if (e.metaKey || e.ctrlKey || e.altKey) return true;
+  const target = e.target;
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable) return true;
+  return Boolean(
+    target.closest(
+      'input, textarea, select, button, a[href], [role="button"], [role="tab"], [role="slider"], [role="menuitem"], [role="dialog"], [role="option"]'
+    )
+  );
+}
+
 export function LearningVideoPlayer({
   lesson,
   onVideoEnd,
@@ -32,7 +59,13 @@ export function LearningVideoPlayer({
   lessonId?: string;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const youtubePlayerRef = useRef<unknown>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const youtubePlayerRef = useRef<YouTubePlayer | null>(null);
+  // The parent passes a new callback every render; keeping it in a ref stops the YouTube player being rebuilt.
+  const onVideoEndRef = useRef(onVideoEnd);
+  useEffect(() => {
+    onVideoEndRef.current = onVideoEnd;
+  }, [onVideoEnd]);
   const [ytApiLoaded, setYtApiLoaded] = useState(false);
   const [generatedPosterUrl, setGeneratedPosterUrl] = useState<string | undefined>(undefined);
   const [generatedPosterForVideoUrl, setGeneratedPosterForVideoUrl] = useState<string | null>(null);
@@ -74,20 +107,59 @@ export function LearningVideoPlayer({
         playerVars: { rel: 0, modestbranding: 1, autoplay: 1, controls: 1, fs: 1 },
         events: {
           onStateChange: (event: { data: number }) => {
-            if (event.data === 0 && onVideoEnd) onVideoEnd();
+            if (event.data === 0) onVideoEndRef.current?.();
           },
         },
-      });
+      }) as YouTubePlayer;
     }, 100);
     return () => {
       clearTimeout(t);
       youtubePlayerRef.current = null;
     };
-  }, [lesson?.videoUrl, ytApiLoaded, onVideoEnd, lessonId]);
+  }, [lesson?.videoUrl, ytApiLoaded, lessonId]);
 
   const handleVideoEnd = useCallback(() => {
-    if (onVideoEnd) onVideoEnd();
-  }, [onVideoEnd]);
+    onVideoEndRef.current?.();
+  }, []);
+
+  // YouTube-style keys: Space/K play-pause, J/L or arrows seek, F fullscreen, M mute.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (shouldIgnoreKey(e)) return;
+      const key = e.key.toLowerCase();
+      if (![" ", "k", "j", "l", "arrowleft", "arrowright", "f", "m"].includes(key)) return;
+
+      const video = videoRef.current;
+      const yt = youtubePlayerRef.current;
+      if (!video && !yt) return;
+      e.preventDefault();
+
+      if (key === " " || key === "k") {
+        if (video) {
+          if (video.paused) void video.play();
+          else video.pause();
+        } else if (yt) {
+          if (yt.getPlayerState() === YT_PLAYING) yt.pauseVideo();
+          else yt.playVideo();
+        }
+      } else if (key === "j" || key === "arrowleft" || key === "l" || key === "arrowright") {
+        const delta = key === "j" || key === "arrowleft" ? -SEEK_SECONDS : SEEK_SECONDS;
+        if (video) video.currentTime = Math.max(0, Math.min(video.duration || Infinity, video.currentTime + delta));
+        else if (yt) yt.seekTo(Math.max(0, yt.getCurrentTime() + delta), true);
+      } else if (key === "m") {
+        if (video) video.muted = !video.muted;
+        else if (yt) {
+          if (yt.isMuted()) yt.unMute();
+          else yt.mute();
+        }
+      } else if (key === "f") {
+        if (document.fullscreenElement) void document.exitFullscreen();
+        else void containerRef.current?.requestFullscreen();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const handleTimeUpdate = useCallback(() => {
     if (videoRef.current && lessonId) {
@@ -167,7 +239,7 @@ export function LearningVideoPlayer({
   if (type === "youtube") {
     const containerId = `youtube-player-${lessonId || "default"}`;
     return (
-      <div className="aspect-video bg-[#0B1A44] rounded-2xl overflow-hidden">
+      <div ref={containerRef} className="aspect-video bg-[#0B1A44] rounded-2xl overflow-hidden">
         <div id={containerId} className="w-full h-full" />
       </div>
     );
@@ -202,7 +274,7 @@ export function LearningVideoPlayer({
   }
 
   return (
-    <div className="aspect-video bg-[#0B1A44] relative group rounded-2xl overflow-hidden">
+    <div ref={containerRef} className="aspect-video bg-[#0B1A44] relative group rounded-2xl overflow-hidden">
       <video
         ref={videoRef}
         className="w-full h-full"

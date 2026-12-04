@@ -1,7 +1,18 @@
-import { Figtree, Inter_Tight } from "next/font/google";
+import localFont from "next/font/local";
 
-const text = Figtree({ subsets: ["latin"], display: "swap", variable: "--site-text" });
-const display = Inter_Tight({ subsets: ["latin"], display: "swap", weight: ["600", "700"], variable: "--site-display" });
+// Self-hosted latin subsets from Google Fonts: the build-time Google download fails intermittently.
+const text = localFont({
+  src: "../fonts/figtree-latin.woff2",
+  weight: "300 900",
+  display: "swap",
+  variable: "--site-text",
+});
+const display = localFont({
+  src: "../fonts/inter-tight-latin.woff2",
+  weight: "600 700",
+  display: "swap",
+  variable: "--site-display",
+});
 
 /** Applied to the header, footer and home page. Add to <body> to roll out across the site. */
 export const siteFonts = `${text.className} ${display.variable}`;

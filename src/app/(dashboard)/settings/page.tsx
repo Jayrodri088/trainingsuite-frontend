@@ -11,6 +11,8 @@ import {
   Save,
   Loader2,
   X,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -37,6 +39,8 @@ import { apiClient } from "@/lib/api/client";
 import { authApi } from "@/lib/api/auth";
 import { useAuthStore } from "@/stores";
 import { T, useT } from "@/components/t";
+import { optimistic } from "@/lib/optimistic";
+import type { User as AuthUser } from "@/types";
 
 export default function SettingsPage() {
   const { user } = useAuth();
@@ -59,6 +63,11 @@ export default function SettingsPage() {
     currentPassword: "",
     newPassword: "",
     confirmNewPassword: "",
+  });
+  const [passwordVisible, setPasswordVisible] = useState({
+    current: false,
+    new: false,
+    confirm: false,
   });
 
   const defaultPrefs = {
@@ -226,19 +235,62 @@ export default function SettingsPage() {
     },
   });
 
+  const notificationPrefsCallbacks = optimistic<typeof notificationPrefs, AuthUser>(
+    queryClient,
+    ["auth", "me"],
+    (old, prefs) => ({
+      ...old,
+      notificationPreferences: { ...prefs },
+    })
+  );
+
   const saveNotificationPrefsMutation = useMutation({
     mutationFn: (prefs: typeof notificationPrefs) => authApi.updateNotificationPreferences(prefs),
+    ...notificationPrefsCallbacks,
+    onMutate: (prefs) => {
+      if (user) {
+        setUser({ ...user, notificationPreferences: { ...prefs } });
+      }
+      return notificationPrefsCallbacks.onMutate(prefs);
+    },
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["auth", "me"] });
       if (user && data?.data?.notificationPreferences) {
         setUser({ ...user, notificationPreferences: data.data.notificationPreferences });
       }
       toast({ title: t("Notification preferences saved.") });
     },
-    onError: (error) => {
-      toast({ title: getErrorMessage(error), variant: "destructive" });
+    onError: (error, prefs, context) => {
+      notificationPrefsCallbacks.onError(error, prefs, context);
+      toast({ title: t("Couldn't save, try again"), variant: "destructive" });
     },
   });
+
+  function PasswordVisibilityToggle({
+    visible,
+    onToggle,
+    labelShow,
+    labelHide,
+  }: {
+    visible: boolean;
+    onToggle: () => void;
+    labelShow: string;
+    labelHide: string;
+  }) {
+    return (
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        className="absolute right-0 top-0 h-10 w-10 min-h-10 min-w-10 rounded-xl text-[#3D4A68] hover:text-[#0B1A44] hover:bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC] focus-visible:ring-offset-2 transition-colors duration-140 ease-press"
+        onClick={onToggle}
+        disabled={changePasswordMutation.isPending}
+        aria-label={visible ? labelHide : labelShow}
+        aria-pressed={visible}
+      >
+        {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+      </Button>
+    );
+  }
 
   const handleChangePassword = () => {
     if (!passwordForm.currentPassword || !passwordForm.newPassword || !passwordForm.confirmNewPassword) {
@@ -407,8 +459,13 @@ export default function SettingsPage() {
                     className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-muted/20 focus:bg-background transition-colors"
                   />
                 </div>
-                <Button onClick={handleSave} disabled={isSaving} className="rounded-lg font-bold bg-[#0052CC] hover:bg-[#003D99] text-white">
-                  {isSaving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                <Button
+                  onClick={handleSave}
+                  disabled={isSaving}
+                  aria-busy={isSaving}
+                  className="rounded-lg font-bold bg-[#0052CC] hover:bg-[#003D99] text-white transition-colors duration-140 ease-press"
+                >
+                  {isSaving && <Loader2 className="h-4 w-4 mr-2 animate-spin" aria-hidden />}
                   <T>Save Changes</T>
                 </Button>
               </CardContent>
@@ -429,36 +486,63 @@ export default function SettingsPage() {
               <CardContent className="p-6 space-y-6">
                 <div className="space-y-2">
                   <Label htmlFor="currentPassword" className="text-sm font-sans font-medium text-[#3D4A68]"><T>Current Password</T></Label>
-                  <Input
-                    id="currentPassword"
-                    type="password"
-                    value={passwordForm.currentPassword}
-                    onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
-                    placeholder={t("Enter current password")}
-                    className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-muted/20 focus:bg-background transition-colors"
-                  />
+                  <div className="relative">
+                    <Input
+                      id="currentPassword"
+                      type={passwordVisible.current ? "text" : "password"}
+                      autoComplete="current-password"
+                      value={passwordForm.currentPassword}
+                      onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
+                      placeholder={t("Enter current password")}
+                      className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-muted/20 focus:bg-background transition-colors duration-140 ease-press pr-12"
+                    />
+                    <PasswordVisibilityToggle
+                      visible={passwordVisible.current}
+                      onToggle={() => setPasswordVisible((v) => ({ ...v, current: !v.current }))}
+                      labelShow={t("Show password")}
+                      labelHide={t("Hide password")}
+                    />
+                  </div>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="newPassword" className="text-sm font-sans font-medium text-[#3D4A68]"><T>New Password</T></Label>
-                  <Input
-                    id="newPassword"
-                    type="password"
-                    value={passwordForm.newPassword}
-                    onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
-                    placeholder={t("Enter new password")}
-                    className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-muted/20 focus:bg-background transition-colors"
-                  />
+                  <div className="relative">
+                    <Input
+                      id="newPassword"
+                      type={passwordVisible.new ? "text" : "password"}
+                      autoComplete="new-password"
+                      value={passwordForm.newPassword}
+                      onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
+                      placeholder={t("Enter new password")}
+                      className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-muted/20 focus:bg-background transition-colors duration-140 ease-press pr-12"
+                    />
+                    <PasswordVisibilityToggle
+                      visible={passwordVisible.new}
+                      onToggle={() => setPasswordVisible((v) => ({ ...v, new: !v.new }))}
+                      labelShow={t("Show password")}
+                      labelHide={t("Hide password")}
+                    />
+                  </div>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="confirmPassword" className="text-sm font-sans font-medium text-[#3D4A68]"><T>Confirm New Password</T></Label>
-                  <Input
-                    id="confirmPassword"
-                    type="password"
-                    value={passwordForm.confirmNewPassword}
-                    onChange={(e) => setPasswordForm({ ...passwordForm, confirmNewPassword: e.target.value })}
-                    placeholder={t("Confirm new password")}
-                    className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-muted/20 focus:bg-background transition-colors"
-                  />
+                  <div className="relative">
+                    <Input
+                      id="confirmPassword"
+                      type={passwordVisible.confirm ? "text" : "password"}
+                      autoComplete="new-password"
+                      value={passwordForm.confirmNewPassword}
+                      onChange={(e) => setPasswordForm({ ...passwordForm, confirmNewPassword: e.target.value })}
+                      placeholder={t("Confirm new password")}
+                      className="rounded-xl border-[#0B1A44]/10 bg-white shadow-sm bg-muted/20 focus:bg-background transition-colors duration-140 ease-press pr-12"
+                    />
+                    <PasswordVisibilityToggle
+                      visible={passwordVisible.confirm}
+                      onToggle={() => setPasswordVisible((v) => ({ ...v, confirm: !v.confirm }))}
+                      labelShow={t("Show password")}
+                      labelHide={t("Hide password")}
+                    />
+                  </div>
                 </div>
                 <Button
                   onClick={handleChangePassword}
@@ -647,11 +731,17 @@ export default function SettingsPage() {
               </div>
 
               <Button
-                onClick={() => saveNotificationPrefsMutation.mutate(notificationPrefs)}
+                onClick={() => {
+                  if (saveNotificationPrefsMutation.isPending) return;
+                  saveNotificationPrefsMutation.mutate(notificationPrefs);
+                }}
                 disabled={saveNotificationPrefsMutation.isPending}
-                className="rounded-lg font-bold bg-[#0052CC] hover:bg-[#003D99] text-white"
+                aria-busy={saveNotificationPrefsMutation.isPending}
+                className="rounded-lg font-bold bg-[#0052CC] hover:bg-[#003D99] text-white transition-colors duration-140 ease-press"
               >
-                {saveNotificationPrefsMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                {saveNotificationPrefsMutation.isPending && (
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" aria-hidden />
+                )}
                 <T>Save Preferences</T>
               </Button>
             </CardContent>

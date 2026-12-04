@@ -102,8 +102,8 @@ export default function LoginPage() {
                 <div className="flex items-center justify-between">
                   <FormLabel><T>Password</T></FormLabel>
                 </div>
-                <FormControl>
-                  <div className="relative">
+                <div className="relative">
+                  <FormControl>
                     <Input
                       type={showPassword ? "text" : "password"}
                       placeholder="••••••••"
@@ -112,6 +112,7 @@ export default function LoginPage() {
                       className="rounded-lg h-11 pr-10 border-gray-200"
                       {...field}
                     />
+                  </FormControl>
                     <Button
                       type="button"
                       variant="ghost"
@@ -129,8 +130,7 @@ export default function LoginPage() {
                         {showPassword ? t("Hide password") : t("Show password")}
                       </span>
                     </Button>
-                  </div>
-                </FormControl>
+                </div>
                 <FormMessage />
               </FormItem>
             )}

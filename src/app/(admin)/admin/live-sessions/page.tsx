@@ -338,7 +338,7 @@ export default function AdminLiveSessionsPage() {
   const getStatusBadge = (status: LiveSessionStatus) => {
     switch (status) {
       case "live":
-        return <Badge className="rounded-lg bg-red-600 animate-pulse font-bold uppercase text-[10px] tracking-wide border-0">Live</Badge>;
+        return <Badge className="rounded-lg border-0 bg-red-600 font-bold text-[10px] uppercase tracking-wide">Live</Badge>;
       case "scheduled":
         return <Badge variant="outline" className="rounded-lg border-blue-200 bg-blue-50 text-blue-700 font-bold uppercase text-[10px] tracking-wide">Scheduled</Badge>;
       case "ended":
@@ -539,7 +539,7 @@ export default function AdminLiveSessionsPage() {
                         </div>
                       </TableCell>
                       <TableCell className="text-right pr-6">
-                        <div className="flex items-center justify-end gap-2">
+                        <div className="flex items-center justify-end gap-4">
                           {session.status === "scheduled" && (
                             <Button
                               size="sm"
@@ -565,7 +565,7 @@ export default function AdminLiveSessionsPage() {
                           )}
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg hover:bg-muted">
+                              <Button variant="ghost" size="icon" className="hit-area h-10 w-10 rounded-lg hover:bg-muted">
                                 <MoreVertical className="h-4 w-4" />
                               </Button>
                             </DropdownMenuTrigger>

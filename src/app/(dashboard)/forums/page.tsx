@@ -44,6 +44,7 @@ import {
 import { PageLoader } from "@/components/ui/page-loader";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
+import { postLikeOptimistic } from "@/hooks/forum-like-optimistic";
 import { forumsApi } from "@/lib/api/forums";
 import { categoriesApi } from "@/lib/api/categories";
 import { coursesApi } from "@/lib/api/courses";
@@ -67,9 +68,6 @@ function CommunityPageContent() {
     details: "",
     topicValue: "none",
   });
-  // Track optimistic updates - maps postId to optimistic liked state (true = liked, false = unliked)
-  const [optimisticLikes, setOptimisticLikes] = useState<Map<string, boolean>>(new Map());
-
   // Fetch all forums
   const { data: forumsData, isLoading: forumsLoading, isError: isForumsError, refetch: refetchForums } = useQuery({
     queryKey: ["forums"],
@@ -134,16 +132,8 @@ function CommunityPageContent() {
 
   const allPosts = allPostsData || [];
 
-  // Helper to get the effective liked state for a post
-  const getIsLiked = (post: ForumPost) => {
-    // If we have an optimistic override, use it; otherwise use server state
-    if (optimisticLikes.has(post._id)) {
-      return optimisticLikes.get(post._id)!;
-    }
-    return !!post.isLiked;
-  };
+  const postLikeCallbacks = postLikeOptimistic(queryClient);
 
-  // Like/unlike post mutation - uses correct method based on current state
   const likePostMutation = useMutation({
     mutationFn: async ({ postId, isCurrentlyLiked }: { postId: string; isCurrentlyLiked: boolean }) => {
       if (isCurrentlyLiked) {
@@ -151,32 +141,11 @@ function CommunityPageContent() {
       }
       return forumsApi.likePost(postId);
     },
-    onMutate: async ({ postId, isCurrentlyLiked }) => {
-      // Optimistic update - store the new desired state
-      setOptimisticLikes((prev) => {
-        const newMap = new Map(prev);
-        newMap.set(postId, !isCurrentlyLiked);
-        return newMap;
-      });
-      return { postId, isCurrentlyLiked };
-    },
-    onSuccess: (_, { postId }) => {
-      // Clear optimistic state for this post - server state will be authoritative after refetch
-      setOptimisticLikes((prev) => {
-        const newMap = new Map(prev);
-        newMap.delete(postId);
-        return newMap;
-      });
-      queryClient.invalidateQueries({ queryKey: ["all-forum-posts"] });
-    },
-    onError: (_, { postId }) => {
-      // Clear optimistic state on error - revert to server state
-      setOptimisticLikes((prev) => {
-        const newMap = new Map(prev);
-        newMap.delete(postId);
-        return newMap;
-      });
-      toast({ title: t("Failed to update vote"), variant: "destructive" });
+    ...postLikeCallbacks,
+    onMutate: (vars) => postLikeCallbacks.onMutate({ id: vars.postId, isCurrentlyLiked: vars.isCurrentlyLiked }),
+    onError: (error, vars, context) => {
+      postLikeCallbacks.onError(error, { id: vars.postId, isCurrentlyLiked: vars.isCurrentlyLiked }, context);
+      toast({ title: t("Couldn't save, try again"), variant: "destructive" });
     },
   });
 
@@ -250,27 +219,18 @@ function CommunityPageContent() {
     const postForum = typeof post.forum === 'object' ? post.forum : null;
     const forumInfo = postForum || forums.find(f => f._id === post.forum);
     
-    // Get liked state - uses optimistic state if available, otherwise server state
-    const isLiked = getIsLiked(post);
-    const serverLikeCount = post.likes || 0;
-    const serverIsLiked = !!post.isLiked;
-    
-    // Adjust display count based on optimistic state vs server state
-    const displayCount = (() => {
-      if (isLiked === serverIsLiked) return serverLikeCount;
-      if (isLiked && !serverIsLiked) return serverLikeCount + 1;
-      if (!isLiked && serverIsLiked) return Math.max(0, serverLikeCount - 1);
-      return serverLikeCount;
-    })();
-    
+    const isLiked = !!post.isLiked;
+    const displayCount = post.likes || 0;
+
     const handleVote = (e: React.MouseEvent) => {
       e.preventDefault();
       e.stopPropagation();
+      if (likePostMutation.isPending) return;
       likePostMutation.mutate({ postId: post._id, isCurrentlyLiked: isLiked });
     };
     
     return (
-      <Card className="hover:shadow-md transition-all border border-[#0B1A44]/10 rounded-xl bg-white text-[#0B1A44] shadow-sm">
+      <Card className="hover:shadow-md transition-[box-shadow,border-color] duration-140 ease-press border border-[#0B1A44]/10 rounded-xl bg-white text-[#0B1A44] shadow-sm">
         <CardContent className="p-0">
           <div className="flex">
             {/* Vote Section */}
@@ -278,12 +238,13 @@ function CommunityPageContent() {
               <Button 
                 variant="ghost" 
                 size="sm"
-                className={`h-auto py-2 px-2 sm:px-3 rounded-lg flex flex-col sm:flex-row items-center gap-1 ${
+                className={`hit-area h-auto min-h-10 py-2 px-2 sm:px-3 rounded-lg flex flex-col sm:flex-row items-center gap-1 transition-colors duration-140 ease-press ${
                   isLiked 
                     ? "text-primary bg-primary/10" 
                     : "text-[#3D4A68] hover:text-primary hover:bg-primary/10"
                 }`}
                 onClick={handleVote}
+                disabled={likePostMutation.isPending}
                 title={t(isLiked ? "Remove upvote" : "Upvote this question")}
               >
                 <ThumbsUp className={`h-4 w-4 sm:h-5 sm:w-5 ${isLiked ? "fill-primary" : ""}`} />

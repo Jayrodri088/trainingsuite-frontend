@@ -376,7 +376,7 @@ export default function CoursesPage() {
                           filteredCourses.length > 0
                         }
                         onCheckedChange={toggleSelectAll}
-                        className="rounded-lg border-muted-foreground/50 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                        className="hit-area rounded-lg border-muted-foreground/50 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                       />
                     </TableHead>
                     <TableHead className="font-bold uppercase text-xs tracking-wider text-[#3D4A68]">Course</TableHead>
@@ -403,7 +403,7 @@ export default function CoursesPage() {
                           <Checkbox
                             checked={selectedCourses.includes(course._id)}
                             onCheckedChange={() => toggleSelect(course._id)}
-                            className="rounded-lg border-muted-foreground/50 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                            className="hit-area rounded-lg border-muted-foreground/50 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                           />
                         </TableCell>
                         <TableCell className="max-w-[300px]">
@@ -449,7 +449,7 @@ export default function CoursesPage() {
                         <TableCell className="pr-6">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg hover:bg-muted">
+                              <Button variant="ghost" size="icon" className="hit-area h-8 w-8 rounded-lg hover:bg-muted">
                                 <MoreHorizontal className="h-4 w-4" />
                               </Button>
                             </DropdownMenuTrigger>

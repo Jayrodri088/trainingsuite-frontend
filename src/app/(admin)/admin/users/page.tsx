@@ -559,7 +559,7 @@ export default function UsersPage() {
                           users.length > 0
                         }
                         onCheckedChange={toggleSelectAll}
-                        className="rounded-lg border-muted-foreground/50 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                        className="hit-area rounded-lg border-muted-foreground/50 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                       />
                     </TableHead>
                     <TableHead className="font-bold uppercase text-xs tracking-wider">User</TableHead>
@@ -584,7 +584,7 @@ export default function UsersPage() {
                           <Checkbox
                             checked={selectedUsers.includes(user._id)}
                             onCheckedChange={() => toggleSelect(user._id)}
-                            className="rounded-lg border-muted-foreground/50 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                            className="hit-area rounded-lg border-muted-foreground/50 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                           />
                         </TableCell>
                         <TableCell>
@@ -643,7 +643,7 @@ export default function UsersPage() {
                         <TableCell className="pr-6">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg hover:bg-muted">
+                              <Button variant="ghost" size="icon" className="hit-area h-8 w-8 rounded-lg hover:bg-muted">
                                 <MoreHorizontal className="h-4 w-4" />
                               </Button>
                             </DropdownMenuTrigger>

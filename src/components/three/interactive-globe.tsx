@@ -39,7 +39,10 @@ interface GlobeMeshProps {
   controlsRef: React.RefObject<GlobeControlsRef>;
 }
 
-function GlobeMesh({ controlsRef }: GlobeMeshProps) {
+function GlobeMesh({
+  controlsRef,
+  autoSpin,
+}: GlobeMeshProps & { autoSpin: boolean }) {
   const meshRef = useRef<THREE.Mesh>(null);
 
   const texture = useLoader(
@@ -55,7 +58,7 @@ function GlobeMesh({ controlsRef }: GlobeMeshProps) {
     meshRef.current.rotation.y = c.rotationY;
     meshRef.current.rotation.z = c.rotationZ;
 
-    if (!c.isDragging) {
+    if (autoSpin && !c.isDragging) {
       c.rotationY -= delta * ORBIT_SPEED;
     }
   });
@@ -82,7 +85,7 @@ function GlobeGlow() {
   );
 }
 
-function OrbitingTextRing() {
+function OrbitingTextRing({ autoSpin }: { autoSpin: boolean }) {
   const groupRef = useRef<THREE.Group>(null);
   const chars = useMemo(() => Array.from(ORBIT_TEXT_PHRASE), []);
 
@@ -99,13 +102,16 @@ function OrbitingTextRing() {
   const logoTexture = useLoader(THREE.TextureLoader, ORBIT_LOGO_URL);
 
   useEffect(() => {
+    // three.js textures from useLoader are configured in place (see drei docs).
+    /* eslint-disable react-hooks/immutability -- mutating loaded GL texture for display */
     logoTexture.colorSpace = THREE.SRGBColorSpace;
     logoTexture.anisotropy = 8;
     logoTexture.needsUpdate = true;
+    /* eslint-enable react-hooks/immutability */
   }, [logoTexture]);
 
   useFrame((_state, delta) => {
-    if (!groupRef.current) return;
+    if (!autoSpin || !groupRef.current) return;
     groupRef.current.rotation.y -= delta * ORBIT_SPEED;
   });
 
@@ -167,19 +173,32 @@ function CameraZoomSync({
   return null;
 }
 
+function StillFrameInvalidator({ active }: { active: boolean }) {
+  const invalidate = useThree((state) => state.invalidate);
+  useEffect(() => {
+    if (active) invalidate();
+  }, [active, invalidate]);
+  return null;
+}
+
 function Scene({
   controlsRef,
+  autoSpin,
+  stillFrame,
 }: {
   controlsRef: React.RefObject<GlobeControlsRef>;
+  autoSpin: boolean;
+  stillFrame: boolean;
 }) {
   return (
     <>
       <ambientLight intensity={1.2} />
       <directionalLight position={[5, 3, 5]} intensity={0.8} />
-      <GlobeMesh controlsRef={controlsRef} />
+      <GlobeMesh controlsRef={controlsRef} autoSpin={autoSpin} />
       <GlobeGlow />
-      <OrbitingTextRing />
+      <OrbitingTextRing autoSpin={autoSpin} />
       <CameraZoomSync controlsRef={controlsRef} />
+      <StillFrameInvalidator active={stillFrame} />
     </>
   );
 }
@@ -191,6 +210,8 @@ interface InteractiveGlobeProps {
 export function InteractiveGlobe({ className }: InteractiveGlobeProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [inView, setInView] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
   const controlsRef = useRef<GlobeControlsRef>({
     rotationX: 0,
     rotationY: 0,
@@ -274,6 +295,28 @@ export function InteractiveGlobe({ className }: InteractiveGlobeProps) {
     if (controlsRef.current) controlsRef.current.pinchStartDistance = 0;
   };
 
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReducedMotion(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.12 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const autoSpin = inView && !reducedMotion;
+  const frameloop = !inView ? "never" : reducedMotion ? "demand" : "always";
+
   return (
     <div
       ref={containerRef}
@@ -294,10 +337,15 @@ export function InteractiveGlobe({ className }: InteractiveGlobeProps) {
       <Canvas
         camera={{ position: [0, 0, 5], fov: 45 }}
         dpr={[1, 2]}
+        frameloop={frameloop}
         gl={{ antialias: true, alpha: true }}
       >
         <Suspense fallback={null}>
-          <Scene controlsRef={controlsRef} />
+          <Scene
+            controlsRef={controlsRef}
+            autoSpin={autoSpin}
+            stillFrame={inView && reducedMotion}
+          />
         </Suspense>
       </Canvas>
     </div>

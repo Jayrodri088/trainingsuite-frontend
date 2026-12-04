@@ -260,7 +260,7 @@ export default function CategoriesPage() {
                   filteredCategories.map((category) => (
                     <TableRow key={category._id} className="border-[#0B1A44]/10 hover:bg-muted/10 transition-colors">
                       <TableCell className="pl-6">
-                        <button className="cursor-grab hover:bg-muted p-1 rounded-sm opacity-50 hover:opacity-100 transition-opacity">
+                        <button type="button" className="hit-area cursor-grab rounded-sm p-1 opacity-50 hover:bg-muted">
                           <GripVertical className="h-4 w-4 text-[#3D4A68]" />
                         </button>
                       </TableCell>
@@ -304,7 +304,7 @@ export default function CategoriesPage() {
                       <TableCell className="pr-6">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg hover:bg-muted">
+                            <Button variant="ghost" size="icon" className="hit-area h-8 w-8 rounded-lg hover:bg-muted">
                               <MoreHorizontal className="h-4 w-4" />
                             </Button>
                           </DropdownMenuTrigger>

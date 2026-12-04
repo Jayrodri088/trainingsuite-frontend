@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -37,6 +37,12 @@ import { formatDistanceToNow } from "date-fns";
 import { LanguageSelector, LanguageSelectorCompact } from "@/components/language-selector";
 import { T, useT } from "@/components/t";
 import { siteFonts } from "@/lib/fonts";
+import { normalizeSearchQuery } from "@/lib/normalize";
+
+function isTypingTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return false;
+  return target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
+}
 
 export function Header() {
   const pathname = usePathname();
@@ -46,6 +52,10 @@ export function Header() {
   const markAsRead = useMarkAsRead();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const wideSearchRef = useRef<HTMLInputElement>(null);
+  const compactSearchRef = useRef<HTMLInputElement>(null);
+  const searchToggleRef = useRef<HTMLButtonElement>(null);
   const { t } = useT();
 
   const notifications = notificationsResponse?.data || [];
@@ -53,12 +63,37 @@ export function Header() {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (searchQuery.trim()) {
-      router.push(`/courses?search=${encodeURIComponent(searchQuery.trim())}`);
+    const query = normalizeSearchQuery(searchQuery);
+    if (query) {
+      router.push(`/courses?search=${encodeURIComponent(query)}`);
       setSearchQuery("");
+      setSearchOpen(false);
       setMobileMenuOpen(false);
     }
   };
+
+  useEffect(() => {
+    if (searchOpen) compactSearchRef.current?.focus();
+  }, [searchOpen]);
+
+  // "/" and Ctrl/Cmd+K focus search, the way most sites and docs do.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const isShortcut = (e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey);
+      if (!isShortcut || (e.key === "/" && isTypingTarget(e.target))) return;
+      e.preventDefault();
+      if (window.matchMedia("(min-width: 1536px)").matches) {
+        wideSearchRef.current?.focus();
+      } else if (window.matchMedia("(min-width: 1024px)").matches) {
+        setSearchOpen(true);
+        compactSearchRef.current?.focus();
+      } else {
+        setMobileMenuOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const handleNotificationClick = (notification: typeof notifications[0]) => {
     if (!notification.isRead) {
@@ -100,16 +135,62 @@ export function Header() {
 
         {/* Right: Search + Actions – show from lg */}
         <div className="flex shrink-0 items-center justify-end gap-2 sm:gap-3 lg:justify-self-end">
-          {/* Desktop Search – from lg; tablet uses menu */}
-          <form onSubmit={handleSearch} className="relative hidden shrink-0 2xl:flex">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white" />
+          {/* Wide screens: the search field itself */}
+          <form onSubmit={handleSearch} role="search" className="relative hidden shrink-0 2xl:flex">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white" aria-hidden="true" />
             <Input
+              ref={wideSearchRef}
+              aria-label={t("Search curriculum...")}
               placeholder={t("Search...")}
-              className="h-10 w-[180px] min-w-0 rounded-lg border-0 bg-white/15 pl-9 text-sm text-white shadow-none placeholder:text-white/80 focus-visible:ring-2 focus-visible:ring-white xl:w-[220px]"
+              className="h-10 w-[220px] min-w-0 rounded-lg border-0 bg-white/15 pl-9 text-sm text-white shadow-none placeholder:text-white/80 focus-visible:ring-2 focus-visible:ring-white"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </form>
+
+          {/* Laptops: the centred nav leaves no room for a field, so a search button opens one */}
+          <div className="relative hidden lg:block 2xl:hidden">
+            <Button
+              ref={searchToggleRef}
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label={t("Search curriculum...")}
+              aria-expanded={searchOpen}
+              aria-keyshortcuts="/ Control+K"
+              onClick={() => setSearchOpen((open) => !open)}
+              className="h-11 w-11 rounded-lg border-0 text-white hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-[#FFC42E] focus-visible:ring-offset-0"
+            >
+              <Search className="h-5 w-5" />
+            </Button>
+            {searchOpen && (
+              <form
+                onSubmit={handleSearch}
+                role="search"
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") {
+                    setSearchOpen(false);
+                    searchToggleRef.current?.focus();
+                  }
+                }}
+                onBlur={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setSearchOpen(false);
+                }}
+                className="site-menu absolute right-0 top-full mt-2 w-[320px]"
+                data-state="open"
+              >
+                <Search className="absolute left-5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5A6780]" aria-hidden="true" />
+                <Input
+                  ref={compactSearchRef}
+                  aria-label={t("Search curriculum...")}
+                  placeholder={t("Search curriculum...")}
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="h-11 rounded-lg border-0 bg-[#F1F5FB] pl-10 text-base text-[#0B1A44] shadow-none placeholder:text-[#5A6780] focus-visible:ring-2 focus-visible:ring-[#0052CC]"
+                />
+              </form>
+            )}
+          </div>
 
           {/* Language Selector */}
           <LanguageSelector variant="onDark" />
@@ -122,11 +203,12 @@ export function Header() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="relative h-9 w-9 rounded-lg border-0 text-white hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-gray-300 focus-visible:ring-offset-0"
+                    aria-label={unreadCount > 0 ? `${t("Notifications")}, ${unreadCount} ${t("unread")}` : t("Notifications")}
+                    className="relative h-11 w-11 rounded-lg border-0 text-white hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-[#FFC42E] focus-visible:ring-offset-0"
                   >
-                    <Bell className="h-4 w-4" />
+                    <Bell className="h-5 w-5" />
                     {unreadCount > 0 && (
-                      <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-[9999px] bg-red-500 ring-2 ring-[#00329C]" />
+                      <span className="absolute top-2.5 right-2.5 h-2 w-2 rounded-[9999px] bg-red-500 ring-2 ring-[#00329C]" aria-hidden="true" />
                     )}
                   </Button>
                 </DropdownMenuTrigger>

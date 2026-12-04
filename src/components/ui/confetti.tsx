@@ -1,55 +1,37 @@
 "use client";
 
-import { useEffect } from "react";
-import confetti from "canvas-confetti";
-
-interface ConfettiProps {
-  active: boolean;
-  duration?: number;
-  className?: string;
+interface BurstOptions {
+  /** Element the burst comes from. Falls back to the middle of the screen. */
+  from?: Element | null;
+  durationMs?: number;
+  particleCount?: number;
 }
 
-export function Confetti({ active, duration = 3000 }: ConfettiProps) {
-  useEffect(() => {
-    if (!active) {
-      return;
-    }
+/** One short burst. canvas-confetti is loaded on first use so it never ships with the page. */
+export async function burstConfetti({ from, durationMs = 1200, particleCount = 60 }: BurstOptions = {}) {
+  if (typeof window === "undefined") return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const animationEnd = Date.now() + duration;
-    const defaults = {
-      startVelocity: 28,
-      spread: 360,
-      ticks: 70,
-      zIndex: 50,
-      disableForReducedMotion: true,
+  let origin = { x: 0.5, y: 0.5 };
+  if (from) {
+    const rect = from.getBoundingClientRect();
+    origin = {
+      x: (rect.left + rect.width / 2) / window.innerWidth,
+      y: (rect.top + rect.height / 2) / window.innerHeight,
     };
+  }
 
-    const interval = window.setInterval(() => {
-      const timeLeft = animationEnd - Date.now();
-      if (timeLeft <= 0) {
-        window.clearInterval(interval);
-        return;
-      }
-
-      const particleCount = Math.max(12, Math.round(50 * (timeLeft / duration)));
-
-      confetti({
-        ...defaults,
-        particleCount,
-        origin: { x: Math.random() * 0.2 + 0.1, y: Math.random() - 0.2 },
-      });
-
-      confetti({
-        ...defaults,
-        particleCount,
-        origin: { x: Math.random() * 0.2 + 0.7, y: Math.random() - 0.2 },
-      });
-    }, 250);
-
-    return () => {
-      window.clearInterval(interval);
-    };
-  }, [active, duration]);
-
-  return null;
+  const { default: confetti } = await import("canvas-confetti");
+  confetti({
+    origin,
+    particleCount,
+    spread: 70,
+    startVelocity: 32,
+    gravity: 1.2,
+    // canvas-confetti ticks at about 60 per second; this keeps the whole burst inside durationMs.
+    ticks: Math.round((durationMs / 1000) * 60),
+    scalar: 0.9,
+    zIndex: 60,
+    disableForReducedMotion: true,
+  });
 }

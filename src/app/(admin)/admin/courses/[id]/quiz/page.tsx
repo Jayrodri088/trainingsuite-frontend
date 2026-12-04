@@ -133,7 +133,7 @@ export default function AdminCourseQuizPage({
     return (
       <div className="py-10">
         <div className="flex items-center mb-6">
-          <Button variant="ghost" size="icon" asChild>
+          <Button variant="ghost" size="icon" className="hit-area" asChild>
             <Link href="/admin/courses">
               <ArrowLeft className="h-5 w-5" />
             </Link>
@@ -150,7 +150,7 @@ export default function AdminCourseQuizPage({
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" asChild>
+          <Button variant="ghost" size="icon" className="hit-area" asChild>
             <Link href={`/admin/courses/${courseId}`}>
               <ArrowLeft className="h-5 w-5" />
             </Link>
@@ -196,7 +196,7 @@ export default function AdminCourseQuizPage({
             key={qIndex}
             className="rounded-lg border bg-white p-4 space-y-3"
           >
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start justify-between gap-4">
               <div className="flex-1 space-y-2">
                 <Label className="text-xs font-semibold uppercase text-[#5A6780]">
                   <T>Question</T> {qIndex + 1}
@@ -220,6 +220,7 @@ export default function AdminCourseQuizPage({
                 type="button"
                 variant="ghost"
                 size="icon"
+                className="hit-area h-10 w-10"
                 onClick={() => handleRemoveQuestion(qIndex)}
                 disabled={questions.length === 1}
               >
@@ -234,7 +235,7 @@ export default function AdminCourseQuizPage({
               {q.options.map((option, oIndex) => (
                 <div
                   key={oIndex}
-                  className="flex items-center gap-2 border rounded-md px-2 py-1.5 bg-[#F1F5FB]"
+                  className="flex items-center gap-3 border rounded-md bg-[#F1F5FB] px-2 py-1.5"
                 >
                   <input
                     type="radio"
@@ -274,6 +275,7 @@ export default function AdminCourseQuizPage({
                     type="button"
                     variant="ghost"
                     size="icon"
+                    className="hit-area h-10 w-10"
                     onClick={() => handleRemoveOption(qIndex, oIndex)}
                     disabled={q.options.length <= 2}
                   >

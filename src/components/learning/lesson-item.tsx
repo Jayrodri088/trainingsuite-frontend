@@ -10,18 +10,20 @@ export function LessonItem({
   isActive,
   isCompleted,
   isLocked,
+  justCompleted = false,
   onClick,
 }: {
   lesson: Lesson;
   isActive: boolean;
   isCompleted: boolean;
   isLocked: boolean;
+  justCompleted?: boolean;
   onClick: () => void;
 }) {
   const { t } = useT();
 
   const getIcon = () => {
-    if (isCompleted) return <CheckCircle className="h-4 w-4 text-green-500 shrink-0" />;
+    if (isCompleted) return <CheckCircle className={"h-4 w-4 text-green-600 shrink-0" + (justCompleted ? " squash-pop" : "")} />;
     if (isLocked) return <Lock className="h-4 w-4 text-[#5A6780] shrink-0" />;
     if (lesson.type === "video") return <Video className="h-4 w-4 shrink-0" />;
     if (lesson.type === "text") return <FileText className="h-4 w-4 shrink-0" />;
@@ -33,8 +35,9 @@ export function LessonItem({
       type="button"
       onClick={onClick}
       disabled={isLocked}
+      aria-current={isActive ? "true" : undefined}
       className={
-        "w-full text-left p-2 sm:p-3 rounded-lg transition-colors font-sans " +
+        "w-full min-h-12 text-left p-3 rounded-lg transition-[color,background-color,border-color,scale] duration-140 ease-press active:not-disabled:scale-[0.98] motion-reduce:active:scale-100 font-sans " +
         (isActive ? "bg-[#0052CC]/10 border border-[#0052CC]/30 " : isLocked ? "opacity-50 cursor-not-allowed " : "hover:bg-[#F1F5FB] ")
       }
     >

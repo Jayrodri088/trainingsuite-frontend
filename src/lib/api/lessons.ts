@@ -90,7 +90,13 @@ export const lessonsApi = {
   },
 
   markComplete: async (id: string) => {
-    const response = await apiClient.post<ApiResponse<{ progress: number; certificateIssued?: boolean }>>(
+    const response = await apiClient.post<ApiResponse<{
+      progress: number;
+      completedLessons?: number;
+      totalLessons?: number;
+      isCompleted?: boolean;
+      certificateIssued?: boolean;
+    }>>(
       `/lessons/${id}/complete`
     );
     return response.data;

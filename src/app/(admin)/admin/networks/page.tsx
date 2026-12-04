@@ -112,7 +112,7 @@ export default function NetworksPage() {
                     variant="outline"
                     size="icon"
                     onClick={() => handleRemoveNetwork(index)}
-                    className="rounded-xl border-[#0B1A44]/10"
+                    className="hit-area h-10 w-10 rounded-xl border-[#0B1A44]/10"
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>

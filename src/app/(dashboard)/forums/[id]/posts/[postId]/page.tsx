@@ -59,9 +59,10 @@ import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks";
+import { postLikeOptimistic, commentLikeOptimistic } from "@/hooks/forum-like-optimistic";
 import { forumsApi } from "@/lib/api/forums";
 import { getInitials, getErrorMessage, isAxiosHttpStatus } from "@/lib/utils";
-import type { Forum, ForumPost, Comment, User } from "@/types";
+import type { Forum, Comment, User } from "@/types";
 import { format, parseISO, formatDistanceToNow } from "date-fns";
 
 function PostDetailPageContent() {
@@ -76,9 +77,9 @@ function PostDetailPageContent() {
   const [newComment, setNewComment] = useState("");
   const [replyTo, setReplyTo] = useState<Comment | null>(null);
   const [commentSort, setCommentSort] = useState<"latest" | "oldest" | "mostLiked">("oldest");
-  // Track optimistic updates - maps id to optimistic liked state
-  const [optimisticPostLikes, setOptimisticPostLikes] = useState<Map<string, boolean>>(new Map());
-  const [optimisticCommentLikes, setOptimisticCommentLikes] = useState<Map<string, boolean>>(new Map());
+
+  const postLikeCallbacks = postLikeOptimistic(queryClient);
+  const commentLikeCallbacks = commentLikeOptimistic(queryClient);
 
   const {
     data: postData,
@@ -112,22 +113,6 @@ function PostDetailPageContent() {
 
   const post = postData?.data;
 
-  // Helper to get effective liked state for post
-  const getPostIsLiked = (postItem: ForumPost) => {
-    if (optimisticPostLikes.has(postItem._id)) {
-      return optimisticPostLikes.get(postItem._id)!;
-    }
-    return !!postItem.isLiked;
-  };
-
-  // Helper to get effective liked state for comment
-  const getCommentIsLiked = (comment: Comment) => {
-    if (optimisticCommentLikes.has(comment._id)) {
-      return optimisticCommentLikes.get(comment._id)!;
-    }
-    return !!comment.isLiked;
-  };
-
   const commentTextareaRef = useRef<HTMLTextAreaElement>(null);
   const createCommentMutation = useMutation({
     mutationFn: ({ content, parentId }: { content: string; parentId?: string }) =>
@@ -144,7 +129,6 @@ function PostDetailPageContent() {
     },
   });
 
-  // Like/unlike post mutation - uses correct method based on current state
   const likePostMutation = useMutation({
     mutationFn: async ({ id, isCurrentlyLiked }: { id: string; isCurrentlyLiked: boolean }) => {
       if (isCurrentlyLiked) {
@@ -152,35 +136,13 @@ function PostDetailPageContent() {
       }
       return forumsApi.likePost(id);
     },
-    onMutate: async ({ id, isCurrentlyLiked }) => {
-      // Optimistic update - store the new desired state
-      setOptimisticPostLikes((prev) => {
-        const newMap = new Map(prev);
-        newMap.set(id, !isCurrentlyLiked);
-        return newMap;
-      });
-      return { id, isCurrentlyLiked };
-    },
-    onSuccess: (_, { id }) => {
-      // Clear optimistic state - server state will be authoritative after refetch
-      setOptimisticPostLikes((prev) => {
-        const newMap = new Map(prev);
-        newMap.delete(id);
-        return newMap;
-      });
-      queryClient.invalidateQueries({ queryKey: ["post", postId] });
-    },
-    onError: (err, { id }) => {
-      setOptimisticPostLikes((prev) => {
-        const newMap = new Map(prev);
-        newMap.delete(id);
-        return newMap;
-      });
-      toast({ title: getErrorMessage(err), description: t("Something went wrong. Try again."), variant: "destructive" });
+    ...postLikeCallbacks,
+    onError: (error, vars, context) => {
+      postLikeCallbacks.onError(error, vars, context);
+      toast({ title: t("Couldn't save, try again"), variant: "destructive" });
     },
   });
 
-  // Like/unlike comment mutation - uses correct method based on current state
   const likeCommentMutation = useMutation({
     mutationFn: async ({ commentId, isCurrentlyLiked }: { commentId: string; isCurrentlyLiked: boolean }) => {
       if (isCurrentlyLiked) {
@@ -188,31 +150,10 @@ function PostDetailPageContent() {
       }
       return forumsApi.likeComment(commentId);
     },
-    onMutate: async ({ commentId, isCurrentlyLiked }) => {
-      // Optimistic update - store the new desired state
-      setOptimisticCommentLikes((prev) => {
-        const newMap = new Map(prev);
-        newMap.set(commentId, !isCurrentlyLiked);
-        return newMap;
-      });
-      return { commentId, isCurrentlyLiked };
-    },
-    onSuccess: (_, { commentId }) => {
-      // Clear optimistic state - server state will be authoritative after refetch
-      setOptimisticCommentLikes((prev) => {
-        const newMap = new Map(prev);
-        newMap.delete(commentId);
-        return newMap;
-      });
-      queryClient.invalidateQueries({ queryKey: ["post-comments", postId] });
-    },
-    onError: (err, { commentId }) => {
-      setOptimisticCommentLikes((prev) => {
-        const newMap = new Map(prev);
-        newMap.delete(commentId);
-        return newMap;
-      });
-      toast({ title: getErrorMessage(err), description: t("Something went wrong. Try again."), variant: "destructive" });
+    ...commentLikeCallbacks,
+    onError: (error, vars, context) => {
+      commentLikeCallbacks.onError(error, vars, context);
+      toast({ title: t("Couldn't save, try again"), variant: "destructive" });
     },
   });
 
@@ -402,18 +343,8 @@ function PostDetailPageContent() {
     const parentId = getParentId(comment);
     const parentComment = parentId ? commentMap.get(parentId) : null;
     
-    // Get liked state using helper (handles optimistic updates)
-    const isCommentLiked = getCommentIsLiked(comment);
-    const serverIsLiked = !!comment.isLiked;
-    const serverLikeCount = comment.likes || 0;
-    
-    // Adjust display count based on optimistic state vs server state
-    const displayLikeCount = (() => {
-      if (isCommentLiked === serverIsLiked) return serverLikeCount;
-      if (isCommentLiked && !serverIsLiked) return serverLikeCount + 1;
-      if (!isCommentLiked && serverIsLiked) return Math.max(0, serverLikeCount - 1);
-      return serverLikeCount;
-    })();
+    const isCommentLiked = !!comment.isLiked;
+    const displayLikeCount = comment.likes || 0;
 
     return (
       <div className={depth > 0 ? "ml-4 sm:ml-8 border-l-2 border-primary/20 pl-3 sm:pl-4" : ""}>
@@ -446,8 +377,12 @@ function PostDetailPageContent() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className={`h-7 text-xs gap-1 ${isCommentLiked ? "text-primary bg-primary/10" : ""}`}
-                  onClick={() => likeCommentMutation.mutate({ commentId: comment._id, isCurrentlyLiked: isCommentLiked })}
+                  className={`hit-area h-8 min-h-10 text-xs gap-1 transition-colors duration-140 ease-press ${isCommentLiked ? "text-primary bg-primary/10" : ""}`}
+                  onClick={() => {
+                    if (likeCommentMutation.isPending) return;
+                    likeCommentMutation.mutate({ commentId: comment._id, isCurrentlyLiked: isCommentLiked });
+                  }}
+                  disabled={likeCommentMutation.isPending}
                   title={t(isCommentLiked ? "Remove upvote" : "Upvote this comment")}
                 >
                   <ThumbsUp className={`h-3 w-3 ${isCommentLiked ? "fill-primary" : ""}`} />
@@ -600,22 +535,19 @@ function PostDetailPageContent() {
               </div>
               <div className="flex items-center gap-4 mt-4 text-sm text-muted-foreground">
                 {(() => {
-                  const isPostLiked = getPostIsLiked(post);
-                  const serverPostIsLiked = !!post.isLiked;
-                  const serverPostLikeCount = post.likes || 0;
-                  const displayPostLikeCount = (() => {
-                    if (isPostLiked === serverPostIsLiked) return serverPostLikeCount;
-                    if (isPostLiked && !serverPostIsLiked) return serverPostLikeCount + 1;
-                    if (!isPostLiked && serverPostIsLiked) return Math.max(0, serverPostLikeCount - 1);
-                    return serverPostLikeCount;
-                  })();
-                  
+                  const isPostLiked = !!post.isLiked;
+                  const displayPostLikeCount = post.likes || 0;
+
                   return (
                     <Button
                       variant="ghost"
                       size="sm"
-                      className={`h-8 px-3 gap-1 ${isPostLiked ? "text-primary bg-primary/10" : "text-muted-foreground"}`}
-                      onClick={() => likePostMutation.mutate({ id: post._id, isCurrentlyLiked: isPostLiked })}
+                      className={`hit-area h-8 min-h-10 px-3 gap-1 transition-colors duration-140 ease-press ${isPostLiked ? "text-primary bg-primary/10" : "text-muted-foreground"}`}
+                      onClick={() => {
+                        if (likePostMutation.isPending) return;
+                        likePostMutation.mutate({ id: post._id, isCurrentlyLiked: isPostLiked });
+                      }}
+                      disabled={likePostMutation.isPending}
                       title={t(isPostLiked ? "Remove upvote" : "Upvote this post")}
                     >
                       <ThumbsUp className={`h-4 w-4 ${isPostLiked ? "fill-primary" : ""}`} />

@@ -54,7 +54,7 @@ function CourseCard({ enrollment }: { enrollment: Enrollment }) {
               onError={thumb.onImageError}
             />
           ) : (
-            <PlayCircle className="h-10 w-10 text-white/80 opacity-90 group-hover:scale-110 transition-all relative z-0" />
+            <PlayCircle className="h-10 w-10 text-white/80 opacity-90 group-hover:scale-110 transition-transform duration-140 ease-press relative z-0" />
           )}
           <div className="absolute top-3 left-3">
             <Badge variant="secondary" className="rounded-lg text-[10px] font-semibold border-0 bg-white/90 text-[#0B1A44] backdrop-blur-sm">
@@ -132,7 +132,7 @@ function CourseListItem({ enrollment }: { enrollment: Enrollment }) {
                   onError={thumb.onImageError}
                 />
               ) : (
-                <PlayCircle className="h-8 w-8 text-white/80 opacity-90 group-hover:scale-110 transition-all relative z-0" />
+                <PlayCircle className="h-8 w-8 text-white/80 opacity-90 group-hover:scale-110 transition-transform duration-140 ease-press relative z-0" />
               )}
               {isCompleted && (
                 <div className="absolute top-1 right-1">
