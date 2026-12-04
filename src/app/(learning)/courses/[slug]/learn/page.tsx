@@ -277,7 +277,7 @@ export default function CourseLearnPage({ params }: { params: Promise<{ slug: st
               />
               {endCardLessonId === activeLessonId && (
                 <LessonEndCard
-                  key={activeLessonId}
+                  key={`end-card-${activeLessonId}`}
                   nextLesson={nextLesson}
                   autoAdvance={autoAdvance}
                   onAutoAdvanceChange={changeAutoAdvance}
